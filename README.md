@@ -6,8 +6,8 @@ Built with [Zama FHEVM](https://docs.zama.org) for BSC testnet (chain 97). The s
 
 ## How it works
 
-1. **Wrap.** The creator picks a stock and sends the gift to a link or to a `@handle`. The pick is encrypted.
-2. **Chip in.** Each friend adds demo dollars. The amount is encrypted in the browser, and the contract adds amounts up without seeing them.
+1. **Wrap.** Five short screens: who it is for (a name for a gift link, or an `@handle`), the stock, a card, your own part, and a check. The stock, the card and the amount are encrypted.
+2. **Chip in.** Each friend opens the friends link and adds demo dollars. The amount is encrypted in the browser, and the contract adds amounts up without seeing them.
 3. **Open.** The recipient signs with the gift key and we pay the gas. The contract sends one transfer of every stock. Three are encrypted zeros, so an observer cannot tell which one is real.
 4. **Never opened?** After the deadline, or if the creator cancels, every giver gets back exactly what they put in.
 
@@ -19,7 +19,7 @@ Built with [Zama FHEVM](https://docs.zama.org) for BSC testnet (chain 97). The s
 | Which stock is inside | The creator, then the recipient |
 | Total before opening | Nobody |
 | Shares received | Only the recipient |
-| Card message | People with the gift key. The server stores it encrypted |
+| Card design and note | People with the gift key. The server stores it encrypted |
 | Givers' wallet addresses, their number and the time | **Public** |
 | Recipient's wallet address | **Public** once they open the gift |
 | Which `@handle` a gift is for | The people with the friends link, and the server |

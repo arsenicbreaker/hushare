@@ -21,6 +21,8 @@ export interface MyGift {
   linkSecret?: Hex;
   /** Only for gifts to a handle: lets friends check the recipient. */
   claimSecret?: Hex;
+  /** Only for givers: this browser already took the money back. */
+  refunded?: boolean;
 }
 
 const KEY = `hushare.profile.${process.env.NEXT_PUBLIC_CHAIN_ID ?? "97"}`;

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { HomeOr } from "@/components/home";
 import { GiftBox } from "@/components/ui";
 
 export default function Home() {
   return (
-    <>
+    <HomeOr>
       <section className="hero">
         <div className="stack">
           <h1>Gift stocks together, quietly</h1>
@@ -31,6 +32,6 @@ export default function Home() {
           <p>If the deadline passes, everyone takes back exactly the dollars they put in.</p>
         </div>
       </section>
-    </>
+    </HomeOr>
   );
 }

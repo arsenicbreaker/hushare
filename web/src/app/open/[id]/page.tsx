@@ -4,9 +4,12 @@ import { use, useEffect, useMemo, useState } from "react";
 import { isHex, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { useAction, useFragment, useGift, useProfile } from "@/components/hooks";
+import { CardView } from "@/components/card";
+import { Screen, useStepFocus } from "@/components/screen";
 import { GiftBox, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@/lib/abi";
-import { formatUnits6, openGift, readCard, readInbox, wasOpenedHere, type OpenedGift } from "@/lib/actions";
+import { formatDeadline, formatUnits6, openGift, readCard, readInbox, wasOpenedHere, type OpenedGift } from "@/lib/actions";
+import type { Card } from "@/lib/card";
 import { STOCKS } from "@/lib/config";
 import { linkGiftKey, type GiftKey } from "@/lib/keys";
 
@@ -18,7 +21,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
   const { gift, error: loadError, reload } = useGift(id);
   const linkSecret = fragment?.get("k");
   const [inboxKey, setInboxKey] = useState<GiftKey | null | undefined>(undefined);
-  const [card, setCard] = useState<string | null>(null);
+  const [card, setCard] = useState<Card | null>(null);
   const [opened, setOpened] = useState<OpenedGift | null>(null);
   const { step, error, run, isBusy } = useAction();
 
@@ -49,6 +52,8 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
     if (key && fits) readCard(id, key.cardSecret).then(setCard, () => setCard(null));
   }, [id, key, fits]);
 
+  useStepFocus(opened !== null);
+
   if (loadError) return <p className="error">{loadError}</p>;
   if (gift === undefined || !profile || !fragment || key === undefined) return <p>Finding your gift…</p>;
   if (gift === null) return <Missing />;
@@ -71,56 +76,75 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
       await reload();
     });
 
+  if (opened) {
+    const { company, symbol, price } = STOCKS[opened.stock];
+    return (
+      <Screen
+        title="It is yours"
+        action={
+          <>
+            <Link className="button" href="/">
+              Go to my gifts
+            </Link>
+            <Link className="button quiet" href={`/proof/${id}`}>
+              See what the public sees
+            </Link>
+          </>
+        }
+      >
+        <GiftBox open>
+          <p className="shares">{formatUnits6(opened.shares, 4)}</p>
+          <h2>{company}</h2>
+          <p className="small">{symbol}, mock shares</p>
+        </GiftBox>
+        <p>
+          You own {formatUnits6(opened.shares, 6)} mock shares of {company}, worth $
+          {formatUnits6(opened.shares * BigInt(price))} at the demo price. Only you can see that.
+        </p>
+        {card && <CardView card={card} />}
+      </Screen>
+    );
+  }
+
+  if (!canOpen) {
+    return (
+      <Screen
+        title={gift.status === GiftStatus.Claimed ? "Already opened" : gift.isOpen ? "Almost ready" : "This gift went back"}
+        action={
+          <Link className="button" href="/">
+            Go to my gifts
+          </Link>
+        }
+      >
+        <p>
+          {gift.status === GiftStatus.Claimed
+            ? "This gift has already been opened. If that was you, use the same browser as before."
+            : gift.isOpen
+              ? "Nobody has chipped in yet. Come back a little later."
+              : "It was cancelled or not opened in time, so everyone can take their money back."}
+        </p>
+      </Screen>
+    );
+  }
+
   return (
-    <div className="hero">
-      <div className="stack">
-        <h1>{opened ? "It is yours" : "Someone wrapped you a gift"}</h1>
-        {gift.givers > 0 && (
-          <p>{gift.givers === 1 ? "One person put this together." : `${gift.givers} people put this together.`}</p>
-        )}
-        {card && <blockquote className="message" style={{ margin: 0 }}>{card}</blockquote>}
-        {opened ? (
-          <>
-            <p>
-              You own {formatUnits6(opened.shares, 6)} mock shares of {STOCKS[opened.stock].company}, worth $
-              {formatUnits6(opened.shares * BigInt(STOCKS[opened.stock].price))} at the demo price. Only you can see that.
-            </p>
-            <div className="actions">
-              <Link className="button" href="/me">
-                Go to my gifts
-              </Link>
-              <Link className="button quiet" href={`/proof/${id}`}>
-                See what the public sees
-              </Link>
-            </div>
-          </>
-        ) : canOpen ? (
-          <>
-            <button className="button" onClick={unwrap} disabled={isBusy}>
-              {openedHere ? "Look inside again" : "Unwrap"}
-            </button>
-            <p className="small">No wallet needed, and we pay the gas.</p>
-            <Progress step={step} error={error} />
-          </>
-        ) : (
-          <p>
-            {gift.status === GiftStatus.Claimed
-              ? "This gift has already been opened. If that was you, use the same browser as before."
-              : gift.isOpen
-                ? "Nobody has chipped in yet. Come back a little later."
-                : "This gift was not opened in time, so everyone can take their money back."}
-          </p>
-        )}
-      </div>
-      <GiftBox open={opened !== null}>
-        {opened && (
-          <>
-            <p className="shares">{formatUnits6(opened.shares, 4)}</p>
-            <h2>{STOCKS[opened.stock].company}</h2>
-            <p className="small">{STOCKS[opened.stock].symbol}, mock shares</p>
-          </>
-        )}
-      </GiftBox>
-    </div>
+    <Screen
+      title="You got a gift"
+      action={
+        <>
+          <Progress step={step} error={error} />
+          <button className="button" onClick={unwrap} disabled={isBusy}>
+            {openedHere ? "Look inside again" : "Unwrap"}
+          </button>
+        </>
+      }
+    >
+      <p>
+        {gift.givers === 1 ? "One person put this together." : `${gift.givers} people put this together.`}
+        {!openedHere && ` Open it by ${formatDeadline(gift.deadline)}.`}
+      </p>
+      {card ? <CardView card={card} /> : <GiftBox />}
+      <p className="small soft">No wallet needed, and we pay the gas. Only you will see what is inside.</p>
+    </Screen>
   );
 }

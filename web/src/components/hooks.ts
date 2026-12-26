@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { loadProfile, subscribe, type Profile } from "@/lib/account";
 import { friendlyError, readGift, type GiftView } from "@/lib/actions";
 
@@ -16,7 +16,8 @@ export function useFragment(): URLSearchParams | null {
     () => window.location.hash,
     () => null,
   );
-  return hash === null ? null : new URLSearchParams(hash.slice(1));
+  // The same object until the hash changes, so effects can depend on it.
+  return useMemo(() => (hash === null ? null : new URLSearchParams(hash.slice(1))), [hash]);
 }
 
 export function useGift(id: string) {
@@ -54,5 +55,6 @@ export function useAction() {
       setStep(null);
     }
   }, []);
-  return { step, error, run, isBusy: step !== null };
+  const clear = useCallback(() => setError(null), []);
+  return { step, error, run, clear, isBusy: step !== null };
 }

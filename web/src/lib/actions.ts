@@ -2,6 +2,7 @@ import { encodeAbiParameters, isAddressEqual, parseEventLogs, type Address, type
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { confidentialAbi, giftAbi, GiftStatus, registryAbi } from "./abi";
 import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
+import { unpackCard, type Card } from "./card";
 import { CHAIN_ID, deployment, STOCKS } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import {
@@ -212,6 +213,14 @@ export async function readMyContribution(id: string): Promise<bigint> {
   return handle === ZERO ? 0n : (await decrypt([{ handle, contract: gift }]))[0];
 }
 
+/** Stops early when this account cannot pay `amount`, because a confidential transfer would silently move zero. */
+export async function requireDollars(amount: bigint, onStep: (step: string) => void): Promise<void> {
+  onStep("Getting your account ready");
+  await ensureFunded();
+  const balance = await readDollars();
+  if (amount > balance) throw new Error(`You have $${formatUnits6(balance)} of demo dollars left.`);
+}
+
 export async function contribute(
   id: string,
   amount: bigint,
@@ -220,10 +229,7 @@ export async function contribute(
 ): Promise<{ credited: bigint; hash: Hex }> {
   const { gift, cusdc } = deployment();
   const { account, wallet } = getSession();
-  onStep("Getting your account ready");
-  await ensureFunded();
-  const [before, balance] = await Promise.all([readMyContribution(id), readDollars()]);
-  if (amount > balance) throw new Error(`You have $${formatUnits6(balance)} of demo dollars left.`);
+  const [before] = await Promise.all([readMyContribution(id), requireDollars(amount, onStep)]);
 
   onStep("Encrypting your amount in this browser");
   const encrypted = await encrypt("euint64", amount, cusdc);
@@ -293,9 +299,9 @@ export async function openGift(
 
 export const wasOpenedHere = (id: string) => localStorage.getItem(openedKey(id)) !== null;
 
-export async function readCard(id: string, cardSecret: Hex): Promise<string | null> {
+export async function readCard(id: string, cardSecret: Hex): Promise<Card | null> {
   const { card } = await api<{ card: Hex | null }>(`/api/card?id=${id}`);
-  return card ? decryptCard(cardSecret, cardContext(CHAIN_ID, deployment().gift, id), card).catch(() => null) : null;
+  return card ? decryptCard(cardSecret, cardContext(CHAIN_ID, deployment().gift, id), card).then(unpackCard, () => null) : null;
 }
 
 export interface InboxGift {
@@ -334,7 +340,17 @@ export async function cancelGift(id: string): Promise<void> {
   await confirmed(await wallet.writeContract(request));
 }
 
-export const refundMe = (id: string) => api("/api/refund", { id, giver: getSession().account.address });
+/** Takes this account's part back and returns how much it was. Zero means it was already refunded. */
+export async function refundMe(id: string, forName: string, onStep: (step: string) => void): Promise<bigint> {
+  onStep("Checking your part");
+  const amount = await readMyContribution(id);
+  if (amount > 0n) {
+    onStep("Sending your money back");
+    await api("/api/refund", { id, giver: getSession().account.address });
+  }
+  rememberGift({ id, role: "giver", forName, refunded: true });
+  return amount;
+}
 
 export async function readShares(): Promise<bigint[]> {
   const { stocks } = deployment();
@@ -353,6 +369,9 @@ export async function readShares(): Promise<bigint[]> {
 export function formatUnits6(value: bigint, digits = 2): string {
   return (Number(value) / 1e6).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: digits });
 }
+
+export const formatDeadline = (deadline: Date) =>
+  deadline.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** "12.50" to 6-decimal units, or null when it is not a positive amount with at most two decimals. */
 export function parseDollars(input: string): bigint | null {

@@ -13,7 +13,6 @@ export function Shell({ children }: { children: ReactNode }) {
           Hushare
         </Link>
         <nav>
-          <Link href="/create">Wrap a gift</Link>
           <Link href="/me">{profile?.handle ? `@${profile.handle}` : "My gifts"}</Link>
         </nav>
       </header>
@@ -46,7 +45,7 @@ export function Progress({ step, error }: { step: string | null; error: string |
   );
 }
 
-export function CopyLink({ path, label, secret }: { path: string; label: string; secret?: boolean }) {
+export function CopyLink({ path, label, primary }: { path: string; label: string; primary?: boolean }) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
   const url = typeof window === "undefined" ? path : window.location.origin + path;
   const copy = () =>
@@ -56,7 +55,7 @@ export function CopyLink({ path, label, secret }: { path: string; label: string;
     );
   return (
     <div className="copy">
-      <button type="button" className={secret ? "button" : "button quiet"} onClick={copy}>
+      <button type="button" className={primary ? "button" : "button quiet"} onClick={copy}>
         {state === "copied" ? "Copied" : label}
       </button>
       {state === "manual" && <input readOnly value={url} aria-label={label} onFocus={(e) => e.target.select()} />}

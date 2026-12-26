@@ -16,12 +16,20 @@ async function copied(page: Page, button: string): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText());
 }
 
-async function wrap(page: Page, stock: string, to: string, handle = false) {
+const next = (page: Page) => page.getByRole("button", { name: "Next" }).click();
+
+/** Walks through the five steps. `to` is a name for a gift by link, or an @handle. */
+async function wrap(page: Page, stock: string, to: string, part?: string) {
   await page.goto("/create");
+  await page.getByLabel("Their name or @handle").fill(to);
+  await next(page);
   await page.getByRole("radio", { name: stock }).check();
-  if (handle) await page.getByRole("radio", { name: "Send to a handle" }).check();
-  await page.getByLabel(handle ? "Their handle" : "Their name").fill(to);
-  await page.getByLabel("Card").fill("Happy birthday!");
+  await next(page);
+  await page.getByRole("radio", { name: "Wedding" }).check();
+  await page.getByLabel("Your note").fill("Congratulations!");
+  await next(page);
+  if (part) await page.getByLabel("Your part").fill(part);
+  await page.getByRole("button", { name: part ? "Next" : "Skip for now" }).click();
   await page.getByRole("button", { name: "Wrap it" }).click();
   await expect(page.getByRole("heading", { name: /is wrapped/ })).toBeVisible();
 }
@@ -30,12 +38,18 @@ async function chipIn(page: Page, link: string, amount: string) {
   await page.goto(link);
   await page.getByLabel("Your part").fill(amount);
   await page.getByRole("button", { name: "Add to the gift" }).click();
-  await expect(page.getByText(`$${amount} is in.`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: `$${amount} is in` })).toBeVisible();
+}
+
+/** Opens the page of the only gift this person has. */
+async function manage(page: Page) {
+  await page.goto("/");
+  await page.getByRole("link", { name: /^For / }).click();
 }
 
 async function dollars(page: Page): Promise<string> {
-  await page.goto("/me");
-  await page.getByRole("button", { name: "Show my balances" }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Show my balance" }).click();
   const row = page.getByRole("listitem").filter({ hasText: "Demo dollars" });
   await expect(row).toBeVisible();
   return row.locator("b").innerText();
@@ -43,12 +57,11 @@ async function dollars(page: Page): Promise<string> {
 
 test("three friends chip in, and the recipient opens the gift by link", async ({ browser }) => {
   const [ani, budi, citra, maya, eve] = await people(browser, 5);
-  await wrap(ani, "Nvidia", "Maya");
+  await wrap(ani, "Nvidia", "Maya", "50");
+  await expect(ani.getByText("Your part is in.")).toBeVisible();
   const friends = await copied(ani, "Copy link for friends");
-  const gift = await copied(ani, "Copy the gift link");
   expect(friends).not.toContain("k=");
 
-  await chipIn(ani, friends, "50");
   await chipIn(budi, friends, "30");
   await chipIn(citra, friends, "20.5");
   expect(await dollars(budi)).toBe("$470");
@@ -58,8 +71,11 @@ test("three friends chip in, and the recipient opens the gift by link", async ({
   await expect(budi.getByRole("cell", { name: "$30", exact: true })).toBeVisible();
   await expect(budi.getByRole("cell", { name: "Hidden from you" })).toBeVisible();
 
+  await manage(ani);
+  await expect(ani.getByText("3 people chipped in.")).toBeVisible();
+  const gift = await copied(ani, "Copy the gift link");
   await maya.goto(gift);
-  await expect(maya.getByText("Happy birthday!")).toBeVisible();
+  await expect(maya.getByText("Congratulations!")).toBeVisible();
   await maya.getByRole("button", { name: "Unwrap" }).click();
   await expect(maya.getByRole("heading", { name: "It is yours" })).toBeVisible();
   await expect(maya.getByText("0.5025 mock shares of Nvidia, worth $100.5")).toBeVisible();
@@ -80,15 +96,16 @@ test("three friends chip in, and the recipient opens the gift by link", async ({
 test("a gift to a handle opens only for that handle", async ({ browser }) => {
   const [ani, maya, eve] = await people(browser, 3);
   const handle = `maya_${Date.now().toString(36)}`;
-  await maya.goto("/me");
+  await maya.goto("/handle");
   await maya.getByLabel("Handle").fill(`@${handle}`);
   await maya.getByRole("button", { name: "Take this handle" }).click();
-  await expect(maya.getByRole("heading", { name: `Hi, @${handle}` })).toBeVisible();
+  await expect(maya.getByRole("heading", { name: `You are @${handle}` })).toBeVisible();
 
-  await wrap(ani, "Tesla", handle, true);
+  await wrap(ani, "Tesla", `@${handle}`);
   const friends = await copied(ani, "Copy link for friends");
-  await chipIn(ani, friends, "40");
+  await ani.goto(friends);
   await expect(ani.getByText(`Checked: only @${handle} can open this gift.`)).toBeVisible();
+  await chipIn(ani, friends, "40");
 
   const id = new URL(friends).pathname.split("/").pop();
   await ani.goto(`/open/${id}`);
@@ -97,10 +114,14 @@ test("a gift to a handle opens only for that handle", async ({ browser }) => {
   await expect(eve.getByText("This gift is not locked to @someone_else")).toBeVisible();
   await expect(eve.getByRole("button", { name: "Add to the gift" })).toBeDisabled();
 
-  await maya.goto("/me");
+  await maya.goto("/");
+  await expect(maya.getByText("You got a gift")).toBeVisible();
+  let inboxReads = 0;
+  maya.on("request", (request) => void (request.url().endsWith("/api/inbox") && inboxReads++));
   await maya.getByRole("link", { name: "Open", exact: true }).click();
   await maya.getByRole("button", { name: "Unwrap" }).click();
   await expect(maya.getByText("0.1 mock shares of Tesla")).toBeVisible();
+  expect(inboxReads).toBe(1);
 });
 
 test("cancelling gives everyone their exact money back", async ({ browser }) => {
@@ -108,13 +129,17 @@ test("cancelling gives everyone their exact money back", async ({ browser }) => 
   await wrap(ani, "Apple", "Maya");
   const friends = await copied(ani, "Copy link for friends");
   await chipIn(budi, friends, "12.34");
-  await ani.goto("/me");
+  await manage(ani);
   await ani.getByRole("button", { name: "Cancel gift" }).click();
-  await expect(ani.getByText("Cancelled, 1 chipped in")).toBeVisible();
+  await ani.getByRole("button", { name: "Yes, cancel it" }).click();
+  await expect(ani.getByText("1 person chipped in. It was cancelled.")).toBeVisible();
 
-  await budi.goto("/me");
+  await budi.goto("/");
+  await expect(budi.getByText("Money to take back")).toBeVisible();
+  await manage(budi);
   await budi.getByRole("button", { name: "Take my money back" }).click();
   await expect(budi.getByText("$12.34 is back in your balance.")).toBeVisible();
+  await expect(budi.getByRole("button", { name: "Take my money back" })).toBeHidden();
   expect(await dollars(budi)).toBe("$500");
 });
 
@@ -125,4 +150,27 @@ test("nobody can add more than they have", async ({ browser }) => {
   await ani.getByLabel("Your part").fill("501");
   await ani.getByRole("button", { name: "Add to the gift" }).click();
   await expect(ani.getByText("You have $500 of demo dollars left.")).toBeVisible();
+});
+
+test("the back button goes one step back, and a reload starts over", async ({ browser }) => {
+  const [ani] = await people(browser, 1);
+  const recipient = ani.getByLabel("Their name or @handle");
+  await ani.goto("/create");
+  await recipient.fill("@nobody_has_this");
+  await next(ani);
+  await expect(ani.getByText("Nobody uses @nobody_has_this yet.")).toBeVisible();
+  await recipient.fill("Maya");
+  await next(ani);
+  await ani.getByRole("radio", { name: "Apple" }).check();
+  await next(ani);
+  await expect(ani.getByRole("heading", { name: "Add a card" })).toBeFocused();
+  await ani.goBack();
+  await expect(ani.getByRole("radio", { name: "Apple" })).toBeChecked();
+  await ani.goBack();
+  await expect(recipient).toHaveValue("Maya");
+  await ani.goForward();
+  await expect(ani.getByRole("heading", { name: "What goes inside?" })).toBeVisible();
+  await ani.reload();
+  await recipient.fill("M");
+  await expect(ani.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
 });
