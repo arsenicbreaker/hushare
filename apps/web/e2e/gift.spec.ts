@@ -34,9 +34,14 @@ async function wrap(page: Page, stock: string, to: string, part?: string) {
   await expect(page.getByRole("heading", { name: /is wrapped/ })).toBeVisible();
 }
 
-async function chipIn(page: Page, link: string, amount: string) {
+/** Friends who chip in for a gift by link have to say they trust its creator. */
+async function chipIn(page: Page, link: string, amount: string, isByLink = true) {
   await page.goto(link);
   await page.getByLabel("Your part").fill(amount);
+  if (isByLink) {
+    await expect(page.getByRole("button", { name: "Add to the gift" })).toBeDisabled();
+    await page.getByRole("checkbox", { name: /I trust the person/ }).check();
+  }
   await page.getByRole("button", { name: "Add to the gift" }).click();
   await expect(page.getByRole("heading", { name: `$${amount} is in` })).toBeVisible();
 }
@@ -93,19 +98,29 @@ test("three friends chip in, and the recipient opens the gift by link", async ({
   await expect(eve.getByText("already been opened")).toBeVisible();
 });
 
+async function takeHandle(page: Page): Promise<string> {
+  const handle = `maya_${Date.now().toString(36)}`;
+  await page.goto("/handle");
+  await page.getByLabel("Handle").fill(`@${handle}`);
+  await page.getByRole("button", { name: "Take this handle" }).click();
+  await expect(page.getByRole("heading", { name: `You are @${handle}` })).toBeVisible();
+  return handle;
+}
+
+/** Sends a gift with one contribution to a handle and returns its number. */
+async function wrapForHandle(page: Page, handle: string): Promise<string> {
+  await wrap(page, "Tesla", `@${handle}`, "40");
+  return new URL(await copied(page, "Copy link for friends")).pathname.split("/").pop()!;
+}
+
 test("a gift to a handle opens only for that handle", async ({ browser }) => {
   const [ani, maya, eve] = await people(browser, 3);
-  const handle = `maya_${Date.now().toString(36)}`;
-  await maya.goto("/handle");
-  await maya.getByLabel("Handle").fill(`@${handle}`);
-  await maya.getByRole("button", { name: "Take this handle" }).click();
-  await expect(maya.getByRole("heading", { name: `You are @${handle}` })).toBeVisible();
-
+  const handle = await takeHandle(maya);
   await wrap(ani, "Tesla", `@${handle}`);
   const friends = await copied(ani, "Copy link for friends");
   await ani.goto(friends);
   await expect(ani.getByText(`Checked: only @${handle} can open this gift.`)).toBeVisible();
-  await chipIn(ani, friends, "40");
+  await chipIn(ani, friends, "40", false);
 
   const id = new URL(friends).pathname.split("/").pop();
   await ani.goto(`/open/${id}`);
@@ -147,13 +162,74 @@ test("a recovery code brings the account and its gifts to another browser", asyn
   const code = await copied(ani, "Copy my recovery code");
 
   await laptop.goto("/account");
-  await laptop.getByLabel("Have a code already?").fill(code.slice(0, -40));
+  await laptop.getByRole("button", { name: "Use a recovery code" }).click();
+  await laptop.getByLabel("Recovery code").fill(code.slice(0, -40));
   await laptop.getByRole("button", { name: "Restore this account" }).click();
   await expect(laptop.getByText("That is not a complete recovery code.")).toBeVisible();
-  await laptop.getByLabel("Have a code already?").fill(code);
+  await laptop.getByLabel("Recovery code").fill(code);
   await laptop.getByRole("button", { name: "Restore this account" }).click();
   await expect(laptop.getByRole("link", { name: /^For Maya/ })).toBeVisible();
   expect(await dollars(laptop)).toBe("$480");
+});
+
+test("a password locks the account and its recovery code", async ({ browser }) => {
+  const [ani, laptop] = await people(browser, 2);
+  await wrap(ani, "Apple", "Maya", "20");
+  await ani.goto("/account");
+  await ani.getByRole("button", { name: "Set a password" }).click();
+  await ani.getByLabel("New password").fill("correct horse");
+  await ani.getByLabel("Type it again").fill("correct horse");
+  await ani.getByRole("button", { name: "Save the password" }).click();
+  await expect(ani.getByText("This account has a password.")).toBeVisible();
+  const code = await copied(ani, "Copy my recovery code");
+  const onDisk = await ani.evaluate(() => JSON.stringify(localStorage));
+  expect(onDisk).not.toContain("walletKey");
+
+  await ani.goto("/");
+  await ani.getByLabel("Password").fill("wrong horse");
+  await ani.getByRole("button", { name: "Unlock" }).click();
+  await expect(ani.getByText("That password does not match.")).toBeVisible();
+  await ani.getByLabel("Password").fill("correct horse");
+  await ani.getByRole("button", { name: "Unlock" }).click();
+  await expect(ani.getByRole("link", { name: /^For Maya/ })).toBeVisible();
+  // Changes are still written to disk, encrypted.
+  await ani.getByRole("button", { name: "Show my balance" }).click();
+  await expect(ani.getByRole("listitem").filter({ hasText: "Demo dollars" }).locator("b")).toHaveText("$480");
+
+  await laptop.goto("/account");
+  await laptop.getByRole("button", { name: "Use a recovery code" }).click();
+  await laptop.getByLabel("Recovery code").fill(code);
+  await laptop.getByLabel("Password of that account").fill("correct horse");
+  await laptop.getByRole("button", { name: "Restore this account" }).click();
+  await laptop.getByLabel("Password", { exact: true }).fill("correct horse");
+  await laptop.getByRole("button", { name: "Unlock" }).click();
+  await expect(laptop.getByRole("link", { name: /^For Maya/ })).toBeVisible();
+});
+
+test("a new handle key shuts out an old recovery code", async ({ browser }) => {
+  const [ani, maya, thief] = await people(browser, 3);
+  const handle = await takeHandle(maya);
+  await maya.goto("/account");
+  const code = await copied(maya, "Copy my recovery code");
+  const before = await wrapForHandle(ani, handle);
+
+  await maya.getByRole("button", { name: `Get a new key for @${handle}` }).click();
+  await maya.getByRole("button", { name: "Change the key" }).click();
+  await expect(maya.getByRole("heading", { name: `@${handle} has a new key` })).toBeVisible();
+  const after = await wrapForHandle(ani, handle);
+
+  await thief.goto("/account");
+  await thief.getByRole("button", { name: "Use a recovery code" }).click();
+  await thief.getByLabel("Recovery code").fill(code);
+  await thief.getByRole("button", { name: "Restore this account" }).click();
+  await expect(thief.getByText("You got a gift")).toHaveCount(1);
+  await thief.goto(`/open/${after}`);
+  await expect(thief.getByRole("heading", { name: "This gift needs its own key" })).toBeVisible();
+
+  for (const id of [before, after]) {
+    await maya.goto(`/open/${id}`);
+    await expect(maya.getByRole("button", { name: "Unwrap" })).toBeVisible();
+  }
 });
 
 test("nobody can add more than they have", async ({ browser }) => {

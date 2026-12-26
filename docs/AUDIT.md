@@ -2,7 +2,7 @@
 
 Audit kode menyeluruh, 26 Desember 2026: kontrak, enkripsi, server, dompet gas, kunci di browser, dan rencana deploy. Ini audit internal, bukan pengganti audit pihak luar.
 
-**Hasil:** satu celah kritis di privasi, dan sudah ditutup. Nggak ada jalan yang ditemukan buat mengambil uang orang lain dari kontrak. Empat temuan masih terbuka dan butuh keputusan atau dana testnet.
+**Hasil:** satu celah kritis di privasi, dan sudah ditutup. Nggak ada jalan yang ditemukan buat mengambil uang orang lain dari kontrak. Semua yang bisa dikerjakan di kode sudah selesai. Yang tersisa cuma yang butuh dana testnet, hosting, atau saham sungguhan.
 
 ## Temuan, dari yang paling berat
 
@@ -10,33 +10,37 @@ Audit kode menyeluruh, 26 Desember 2026: kontrak, enkripsi, server, dompet gas, 
 | --- | --- | --- | --- | --- |
 | W1 | Kritis | Batas $10.000 dihitung dari total kado. Orang luar bisa mengirim nominal sedikit di bawah batas, melihat mana yang ditolak, lalu menebak total. Dengan mengulangnya setelah tiap patungan, nominal tiap teman juga ketahuan | Batas dihitung dari catatan pemberi sendiri | Selesai, ada tesnya. Tes itu gagal di kontrak lama |
 | W2 | Tinggi | Kartu dan data pembuka kado ke handle cuma ada di server. Kalau database hilang, kado nggak bisa dibuka. Server juga tahu kado mana buat siapa | Semua disimpan di kontrak. Browser penerima mencari kadonya sendiri. API kartu dan kotak masuk dihapus | Selesai |
-| W3 | Tinggi | Kunci cuma ada di satu browser. Data browser terhapus berarti saldo dan handle hilang | Kode pemulihan di `/account` | Selesai. Kunci tetap belum dienkripsi |
+| W3 | Tinggi | Kunci cuma ada di satu browser. Data browser terhapus berarti saldo dan handle hilang | Kode pemulihan di `/account` | Selesai |
 | W4 | Sedang | Batas harian dicek sebelum dicatat, jadi permintaan bersamaan bisa lolos semua | Dicatat dulu, baru dihitung menurut urutan | Selesai. 10 permintaan bersamaan dengan batas 3 meloloskan 3 |
 | W5 | Sedang | Alamat IP dibaca dari bagian header yang bisa ditulis pengunjung | Dibaca dari proxy hosting | Selesai. Belum dicoba di Vercel |
 | W6 | Sedang | Kalau konfirmasi telat, server menganggap gagal. Saldo demo bisa terkirim dua kali, dan buka kado bisa kehilangan catatannya | Hash disimpan sebelum menunggu, dan bagian yang sudah sampai dilewati | Selesai |
-| W7 | Sedang | Beberapa server bisa memakai nomor transaksi yang sama | Nomor dibagikan lewat kunci di database | Selesai. Jalur Postgres belum dites |
+| W7 | Sedang | Beberapa server bisa memakai nomor transaksi yang sama | Nomor dibagikan lewat kunci di database | Selesai. Dites dengan dua server dan satu Postgres |
 | W8 | Sedang | Akun baru bisa menghabiskan gas, sehingga kado lama nggak bisa dibuka | Akun baru berhenti saat sisa gas tinggal cadangan | Selesai |
-| W9 | Sedang | Refund harus diklik tiap orang | `refundMany`. Kado batal langsung mengembalikan semua uang. Setelah lewat waktu, satu klik mengembalikan uang semua orang, maksimal 20 pemberi | Selesai. Refund terjadwal belum ada |
+| W9 | Sedang | Refund harus diklik tiap orang | `refundMany`. Kado batal langsung mengembalikan semua uang. Setelah lewat waktu, satu klik mengembalikan uang semua orang, maksimal 20 pemberi. Server juga mengecek kado yang lewat waktu tiap menit | Selesai. Tanpa klik, uang kembali dalam 58 detik |
 | W10 | Sedang | Belum ada Content Security Policy | Koneksi dibatasi ke blockchain, Zama, dan server sendiri | Selesai, lolos dengan relayer asli |
 | W11 | Rendah | Kado bisa dibuka di detik terakhir lalu gagal | Tombol tutup 1 menit sebelum batas | Selesai |
-| W12 | Rendah | Cuma satu alamat RPC | Pindah ke node kedua kalau yang pertama mati | Selesai buat aplikasi. Library Zama masih memakai satu |
+| W12 | Rendah | Cuma satu alamat RPC | Pindah ke node kedua kalau yang pertama mati | Selesai, termasuk library Zama. Dites dengan node pertama mati |
 | W13 | Rendah | Setelah kontrak diganti, browser menampilkan nomor kado dari kontrak lama | Daftar kado terikat ke alamat kontrak | Selesai |
+| W14 | Sedang | Kunci di browser dan kode pemulihan nggak dienkripsi | Password pilihan pengguna. Tanpa password itu, salinan data dan kodenya nggak berguna | Selesai. Password nggak wajib |
+| W15 | Sedang | Pembuat kado lewat link bisa membukanya sendiri, dan peringatannya gampang terlewat | Pemberi harus mencentang persetujuan dulu. Halaman bikin kado menyarankan @handle | Selesai sebagai peringatan. Kado @handle tetap satu-satunya yang benar-benar terkunci |
+| W16 | Rendah | Orang yang memantau antrean transaksi bisa mendahului pendaftaran handle | Daftar dua langkah: komitmen rahasia dulu, namanya dibuka 6 blok kemudian | Selesai, ada tesnya |
+| W17 | Rendah | Handle nggak bisa ganti kunci setelah kodenya bocor | Tombol "Get a new key" di `/account`. Kado lama tetap bisa dibuka | Selesai, ada tesnya |
+| W18 | Rendah | Izin membaca angka tersimpan di browser tanpa password | Izin cuma disimpan di memori sampai halaman ditutup | Selesai |
 
 ## Yang masih terbuka
 
 | No | Tingkat | Temuan | Yang dibutuhkan |
 | --- | --- | --- | --- |
 | T1 | Tinggi | Belum ada transaksi asli di BSC testnet, jadi membaca angka lewat jaringan kunci Zama belum terbukti | Sekitar 0,1 tBNB di dompet deploy |
-| T2 | Sedang | Pembuat kado lewat link memegang kuncinya, jadi bisa membukanya sendiri. Halaman patungan sudah memperingatkan | Keputusan: biarkan, atau wajibkan @handle buat kado patungan |
-| T3 | Sedang | Kunci di browser belum dienkripsi | Keputusan: login email lewat Privy, atau cukup kode pemulihan |
-| T4 | Rendah | Uang dari kado yang dibuka diam di kontrak, dan stok saham diisi di awal | Versi asli butuh pembelian saham sungguhan |
+| T2 | Rendah | Pembacaan alamat IP dan jadwal refund belum dicoba di Vercel. Jadwalnya sekali sehari | Website dipasang di hosting |
+| T3 | Rendah | Uang dari kado yang dibuka diam di kontrak, dan stok saham diisi di awal | Versi asli butuh pembelian saham sungguhan. Nggak bisa diselesaikan di testnet |
 
-Risiko yang diterima buat testnet: siapa pun bisa patungan nol supaya jumlah pemberi naik, nama handle bisa didahului orang yang memantau antrean transaksi, dan handle nggak bisa ganti kunci.
+Risiko yang diterima: siapa pun bisa patungan nol supaya jumlah pemberi naik. Kontrak nggak bisa menolaknya tanpa membocorkan apakah sebuah nominal nol. Ganti kunci handle juga nggak memindahkan saldo, jadi kode lama tetap menguasai dompetnya.
 
 ## Cara mengeceknya
 
-- **Kontrak:** 22 tes lolos, termasuk urutan acak yang memastikan uang masuk sama dengan uang keluar.
-- **Browser:** 6 alur lolos di jaringan lokal. Refund karena lewat waktu dicoba terpisah dengan memajukan jam.
+- **Kontrak:** 26 tes lolos, termasuk urutan acak yang memastikan uang masuk sama dengan uang keluar.
+- **Browser:** 8 alur lolos di jaringan lokal dengan database Postgres. Refund karena lewat waktu dicoba terpisah dengan memajukan jam.
 - **Zama asli:** kontrak dipasang di salinan privat BSC testnet. Bikin kado lewat browser, 5 patungan, buka kado, batal, dan refund 5 orang berhasil dengan bukti enkripsi asli dan batas hitungan asli. Yang belum bisa dicoba di sana cuma membaca angka.
 
 ---

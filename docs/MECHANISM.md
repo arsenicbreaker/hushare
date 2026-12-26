@@ -106,7 +106,7 @@ Browser Ani bikin kunci acak biasa dan menaruhnya di link pembuka. Ani memegang 
 
 ### Kunci penerima dari mana
 
-Di MVP, kunci ini acak, disimpan di browser, dan terpisah dari kunci dompet. Kode pemulihan di `/account` memindahkannya ke browser lain. Kalau data browser dihapus tanpa kode itu, handle nggak bisa dipakai lagi.
+Di MVP, kunci ini acak, disimpan di browser, dan terpisah dari kunci dompet. Pemiliknya bisa mengganti kunci itu lewat `rotate`, dan kunci lama disimpan buat membuka kado lama. Kode pemulihan di `/account` memindahkannya ke browser lain. Kalau data browser dihapus tanpa kode itu, handle nggak bisa dipakai lagi.
 
 ## Tanda tangan buka kado
 
@@ -114,7 +114,12 @@ Kunci kado menandatangani hash dari `(chainId, alamat kontrak, nomor kado, alama
 
 ## Pendaftaran handle
 
-`register(handleHash, x, y, signature)` menerima tanda tangan dari kunci `M` itu sendiri. Pendaftar pertama menang. Server membayar gas, jadi dompet pengguna nggak muncul. Yang memantau antrean transaksi bisa mendahului nama yang bagus; ini diterima buat testnet.
+Pendaftaran butuh dua langkah, dan server membayar gas keduanya, jadi dompet pengguna nggak muncul:
+
+1. `commit(commitment)` menyimpan hash dari handle, kunci, dan angka acak. Nama handle belum kelihatan.
+2. Enam blok kemudian, `register(handleHash, x, y, salt, signature)` membuka namanya. Tanda tangannya dari kunci `M` itu sendiri.
+
+Orang yang melihat langkah kedua harus membuat komitmen sendiri dan menunggu enam blok, jadi dia kalah cepat. Pendaftar pertama menang. `rotate` mengganti kunci dengan tanda tangan kunci lama, dan tiap tanda tangan cuma berlaku sekali.
 
 ## Biaya
 
@@ -122,7 +127,7 @@ Diukur 26 Desember 2026 di salinan privat (fork) BSC testnet, dengan kontrak Zam
 
 | Aksi | Gas | Perkiraan tBNB |
 | --- | --- | --- |
-| Deploy semua kontrak dan isi stok | 21.942.160 | 0,0022 |
+| Deploy semua kontrak dan isi stok | 22.269.719 | 0,0022 |
 | Bikin kado, kartu 284 byte | 733.293 | 0,000073 |
 | Patungan pertama | 1.159.121 | 0,000116 |
 | Buka kado 4 saham | 1.841.640 | 0,000184 |

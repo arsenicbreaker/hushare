@@ -22,12 +22,12 @@ Built with [Zama FHEVM](https://docs.zama.org) for BSC testnet (chain 97). The s
 | Card design and note | People with the gift key. The server stores it encrypted |
 | Givers' wallet addresses, their number and the time | **Public** |
 | Recipient's wallet address | **Public** once they open the gift |
-| Which `@handle` a gift is for | The people with the friends link, and the server |
+| Which `@handle` a gift is for | The people with the friends link |
 | Amounts wrapped into or unwrapped from encrypted tokens | **Public** |
 
 With fewer than three givers, someone who learns the total can work out the other amounts. The recipient learns the total when they open the gift. The app says so on the chip-in page.
 
-In a link gift, the creator holds the key and could open it. The app warns givers about this. A handle gift is locked to a one-time key that only the owner of the handle can derive.
+In a link gift, the creator holds the key and could open it. Givers have to agree to that before they chip in. A handle gift is locked to a one-time key that only the owner of the handle can derive.
 
 ## Layout
 
@@ -75,7 +75,7 @@ Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chr
 ## Status and limits
 
 - Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack. Every contract call was also run on a private fork of BSC testnet with real Zama encryption proofs.
-- Accounts live in the browser. A recovery code at `/account` moves one to another browser. Without it, clearing site data deletes the account. Email login is not built yet.
+- Accounts live in the browser. A recovery code at `/account` moves one to another browser, and a password encrypts both. Without the code, clearing site data deletes the account. Email login is not built yet.
 - One person can put at most $10,000 of demo dollars in a gift.
 - The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total. Opening and refunding also work without it: the contract lets any wallet pay the gas.
 - For mainnet, this needs an audit, real tokenized stocks from an issuer, a price feed, and a review of the rules for giving securities.

@@ -51,9 +51,10 @@ Semua isi memakai JSON dan maksimal 16.000 karakter. Nggak ada sesi login; tiap 
 | Metode dan alamat | Isi | Pembuktian | Hasil |
 | --- | --- | --- | --- |
 | `POST /api/faucet` | `address` | Batas harian | `ok`, lalu sedikit tBNB dan $500 terenkripsi |
-| `POST /api/handle` | `handle, x, y, signature` | Tanda tangan kunci handle, dicek kontrak | `hash` |
+| `POST /api/handle` | `handle, x, y, signature`, dan `isRotation` buat ganti kunci | Tanda tangan kunci handle yang berlaku, dicek kontrak | `hash` |
 | `POST /api/claim` | `id, to, signature` | Tanda tangan kunci kado, dicek kontrak. Batas harian | `hash` |
 | `POST /api/refund` | `id`, dan `giver` kalau diminta seorang pemberi | Uang selalu ke pemberi. Batas harian | `ok`. Pemberi lain menyusul otomatis kalau jumlahnya maksimal 20 |
+| `GET /api/cron/refunds` | | `CRON_SECRET` di header | Me-refund semua kado yang lewat waktu |
 
 ## Pemeriksaan server
 
@@ -82,7 +83,9 @@ Bentuknya selalu `{ "error": "..." }` dengan teks yang bisa langsung ditampilkan
 
 ## Penyimpanan di browser
 
-`localStorage` menyimpan kunci dompet, kunci handle, daftar kado, dan kunci kado lewat link yang dibuat di browser itu. Semuanya belum dienkripsi. Halaman `/account` membuat kode pemulihan berisi semua data itu, buat dipakai di browser lain. Tanpa kode itu, menghapus data browser berarti menghapus akun.
+`localStorage` menyimpan kunci dompet, kunci handle, daftar kado, dan kunci kado lewat link yang dibuat di browser itu. Halaman `/account` membuat kode pemulihan berisi semua data itu, buat dipakai di browser lain.
+
+Kalau pengguna memasang password, data dan kodenya dienkripsi dengan AES-GCM. Kuncinya dihitung dari password dengan scrypt dan cuma ada di memori. Tanpa password, keduanya terbaca apa adanya. Tanpa kode itu, menghapus data browser berarti menghapus akun.
 
 ## Kartu di blockchain
 

@@ -42,7 +42,7 @@ Akun dibuat otomatis di browser saat pertama dibuka. Nggak ada formulir. Ada dua
 | Pertama kali bikin kado atau patungan | Server kirim sedikit tBNB dan $500 terenkripsi | "Daily limit reached here. Try again tomorrow." |
 | Pilih handle di `/handle`, dari tombol "Get gifts by name" di beranda | Kunci handle menandatangani, server mendaftarkannya di blockchain | "That handle is taken." |
 
-Aturan handle: 3 sampai 20 huruf, angka, atau garis bawah. Diubah ke huruf kecil. Nggak bisa diganti.
+Aturan handle: 3 sampai 20 huruf, angka, atau garis bawah. Diubah ke huruf kecil. Namanya nggak bisa diganti, tapi kuncinya bisa. Pendaftaran makan sekitar 10 detik.
 
 Akun hilang kalau data browser dihapus. **Rencana:** login email supaya akun bisa dibuka di perangkat lain.
 
@@ -103,7 +103,7 @@ sequenceDiagram
 | Keadaan | Yang tampil |
 | --- | --- |
 | Tujuan cocok | "Checked: only @maya can open this gift." |
-| Kado lewat link | "This gift opens with a link that its creator holds, so chip in only if you trust them." |
+| Kado lewat link | Harus mencentang "I trust the person who sent me this link." dulu, kecuali pembuatnya sendiri |
 | Tujuan nggak cocok | "This gift is not locked to @maya. Ask whoever sent you the link for the right one." Tombol patungan mati |
 | Saldo kurang | Dicek sebelum kirim: "You have $20 of demo dollars left." |
 | Tercatat nol setelah dikirim | "Nothing was added, and your money is still yours. One person can put at most $10,000 in a gift." |
@@ -149,11 +149,13 @@ Animasi tutup kotak jalan setelah isi kado terbaca. Tombol "Unwrap" ditutup 1 me
 - **Lewat waktu:** beranda menandai kado "Money to take back". Pemberi membuka halaman kado dan klik "Take my money back". Server membayar gas. Setelah selesai tampil "$12.34 is back in your balance." Pemberi lain di kado itu otomatis ikut di-refund.
 - **Batal:** pembuat klik "Cancel gift" di halaman kado, lalu "Yes, cancel it". Link kado langsung nggak berlaku dan uang semua pemberi langsung dikirim balik.
 - **Website mati:** siapa pun bisa memanggil `refund(id, giver)` langsung di kontrak.
-- **Belum ada:** refund tanpa klik sama sekali setelah lewat waktu. Itu butuh tugas terjadwal di hosting.
+- **Tanpa klik:** server mengecek kado yang lewat waktu tiap menit dan mengirim uangnya balik. Di Vercel, jadwalnya sekali sehari.
 
 ## Simpan akun
 
-Link "Save your account" di beranda membuka `/account`. Di situ ada "Copy my recovery code" dan kolom buat memasukkan kode di browser lain. Pemegang kode menguasai akunnya, dan layar mengatakannya.
+Link "Save your account" di beranda membuka `/account`. Di situ ada "Copy my recovery code" "Use a recovery code", "Set a password", dan "Get a new key" buat yang punya handle.
+
+Setelah password dipasang, akun dan kodenya dienkripsi, dan tiap buka halaman tampil "Welcome back" dengan kolom password. Password nggak bisa di-reset. Tanpa password, pemegang kode menguasai akunnya, dan layar mengatakannya.
 
 ## 7. Halaman bukti
 

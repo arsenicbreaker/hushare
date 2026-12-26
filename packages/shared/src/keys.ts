@@ -116,6 +116,27 @@ export function signHandle(key: Hex, chainId: number, registry: Address, handleH
   return privateKeyToAccount(key).signMessage({ message: { raw: digest } });
 }
 
+/** Hides which handle is about to be registered until it is too late to take it first. */
+export const handleCommitment = (handleHash: Hex, x: Hex, y: Hex, salt: Hex): Hex => keccak256(concat([handleHash, x, y, salt]));
+
+/** The current key of a handle hands it over to a new one. */
+export function signRotation(
+  key: Hex,
+  chainId: number,
+  registry: Address,
+  handleHash: Hex,
+  [x, y]: [Hex, Hex],
+  rotations: bigint,
+): Promise<Hex> {
+  const digest = keccak256(
+    encodeAbiParameters(
+      [{ type: "uint256" }, { type: "address" }, { type: "bytes32" }, { type: "bytes32" }, { type: "bytes32" }, { type: "uint256" }],
+      [BigInt(chainId), registry, handleHash, x, y, rotations],
+    ),
+  );
+  return privateKeyToAccount(key).signMessage({ message: { raw: digest } });
+}
+
 const HANDLE = /^[a-z0-9_]{3,20}$/;
 
 export function normalizeHandle(input: string): string | null {

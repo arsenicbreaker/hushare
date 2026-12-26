@@ -33,7 +33,7 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 
 | Ancaman | Penahan | Sisa risiko |
 | --- | --- | --- |
-| Pembuat mengambil isi kado | Kunci sekali pakai buat @handle | Masih bisa di kado lewat link |
+| Pembuat mengambil isi kado | Kunci sekali pakai buat @handle. Pemberi kado lewat link harus menyetujui risikonya | Masih bisa di kado lewat link |
 | Orang menyalin transaksi buka kado | Tanda tangan mengikat alamat penerima | Nggak ada yang diketahui |
 | Server mengganti kunci handle | Registry di blockchain | Kode website yang diubah |
 | Kado palsu ditukar di halaman | Pemberi mencocokkan kunci dengan registry | Handle mirip, misalnya `maya_` |
@@ -44,7 +44,8 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 | Saldo demo dikuras bot | 5 per alamat IP dan 300 total per hari | Banyak alamat IP |
 | Gas server dihabiskan lewat claim dan refund | Simulasi dulu, lalu 20 per alamat IP dan 300 total per hari | Banyak alamat IP bisa menghabiskan jatah gratis hari itu |
 | Data browser dihapus | Kode pemulihan di `/account` | Orang yang nggak menyimpan kodenya |
-| Data browser atau kode pemulihan dicuri | Peringatan di layar | Kunci tersimpan tanpa enkripsi |
+| Data browser atau kode pemulihan dicuri | Password dan ganti kunci handle | Pengguna yang nggak memasang password, atau password yang gampang ditebak |
+| Handle didahului orang lain | Daftar dua langkah | Orang bisa mendaftarkan nama orang lain lebih dulu |
 | Dompet server dicuri | Isinya sedikit, cuma tBNB dan token tiruan | Layanan gas berhenti |
 | Pencurian kunci lewat skrip jahat | Sedikit paket, nggak ada analitik, dan Content Security Policy membatasi tujuan koneksi | Paket npm yang disusupi |
 | Layanan Zama mati | Uang tetap di kontrak | Angka nggak bisa dibaca, patungan berhenti |

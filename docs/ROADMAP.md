@@ -15,7 +15,7 @@ gantt
   section Website
   Pasang di web, login email :b1, 2026-12-30, 2027-01-06
   Cek 2 jalan di web :milestone, 2027-01-06, 0d
-  Kado contoh, refund otomatis :b2, 2027-01-06, 2027-01-09
+  Kado contoh :b2, 2027-01-06, 2027-01-09
   Fitur dikunci :milestone, 2027-01-09, 0d
   section Materi
   Tes orang luar dan perbaikan :c1, 2027-01-09, 2027-01-12
@@ -30,7 +30,7 @@ gantt
 | Selesai di lokal | Kontrak, website, handle, halaman bukti | F02 sampai F13 |
 | 1 | Isi dompet tes, deploy, verifikasi, transaksi asli | Semua alur uang |
 | 2 | Pasang di Vercel, login email dan pemulihan akun | F01 |
-| 3 | Kado contoh, refund terjadwal setelah lewat waktu | F14, F18 |
+| 3 | Kado contoh | F14 |
 | 4 | Tes orang luar, video, README Inggris, thread X, form | Syarat submit |
 
 ## Titik keputusan

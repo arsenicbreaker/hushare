@@ -26,6 +26,7 @@ const REVERTS: Record<string, string> = {
   NotRefundable: "Refunds open after the deadline, or when the gift is cancelled.",
   CardTooLong: "That card is too long.",
   NothingToRefund: "There is nothing left to refund.",
+  CommitFirst: "Registering took too long. Try again.",
   HandleTaken: "That handle is taken.",
 };
 

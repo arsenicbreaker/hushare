@@ -17,10 +17,8 @@ export const chain = IS_LOCAL
   : viemBscTestnet;
 
 /** A second public node takes over when the first one fails. */
-export const transport =
-  IS_LOCAL || process.env.NEXT_PUBLIC_RPC_URL
-    ? http(RPC_URL)
-    : fallback([http(RPC_URL), http("https://bsc-testnet.drpc.org")]);
+export const NODES = IS_LOCAL ? [RPC_URL] : [RPC_URL, "https://bsc-testnet.drpc.org"];
+export const transport = fallback(NODES.map((node) => http(node)));
 
 const raw = process.env.NEXT_PUBLIC_DEPLOYMENT;
 export const maybeDeployment: Deployment | null = raw ? JSON.parse(raw) : null;

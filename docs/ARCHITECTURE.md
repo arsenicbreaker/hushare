@@ -54,7 +54,7 @@ flowchart TB
 | Halaman Next.js | Tampilan dan alur | Kontrak tetap bisa dipanggil langsung |
 | Modul kunci kado | Bikin, cek, dan hitung kunci sekali pakai; enkripsi kartu | Kado nggak bisa dibuka dari perangkat itu |
 | Zama SDK | Enkripsi input dan baca data milik pengguna | Uang aman, tapi angka nggak bisa dibaca sementara |
-| Akun di browser | Kunci dompet dan kunci handle, disimpan di `localStorage` | Akun hilang kalau data browser dihapus tanpa kode pemulihan |
+| Akun di browser | Kunci dompet dan kunci handle, disimpan di `localStorage`, terenkripsi kalau ada password | Akun hilang kalau data browser dihapus tanpa kode pemulihan |
 | API | Saldo demo dan bayar gas | Kado tetap ada di blockchain; buka dan refund bisa dipanggil langsung di kontrak |
 | HandleRegistry | Kunci publik tiap handle | Ikut hidup selama BSC testnet hidup |
 | HushareGift | Pegang uang, aturan kado, bagi saham | Ikut hidup selama BSC testnet hidup |

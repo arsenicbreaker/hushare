@@ -20,6 +20,7 @@ import {
   sealToHandle,
   signClaim,
   signHandle,
+  signRotation,
   splitEphemeral,
   xyToPublicKey,
   type GiftKey,
@@ -132,6 +133,27 @@ export async function registerHandle(input: string): Promise<string> {
   }
   updateProfile({ handle });
   return handle;
+}
+
+/** Gives the handle a new key, so an old recovery code cannot open gifts that are sent from now on. */
+export async function rotateHandleKey(): Promise<void> {
+  const { handle, handleKey, pastHandleKeys = [] } = loadProfile();
+  if (!handle) throw new Error("Pick a handle first.");
+  const { registry } = deployment();
+  const hash = handleHash(handle);
+  // An answer can get lost after the change went through, so see which key the handle has now.
+  const known = await lookupHandle(handle);
+  const current = [handleKey, ...pastHandleKeys].find((key) => privateKeyToAccount(key).publicKey === known);
+  if (!current) throw new Error("This browser does not hold the key of your handle anymore.");
+  const next = generatePrivateKey();
+  const [x, y] = publicKeyToXY(privateKeyToAccount(next).publicKey);
+  const turn = await publicClient.readContract({ address: registry, abi: registryAbi, functionName: "rotations", args: [hash] });
+  const signature = await signRotation(current, CHAIN_ID, registry, hash, [x, y], turn);
+  // Kept before it is used, so a lost answer cannot lose the new key.
+  const others = pastHandleKeys.filter((key) => key !== handleKey);
+  updateProfile({ pastHandleKeys: [next, ...others] });
+  await api("/api/handle", { handle, x, y, signature, isRotation: true });
+  updateProfile({ handleKey: next, pastHandleKeys: [handleKey, ...others] });
 }
 
 export type Recipient = { kind: "handle"; handle: string } | { kind: "link"; name: string };
@@ -317,14 +339,15 @@ export const readCard = (gift: GiftView, cardSecret: Hex): Promise<Card | null> 
 
 /** The key to a gift, when it was sent to this browser's handle. */
 export function handleKeyFor(gift: Pick<GiftView, "ephemeral" | "claimKey">): GiftKey | null {
-  const { handle, handleKey } = loadProfile();
+  const { handle, handleKey, pastHandleKeys = [] } = loadProfile();
   if (!handle) return null;
   try {
-    const key = openSealedGift(handleKey, gift.ephemeral);
-    return isAddressEqual(gift.claimKey, privateKeyToAccount(key.privateKey).address) ? key : null;
-  } catch {
-    return null; // Anyone can put a broken key in their own gift.
-  }
+    for (const mine of [handleKey, ...pastHandleKeys]) {
+      const key = openSealedGift(mine, gift.ephemeral);
+      if (isAddressEqual(gift.claimKey, privateKeyToAccount(key.privateKey).address)) return key;
+    }
+  } catch {} // Anyone can put a broken key in their own gift.
+  return null;
 }
 
 const PAGE = 100;

@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { STOCKS } from "@hushare/shared/deployment";
 import { maybeDeployment } from "@/lib/config";
-import { useProfile } from "./hooks";
+import { useLocked, useProfile } from "./hooks";
 import { Icon, type IconName } from "./icons";
+import { Unlock } from "./unlock";
 
 const TABS: { href: string; name: string; icon: IconName }[] = [
   { href: "/", name: "Home", icon: "home" },
@@ -38,9 +39,10 @@ const isFlow = (path: string) => /^\/(create|g|gift|open|account)(\/|$)/.test(pa
 
 export function Shell({ children }: { children: ReactNode }) {
   const profile = useProfile();
+  const locked = useLocked();
   const path = usePathname();
   return (
-    <div className={isFlow(path) ? "app flow" : "app"}>
+    <div className={locked || isFlow(path) ? "app flow" : "app"}>
       <header className="top">
         <Link href="/" className="logo">
           <img src="/icon.svg" alt="" width="34" height="34" />
@@ -50,13 +52,13 @@ export function Shell({ children }: { children: ReactNode }) {
           {profile?.handle ? `@${profile.handle}` : "My gifts"}
         </Link>
       </header>
-      <Tabs path={path} />
+      {!locked && <Tabs path={path} />}
       {!maybeDeployment && (
         <p className="notice" role="status">
           Hushare is not deployed on this network yet, so gifts cannot be created.
         </p>
       )}
-      <main>{children}</main>
+      <main>{locked ? <Unlock /> : children}</main>
       <footer>
         <p>
           BSC testnet demo. The stocks are mock tokens at fixed mock prices, not real shares, and nothing here has value.

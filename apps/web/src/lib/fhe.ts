@@ -1,9 +1,9 @@
-import { cleartext, ZamaSDK } from "@zama-fhe/sdk";
+import { cleartext, memoryStorage, ZamaSDK } from "@zama-fhe/sdk";
 import { anvil, bscTestnet, type FheChain } from "@zama-fhe/sdk/chains";
 import { createConfig } from "@zama-fhe/sdk/viem";
 import { web } from "@zama-fhe/sdk/web";
-import { createPublicClient, createWalletClient, type Address, type Hex } from "viem";
-import { chain, CHAIN_ID, IS_LOCAL, RPC_URL, transport } from "./config";
+import { createPublicClient, createWalletClient, http, type Address, type Hex } from "viem";
+import { chain, CHAIN_ID, IS_LOCAL, NODES, transport } from "./config";
 import { loadProfile, walletAccount } from "./account";
 
 export const publicClient = createPublicClient({ chain, transport, pollingInterval: 1_000 });
@@ -19,26 +19,52 @@ const localChain: FheChain = {
 function connect() {
   const account = walletAccount(loadProfile());
   const wallet = createWalletClient({ account, chain, transport });
-  const fheChain: FheChain = { ...(IS_LOCAL ? localChain : bscTestnet), network: RPC_URL };
-  const config = createConfig({
-    chains: [fheChain],
-    publicClient,
-    walletClient: wallet,
-    relayers: { [CHAIN_ID]: IS_LOCAL ? cleartext() : web() },
-  });
-  return { account, wallet, sdk: new ZamaSDK(config) };
+  return { account, wallet };
 }
 
 let session: ReturnType<typeof connect> | null = null;
 export const getSession = () => (session ??= connect());
 
+/** Zama's library takes one node address, so this finds the first node that answers. */
+async function workingNode(): Promise<string> {
+  for (const node of NODES.slice(0, -1)) {
+    const probe = createPublicClient({ chain, transport: http(node, { retryCount: 0, timeout: 4_000 }) });
+    if (await probe.getBlockNumber().then(() => true, () => false)) return node;
+  }
+  return NODES[NODES.length - 1];
+}
+
+async function connectZama(): Promise<ZamaSDK> {
+  const fheChain: FheChain = { ...(IS_LOCAL ? localChain : bscTestnet), network: await workingNode() };
+  return new ZamaSDK(
+    createConfig({
+      chains: [fheChain],
+      publicClient,
+      walletClient: getSession().wallet,
+      relayers: { [CHAIN_ID]: IS_LOCAL ? cleartext() : web() },
+      // Permission to decrypt lasts until the page closes. On disk it would get around the password.
+      storage: memoryStorage,
+    }),
+  );
+}
+
+let zama: Promise<ZamaSDK> | null = null;
+
+/** Runs `work` with Zama's library, and picks a node again after a failure. */
+async function withZama<T>(work: (sdk: ZamaSDK) => Promise<T>): Promise<T> {
+  try {
+    return await work(await (zama ??= connectZama()));
+  } catch (error) {
+    zama = null;
+    throw error;
+  }
+}
+
 export async function encrypt(type: "euint8" | "euint64", value: bigint, contractAddress: Address) {
-  const { sdk, account } = getSession();
-  const { encryptedValues, inputProof } = await sdk.encrypt({
-    values: [{ type, value }],
-    contractAddress,
-    userAddress: account.address,
-  });
+  const userAddress = getSession().account.address;
+  const { encryptedValues, inputProof } = await withZama((sdk) =>
+    sdk.encrypt({ values: [{ type, value }], contractAddress, userAddress }),
+  );
   return { handle: encryptedValues[0] as Hex, inputProof };
 }
 
@@ -47,11 +73,10 @@ export async function encrypt(type: "euint8" | "euint64", value: bigint, contrac
  * value and see its permissions, so early refusals are retried for about a minute.
  */
 export async function decrypt(items: { handle: Hex; contract: Address }[]): Promise<bigint[]> {
-  const { sdk } = getSession();
   const inputs = items.map(({ handle, contract }) => ({ encryptedValue: handle, contractAddress: contract }));
   for (let attempt = 0; ; attempt++) {
     try {
-      const values = await sdk.decryption.decryptValues(inputs);
+      const values = await withZama((sdk) => sdk.decryption.decryptValues(inputs));
       return items.map(({ handle }) => BigInt(values[handle] as bigint));
     } catch (error) {
       if (attempt >= 7) throw error;

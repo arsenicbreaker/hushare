@@ -16,6 +16,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
   const { gift, error: loadError, reload } = useGift(id);
   const [amount, setAmount] = useState("");
   const [credited, setCredited] = useState<bigint | null>(null);
+  const [isTrusted, setTrusted] = useState(false);
   const { step, error, run, isBusy } = useAction();
   const forName = fragment?.get("for")?.slice(0, 40) || "a friend";
   const recipient = useRecipientCheck(gift, forName, fragment?.get("c") as Hex | null | undefined);
@@ -25,6 +26,8 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
   if (gift === undefined || !profile) return <p>Finding the gift…</p>;
   if (gift === null) return <Missing />;
 
+  // Whoever made a gift by link can also open it. Its creator knows that, everyone else has to agree.
+  const needsTrust = recipient === "link" && !profile.gifts.some((g) => g.id === id && g.role === "creator");
   const submit = () =>
     run(async (onStep) => {
       const value = parseDollars(amount);
@@ -83,7 +86,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
       action={
         <>
           <Progress step={step} error={error} />
-          <button className="button" disabled={isBusy || recipient === "checking" || recipient === "mismatch"}>
+          <button className="button" disabled={isBusy || recipient === "checking" || recipient === "mismatch" || (needsTrust && !isTrusted)}>
             Add to the gift
           </button>
         </>
@@ -99,8 +102,13 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
       <AmountField value={amount} onChange={setAmount} disabled={isBusy} />
       <p className="soft centered">Encrypted before it leaves this browser. Friends never see it.</p>
       {recipient === "verified" && <p className="small">Checked: only {forName} can open this gift.</p>}
-      {recipient === "link" && (
-        <p className="small">This gift opens with a link that its creator holds, so chip in only if you trust them.</p>
+      {needsTrust && (
+        <label className="agree">
+          <input type="checkbox" checked={isTrusted} onChange={(e) => setTrusted(e.target.checked)} disabled={isBusy} />
+          <span>
+            I trust the person who sent me this link. They hold the key to this gift and could open it themselves.
+          </span>
+        </label>
       )}
       {gift.givers < 3 && (
         <p className="small soft">With fewer than three givers, someone who learns the total could work out the other amounts.</p>

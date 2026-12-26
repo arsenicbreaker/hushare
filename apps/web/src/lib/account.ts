@@ -1,6 +1,7 @@
 import { isHex, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { maybeDeployment } from "./config";
+import { isVault, seal, unseal, vaultKey, type VaultKey } from "./vault";
 
 /**
  * The demo account lives in this browser: one key for the wallet and a separate one for the
@@ -9,6 +10,8 @@ import { maybeDeployment } from "./config";
 export interface Profile {
   walletKey: Hex;
   handleKey: Hex;
+  /** Earlier keys of the handle. They still open gifts that were sent before it got a new one. */
+  pastHandleKeys?: Hex[];
   handle: string | null;
   funded: boolean;
   gifts: MyGift[];
@@ -37,47 +40,121 @@ const KEY = `hushare.profile.${process.env.NEXT_PUBLIC_CHAIN_ID ?? "97"}`;
 const EMPTY = { gifts: [], funded: false, inbox: { next: 1, found: [] } };
 const listeners = new Set<() => void>();
 let cached: Profile | null = null;
+/** Set once the password was typed or chosen on this page. */
+let vault: VaultKey | null = null;
+
+const parse = (text: string | null): unknown => (text === null ? null : JSON.parse(text));
+
+/** What is on disk: the account itself, or a vault when it has a password. */
+function save(profile: Profile): void {
+  const text = JSON.stringify(profile);
+  localStorage.setItem(KEY, vault ? JSON.stringify(seal(vault, text)) : text);
+  cached = profile;
+}
+
+/** True while the account has a password that was not typed on this page yet. */
+export function isLocked(): boolean {
+  if (cached) return false;
+  const saved = parse(localStorage.getItem(KEY));
+  return isVault(saved) && saved.salt !== vault?.salt;
+}
+
+export const hasPassword = (): boolean => vault !== null;
 
 export function loadProfile(): Profile {
   if (cached) return cached;
-  const saved = localStorage.getItem(KEY);
+  if (isLocked()) throw new Error("Unlock your account first.");
+  const saved = parse(localStorage.getItem(KEY));
+  if (!isVault(saved)) vault = null; // The password was removed in another tab.
   const contract = maybeDeployment?.gift ?? null;
-  cached = saved
-    ? (JSON.parse(saved) as Profile)
-    : { walletKey: generatePrivateKey(), handleKey: generatePrivateKey(), handle: null, contract, ...EMPTY };
-  const isMoved = contract !== null && cached.contract !== contract;
-  if (isMoved) cached = { ...cached, handle: null, contract, ...EMPTY };
-  if (!saved || isMoved) localStorage.setItem(KEY, JSON.stringify(cached));
-  return cached;
+  let profile = (isVault(saved) ? JSON.parse(unseal(vault!, saved)) : saved) as Profile | null;
+  const isNew = profile === null;
+  profile ??= { walletKey: generatePrivateKey(), handleKey: generatePrivateKey(), handle: null, contract, ...EMPTY };
+  const isMoved = contract !== null && profile.contract !== contract;
+  if (isMoved) profile = { ...profile, handle: null, pastHandleKeys: [], contract, ...EMPTY };
+  if (isNew || isMoved) save(profile);
+  return (cached = profile);
 }
 
-const CODE = "hushare1:";
+const WRONG_PASSWORD = "That password does not match.";
 
-/** Everything needed to use this account in another browser. Whoever has it controls the account. */
-export const recoveryCode = (profile: Profile): string =>
-  CODE + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(profile))));
-
-export function restoreProfile(code: string): void {
-  let profile: Profile;
-  try {
-    const text = code.trim();
-    if (!text.startsWith(CODE)) throw new Error();
-    profile = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.slice(CODE.length)), (c) => c.charCodeAt(0))));
-    // Throws unless both are usable keys.
-    for (const key of [profile.walletKey, profile.handleKey]) privateKeyToAccount(isHex(key) ? key : "0x");
-    if (!Array.isArray(profile.gifts) || !Array.isArray(profile.inbox.found)) throw new Error();
-  } catch {
-    throw new Error("That is not a complete recovery code. Copy all of it and try again.");
+export async function unlock(password: string): Promise<void> {
+  const saved = parse(localStorage.getItem(KEY));
+  if (isVault(saved)) {
+    const key = await vaultKey(password, saved.salt);
+    try {
+      unseal(key, saved);
+    } catch {
+      throw new Error(WRONG_PASSWORD);
+    }
+    vault = key;
   }
-  localStorage.setItem(KEY, JSON.stringify(profile));
+  notify();
+}
+
+export const MIN_PASSWORD = 8;
+
+/** Encrypts the account in this browser and its recovery code. Null goes back to no password. */
+export async function setPassword(password: string | null): Promise<void> {
+  if (password !== null && password.length < MIN_PASSWORD) throw new Error(`Use at least ${MIN_PASSWORD} characters.`);
+  const key = password === null ? null : await vaultKey(password);
+  const profile = loadProfile(); // Read after the wait, so nothing that changed meanwhile is lost.
+  vault = key;
+  save(profile);
+  notify();
+}
+
+const PLAIN_CODE = "hushare1:";
+const LOCKED_CODE = "hushare2:";
+
+const encode = (text: string) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+const decode = (code: string) => new TextDecoder().decode(Uint8Array.from(atob(code), (c) => c.charCodeAt(0)));
+
+/** Everything needed to use this account in another browser. With a password, it is useless without it. */
+export function recoveryCode(profile: Profile): string {
+  const text = JSON.stringify(profile);
+  return vault ? LOCKED_CODE + encode(JSON.stringify(seal(vault, text))) : PLAIN_CODE + encode(text);
+}
+
+export const needsPassword = (code: string): boolean => code.trim().startsWith(LOCKED_CODE);
+
+export async function restoreProfile(code: string, password: string): Promise<void> {
+  const text = code.trim();
+  const incomplete = new Error("That is not a complete recovery code. Copy all of it and try again.");
+  let profile: Profile;
+  let key: VaultKey | null = null;
+  try {
+    if (needsPassword(text)) {
+      const sealed: unknown = JSON.parse(decode(text.slice(LOCKED_CODE.length)));
+      if (!isVault(sealed)) throw incomplete;
+      key = await vaultKey(password, sealed.salt);
+      try {
+        profile = JSON.parse(unseal(key, sealed));
+      } catch {
+        throw new Error(WRONG_PASSWORD);
+      }
+    } else {
+      if (!text.startsWith(PLAIN_CODE)) throw incomplete;
+      profile = JSON.parse(decode(text.slice(PLAIN_CODE.length)));
+    }
+    // Throws unless both are usable keys.
+    for (const k of [profile.walletKey, profile.handleKey]) privateKeyToAccount(isHex(k) ? k : "0x");
+    if (!Array.isArray(profile.gifts) || !Array.isArray(profile.inbox.found)) throw incomplete;
+  } catch (error) {
+    throw error instanceof Error && error.message === WRONG_PASSWORD ? error : incomplete;
+  }
+  // The restored account keeps the password its code had, if any.
+  vault = key;
+  save(profile);
   // The rest of the app may hold on to the old keys, so start it over.
   window.location.assign("/");
 }
 
+const notify = () => listeners.forEach((listener) => listener());
+
 export function updateProfile(change: Partial<Profile>): void {
-  cached = { ...loadProfile(), ...change };
-  localStorage.setItem(KEY, JSON.stringify(cached));
-  listeners.forEach((listener) => listener());
+  save({ ...loadProfile(), ...change });
+  notify();
 }
 
 export function rememberGift(gift: MyGift): void {

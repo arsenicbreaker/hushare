@@ -1,61 +1,146 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useAction, useProfile } from "@/components/hooks";
-import { Screen } from "@/components/screen";
+import { useAction, useHasPassword, useProfile } from "@/components/hooks";
+import { PasswordField, Restore } from "@/components/restore";
+import { Screen, Tick } from "@/components/screen";
 import { CopyButton, Progress } from "@/components/ui";
-import { recoveryCode, restoreProfile } from "@/lib/account";
+import { MIN_PASSWORD, recoveryCode, setPassword } from "@/lib/account";
+import { rotateHandleKey } from "@/lib/actions";
 
-/** The account lives in one browser, so this is how it moves to another or survives a cleanup. */
+type View = "overview" | "password" | "restore" | "rotate";
+
+/** The account lives in one browser. Here it gets a password, a backup and a new handle key. */
 export default function Account() {
   const router = useRouter();
   const profile = useProfile();
-  const [code, setCode] = useState("");
-  const { step, error, run, isBusy } = useAction();
+  const hasPassword = useHasPassword();
+  const [view, setView] = useState<View>("overview");
   if (!profile) return <p>Loading…</p>;
 
-  const hasAccount = profile.funded || profile.handle !== null || profile.gifts.length > 0;
+  const back = () => setView("overview");
+  if (view === "password") return <Password onDone={back} />;
+  if (view === "rotate") return <Rotate handle={profile.handle!} onDone={back} />;
+  if (view === "restore") {
+    return <Restore onBack={back} replaces={profile.funded || profile.handle !== null || profile.gifts.length > 0} />;
+  }
+
   return (
     <Screen
       onBack={() => router.push("/")}
       title="Keep your account"
-      onSubmit={() => run(async () => restoreProfile(code))}
-      action={
-        <>
-          <Progress step={step} error={error} />
-          {code.trim() ? (
-            <button className="button" disabled={isBusy}>
-              {hasAccount ? "Replace the account here" : "Restore this account"}
-            </button>
-          ) : (
-            <CopyButton text={recoveryCode(profile)} label="Copy my recovery code" primary />
-          )}
-        </>
-      }
+      action={<CopyButton text={recoveryCode(profile)} label="Copy my recovery code" primary />}
     >
       <p>
         The recovery code brings back your balance, your handle and your gifts in any browser. Copy a new one after you
         wrap a gift.
       </p>
-      <p className="error">Whoever has the code controls the account. Keep it somewhere private.</p>
-      <div>
-        <label className="label" htmlFor="code">
-          Have a code already?
-        </label>
-        <textarea
-          id="code"
-          rows={3}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="hushare1:…"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          disabled={isBusy}
-        />
-      </div>
-      {code.trim() && hasAccount && (
-        <p className="error">This replaces the account in this browser. Copy its code first if you want to keep it.</p>
+      {hasPassword ? (
+        <p>This account has a password. It is encrypted in this browser, and the code only works with the password.</p>
+      ) : (
+        <p className="error">Whoever has the code controls the account. Set a password, or keep it somewhere private.</p>
       )}
+      <div className="stack">
+        <button type="button" className="button quiet" onClick={() => setView("password")}>
+          {hasPassword ? "Change or remove the password" : "Set a password"}
+        </button>
+        <button type="button" className="button quiet" onClick={() => setView("restore")}>
+          Use a recovery code
+        </button>
+        {profile.handle && (
+          <button type="button" className="button quiet" onClick={() => setView("rotate")}>
+            Get a new key for @{profile.handle}
+          </button>
+        )}
+      </div>
+    </Screen>
+  );
+}
+
+function Password({ onDone }: { onDone: () => void }) {
+  const hasPassword = useHasPassword();
+  const [first, setFirst] = useState("");
+  const [second, setSecond] = useState("");
+  const { step, error, run, isBusy } = useAction();
+  const change = (password: string | null) =>
+    run(async (onStep) => {
+      onStep(password === null ? "Removing the password" : "Encrypting your account");
+      if (password !== null && password !== second) throw new Error("The two passwords are not the same.");
+      await setPassword(password);
+      onDone();
+    });
+  return (
+    <Screen
+      onBack={onDone}
+      title={hasPassword ? "Change the password" : "Set a password"}
+      onSubmit={() => change(first)}
+      action={
+        <>
+          <Progress step={step} error={error} />
+          <button className="button" disabled={isBusy || !first || !second}>
+            Save the password
+          </button>
+          {hasPassword && (
+            <button type="button" className="button quiet" onClick={() => change(null)} disabled={isBusy}>
+              Remove the password
+            </button>
+          )}
+        </>
+      }
+    >
+      <PasswordField label={`New password, at least ${MIN_PASSWORD} characters`} value={first} onChange={setFirst} disabled={isBusy} isNew />
+      <PasswordField label="Type it again" value={second} onChange={setSecond} disabled={isBusy} isNew />
+      <p className="soft">
+        You type it each time you open or reload Hushare. Nobody can reset it. Codes you copied before still work
+        without it.
+      </p>
+    </Screen>
+  );
+}
+
+function Rotate({ handle, onDone }: { handle: string; onDone: () => void }) {
+  const [isDone, setDone] = useState(false);
+  const { step, error, run, isBusy } = useAction();
+  if (isDone) {
+    return (
+      <Screen
+        title={`@${handle} has a new key`}
+        action={
+          <button type="button" className="button" onClick={onDone}>
+            Done
+          </button>
+        }
+      >
+        <Tick />
+        <p>Copy a new recovery code now. The old one cannot open gifts that are sent from now on.</p>
+      </Screen>
+    );
+  }
+  return (
+    <Screen
+      onBack={onDone}
+      title={`Get a new key for @${handle}`}
+      onSubmit={() =>
+        run(async (onStep) => {
+          onStep("Changing the key onchain");
+          await rotateHandleKey();
+          setDone(true);
+        })
+      }
+      action={
+        <>
+          <Progress step={step} error={error} />
+          <button className="button" disabled={isBusy}>
+            Change the key
+          </button>
+        </>
+      }
+    >
+      <p>Do this when someone may have seen your recovery code. New gifts to @{handle} will only open with the new key.</p>
+      <p className="soft">
+        Gifts that were already sent still open here, and also with the old code. The balance stays in the same wallet, so
+        the old code still controls it.
+      </p>
     </Screen>
   );
 }

@@ -4,10 +4,10 @@
 
 Dilaporkan oleh pembuat MVP, 26 Desember 2026:
 
-- 22 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
-- 5 alur di browser lolos di jaringan lokal, setelah layar diubah jadi satu langkah per layar.
-- Deploy lolos simulasi di BSC testnet.
-- **Belum dites:** transaksi asli, enkripsi asli dari browser, dan pemakaian lewat Vercel.
+- 26 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
+- 8 alur di browser lolos di jaringan lokal dengan Postgres asli.
+- Deploy dan semua aksi kontrak lolos di salinan privat BSC testnet dengan bukti enkripsi asli.
+- **Belum dites:** transaksi asli, membaca angka lewat jaringan kunci Zama, dan pemakaian lewat Vercel.
 
 Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run test:e2e` buat alur di browser. Yang kedua butuh `npm run chain:local` jalan dulu.
 
@@ -36,6 +36,7 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | K19 | Urutan acak patungan, batal, buka, dan refund tetap menjaga jumlah uang | Ada, 64 urutan acak di dua kado |
 | K20 | Orang luar nggak bisa menebak total lewat patungan yang ditolak | Ada |
 | K21 | Refund sekaligus membayar semua orang satu kali, dan lima orang muat di batas hitungan Zama | Ada |
+| K23 | Handle nggak bisa didahului, dan cuma kunci yang berlaku yang bisa menggantinya | Ada |
 | K22 | Data pembuka yang salah dan kartu kepanjangan ditolak, daftar kado terbaca per halaman | Ada |
 
 ## Tes kunci kado
@@ -65,6 +66,8 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | E04 | Patungan melebihi saldo | Ditolak sebelum dikirim | Ada |
 | E08 | Tombol kembali dan muat ulang saat bikin kado | Mundur satu layar, isian tetap ada; muat ulang mulai dari awal | Ada |
 | E05 | Kado lewat waktu | Semua uang kembali persis, termasuk pemberi yang nggak klik | Dicoba manual 26 Desember |
+| E10 | Password akun | Data di browser terenkripsi, password salah ditolak, kode butuh password | Ada |
+| E11 | Ganti kunci handle | Kode lama nggak bisa membuka kado baru, kado lama tetap terbuka | Ada |
 | E09 | Kode pemulihan | Saldo dan kado pindah ke browser lain, kode terpotong ditolak | Ada |
 | E06 | Halaman ditutup di tengah patungan | Hasil akhirnya benar saat dibuka lagi | Belum |
 | E07 | Relayer Zama atau dompet server nggak jalan | Pesan jelas, nggak ada layar macet | Belum |

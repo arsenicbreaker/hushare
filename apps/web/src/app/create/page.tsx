@@ -92,7 +92,7 @@ export default function Create() {
         <p className="soft">
           {to.trim().startsWith("@")
             ? "Only the owner of this handle can open the gift."
-            : "With a name, you get a gift link to send. With an @handle, only they can open it."}
+            : "With a name, you hold the link that opens the gift, so friends have to trust you. With an @handle, only they can open it."}
         </p>
         <Progress step={progress} error={error} />
       </Screen>

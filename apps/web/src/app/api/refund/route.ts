@@ -4,19 +4,8 @@ import { giftAbi } from "@hushare/shared/abi";
 import { deployment } from "@/lib/config";
 import { HttpError, publicClient } from "@/server/env";
 import { address, body, giftId, handle, LIGHT, sponsored } from "@/server/http";
+import { refundEveryone } from "@/server/refunds";
 import { send } from "@/server/send";
-
-/** Bigger batches could pass Zama's compute limit per transaction. */
-const BATCH = 5n;
-/** Gifts with more givers than this are refunded one by one, so spam cannot drain the sponsor. */
-const MOST = 20n;
-
-async function refundEveryone(id: bigint) {
-  const { gift } = deployment();
-  const left = () => publicClient.readContract({ address: gift, abi: giftAbi, functionName: "refundsLeft", args: [id] });
-  if ((await left()) > MOST) return;
-  while ((await left()) > 0n) await send(gift, giftAbi, "refundMany", [id, BATCH]);
-}
 
 /**
  * Pays gas for refunds. The contract only ever pays givers back. A giver who asks is served first,
