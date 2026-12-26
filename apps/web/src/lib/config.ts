@@ -29,3 +29,6 @@ export const GIFT_CAP = 10_000;
 
 export const explorer = (kind: "tx" | "address", value: string) =>
   IS_LOCAL ? null : `https://testnet.bscscan.com/${kind}/${value}`;
+
+/** Extra gas on top of an estimate, because someone else's transaction can land first and change the cost. */
+export const withRoom = (gas: bigint) => (gas * 13n) / 10n;

@@ -4,7 +4,7 @@ import { confidentialAbi, giftAbi, GiftStatus, registryAbi } from "@hushare/shar
 import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
 import { unpackCard, type Card } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
-import { CHAIN_ID, deployment } from "./config";
+import { CHAIN_ID, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import {
   cardMessage,
@@ -153,14 +153,15 @@ export async function createGift(
   onStep("Encrypting your stock pick in this browser");
   const pick = await encrypt("euint8", BigInt(input.stock), gift);
   onStep("Putting the gift onchain");
-  const { request } = await publicClient.simulateContract({
+  const call = {
     account,
     address: gift,
     abi: giftAbi,
     functionName: "create",
     args: [claimKey, BigInt(Math.floor(input.deadline.getTime() / 1000)), pick.handle, pick.inputProof],
-  });
-  const receipt = await confirmed(await wallet.writeContract(request));
+  } as const;
+  const gas = withRoom(await publicClient.estimateContractGas(call));
+  const receipt = await confirmed(await wallet.writeContract({ ...call, gas }));
   const [created] = parseEventLogs({ abi: giftAbi, eventName: "GiftCreated", logs: receipt.logs });
   const id = String(created.args.id);
 
@@ -235,14 +236,15 @@ export async function contribute(
   onStep("Encrypting your amount in this browser");
   const encrypted = await encrypt("euint64", amount, cusdc);
   onStep("Slipping it into the gift");
-  const { request } = await publicClient.simulateContract({
+  const call = {
     account,
     address: cusdc,
     abi: [...confidentialAbi, ...giftAbi],
     functionName: "confidentialTransferAndCall",
     args: [gift, encrypted.handle, encrypted.inputProof, encodeAbiParameters([{ type: "uint256" }], [BigInt(id)])],
-  });
-  const hash = await wallet.writeContract(request);
+  } as const;
+  const gas = withRoom(await publicClient.estimateContractGas(call));
+  const hash = await wallet.writeContract({ ...call, gas });
   await confirmed(hash);
   rememberGift({ id, role: "giver", forName });
 
@@ -331,14 +333,15 @@ export async function readInbox(): Promise<InboxGift[]> {
 
 export async function cancelGift(id: string): Promise<void> {
   const { account, wallet } = getSession();
-  const { request } = await publicClient.simulateContract({
+  const call = {
     account,
     address: deployment().gift,
     abi: giftAbi,
     functionName: "cancel",
     args: [BigInt(id)],
-  });
-  await confirmed(await wallet.writeContract(request));
+  } as const;
+  const gas = withRoom(await publicClient.estimateContractGas(call));
+  await confirmed(await wallet.writeContract({ ...call, gas }));
 }
 
 /** Takes this account's part back and returns how much it was. Zero means it was already refunded. */

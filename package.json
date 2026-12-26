@@ -14,8 +14,8 @@
     "start": "npm run start -w @hushare/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:contracts": "npm test -w @hushare/contracts",
-    "test:e2e": "npm run test:e2e -w @hushare/web",
+    "test:contracts": "npm test -w @hushare/contracts --",
+    "test:e2e": "npm run test:e2e -w @hushare/web --",
     "chain:local": "bash scripts/local-chain.sh",
     "deploy:testnet": "npm run deploy:testnet -w @hushare/contracts"
   }
