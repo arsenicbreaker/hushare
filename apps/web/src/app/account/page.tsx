@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAction, useHasPassword, useProfile } from "@/components/hooks";
 import { PasswordField, Restore } from "@/components/restore";
 import { Screen, Tick } from "@/components/screen";
-import { CopyButton, Progress } from "@/components/ui";
+import { CopyButton, Loading, Progress } from "@/components/ui";
 import { MIN_PASSWORD, recoveryCode, setPassword } from "@/lib/account";
 import { rotateHandleKey } from "@/lib/actions";
 
@@ -16,7 +16,7 @@ export default function Account() {
   const profile = useProfile();
   const hasPassword = useHasPassword();
   const [view, setView] = useState<View>("overview");
-  if (!profile) return <p>Loading…</p>;
+  if (!profile) return <Loading>Loading</Loading>;
 
   const back = () => setView("overview");
   if (view === "password") return <Password onDone={back} />;
@@ -65,7 +65,6 @@ function Password({ onDone }: { onDone: () => void }) {
   const change = (password: string | null) =>
     run(async (onStep) => {
       onStep(password === null ? "Removing the password" : "Encrypting your account");
-      if (password !== null && password !== second) throw new Error("The two passwords are not the same.");
       await setPassword(password);
       onDone();
     });
@@ -77,7 +76,7 @@ function Password({ onDone }: { onDone: () => void }) {
       action={
         <>
           <Progress step={step} error={error} />
-          <button className="button" disabled={isBusy || !first || !second}>
+          <button className="button" disabled={isBusy || first.length < MIN_PASSWORD || first !== second}>
             Save the password
           </button>
           {hasPassword && (
@@ -90,6 +89,7 @@ function Password({ onDone }: { onDone: () => void }) {
     >
       <PasswordField label={`New password, at least ${MIN_PASSWORD} characters`} value={first} onChange={setFirst} disabled={isBusy} isNew />
       <PasswordField label="Type it again" value={second} onChange={setSecond} disabled={isBusy} isNew />
+      {second && first !== second && <p className="error">The two passwords are not the same.</p>}
       <p className="soft">
         You type it each time you open or reload Hushare. Nobody can reset it. Codes you copied before still work
         without it.

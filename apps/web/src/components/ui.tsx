@@ -6,6 +6,7 @@ import { STOCKS } from "@hushare/shared/deployment";
 import { maybeDeployment } from "@/lib/config";
 import { useLocked, useProfile } from "./hooks";
 import { Icon, type IconName } from "./icons";
+import { Screen } from "./screen";
 import { Unlock } from "./unlock";
 
 const TABS: { href: string; name: string; icon: IconName }[] = [
@@ -17,8 +18,8 @@ const TABS: { href: string; name: string; icon: IconName }[] = [
 function Tabs({ path }: { path: string }) {
   const current = TABS.findIndex(({ href }) => href === (path === "/me" ? "/" : path));
   return (
-    <div className="tabs">
-      <nav className="capsule" aria-label="Main menu">
+    <nav className="tabs" aria-label="Main menu">
+      <div className="capsule">
         <span className="bubble" aria-hidden hidden={current < 0} style={{ translate: `${Math.max(current, 0) * 100}%` }} />
         {TABS.map(({ href, name, icon }, i) => (
           <Link key={href} href={href} aria-current={i === current ? "page" : undefined}>
@@ -26,11 +27,11 @@ function Tabs({ path }: { path: string }) {
             {name}
           </Link>
         ))}
-      </nav>
+      </div>
       <Link href="/create" className="new-gift" aria-label="New gift">
         <Icon name="plus" size={26} />
       </Link>
-    </div>
+    </nav>
   );
 }
 
@@ -49,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Hushare
         </Link>
         <Link href="/me" className="who">
-          {profile?.handle ? `@${profile.handle}` : "My gifts"}
+          <span>{profile?.handle ? `@${profile.handle}` : "My gifts"}</span>
         </Link>
       </header>
       {!locked && <Tabs path={path} />}
@@ -60,14 +61,20 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
       <main>{locked ? <Unlock /> : children}</main>
       <footer>
-        <p>
-          BSC testnet demo. The stocks are mock tokens at fixed mock prices, not real shares, and nothing here has value.
-          Contracts are unaudited.
-        </p>
-        <p>
-          Hushare is not affiliated with or endorsed by Apple, Nvidia, Tesla or Microsoft. Their names and logos are
-          trademarks of their owners.
-        </p>
+        {locked || isFlow(path) ? (
+          <p>Testnet demo with mock stocks. Nothing here has value.</p>
+        ) : (
+          <>
+            <p>
+              BSC testnet demo. The stocks are mock tokens at fixed mock prices, not real shares, and nothing here has
+              value. Contracts are unaudited.
+            </p>
+            <p>
+              Hushare is not affiliated with or endorsed by Apple, Nvidia, Tesla or Microsoft. Their names and logos are
+              trademarks of their owners.
+            </p>
+          </>
+        )}
       </footer>
     </div>
   );
@@ -124,11 +131,39 @@ export function GiftBox({ open = false, children }: { open?: boolean; children?:
   );
 }
 
-export function Missing() {
+export const Loading = ({ children }: { children: ReactNode }) => (
+  <p className="loading" role="status">
+    <span className="spinner" aria-hidden /> {children}…
+  </p>
+);
+
+/** A page that has nothing to show, with a way on. */
+export function Notice({ title, children, onRetry }: { title: string; children: ReactNode; onRetry?: () => void }) {
   return (
-    <div className="narrow">
-      <h1>No gift here</h1>
-      <p>Check that you copied the whole link.</p>
-    </div>
+    <Screen
+      title={title}
+      action={
+        <>
+          {onRetry && (
+            <button type="button" className="button" onClick={onRetry}>
+              Try again
+            </button>
+          )}
+          <Link className={onRetry ? "button quiet" : "button"} href="/">
+            Go to my gifts
+          </Link>
+        </>
+      }
+    >
+      <p>{children}</p>
+    </Screen>
   );
 }
+
+export const Missing = () => <Notice title="No gift here">Check that you copied the whole link.</Notice>;
+
+export const LoadFailed = ({ error, onRetry }: { error: string; onRetry: () => void }) => (
+  <Notice title="Could not load this gift" onRetry={onRetry}>
+    {error}
+  </Notice>
+);

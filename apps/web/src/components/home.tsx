@@ -42,9 +42,12 @@ export function HomeScreen({ profile }: { profile: Profile }) {
         )}
       </section>
       <p className="small soft">
-        This demo keeps your account in this browser. Clearing site data deletes it, along with anything it holds.{" "}
-        <Link href="/account">Save your account</Link>
+        This demo keeps your account in this browser. Clearing site data deletes it, along with anything it holds.
       </p>
+      <Link className="button quiet" href="/account">
+        <Icon name="lock" size={21} />
+        Save your account
+      </Link>
     </div>
   );
 }
@@ -136,7 +139,9 @@ function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
   const state = !gift
     ? "Loading"
     : gift.status === GiftStatus.Claimed
-      ? "Opened"
+      ? received
+        ? `From ${gift.givers} ${gift.givers === 1 ? "person" : "people"}`
+        : "Opened"
       : gift.isRefundable && gave
         ? gift.isOwed
           ? "Money to take back"

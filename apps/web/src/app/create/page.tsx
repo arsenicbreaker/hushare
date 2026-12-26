@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CardArt, CardView } from "@/components/card";
-import { useAction, useFragment } from "@/components/hooks";
+import { useAction, useFragment, useSpendable } from "@/components/hooks";
 import { Icon } from "@/components/icons";
-import { AmountField, Screen, Tick, useStepFocus } from "@/components/screen";
+import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { contribute, createGift, lookupHandle, parseDollars, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
@@ -29,7 +30,10 @@ function readRecipient(to: string): Recipient | null {
   return handle ? { kind: "handle", handle } : null;
 }
 
+const NOTE_LIMIT = 500;
+
 export default function Create() {
+  const router = useRouter();
   const [to, setTo] = useState("");
   const [stock, setStock] = useState<number | null>(null);
   const [design, setDesign] = useState<Design>("birthday");
@@ -37,6 +41,7 @@ export default function Create() {
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState(7);
   const [created, setCreated] = useState<{ gift: CreatedGift; part: "in" | "failed" | "none" } | null>(null);
+  const spendable = useSpendable(); // Read from the first step on, so it is known by the fourth.
   const { step: progress, error, run, isBusy, clear } = useAction();
 
   // The step lives in the URL, so the phone's back button goes one step back.
@@ -56,9 +61,9 @@ export default function Create() {
     clear();
     window.location.hash = `step=${next}`;
   };
-  const frame = { step: { now: step, of: STEPS }, onBack: step > 1 && !isBusy ? () => goTo(step - 1) : undefined };
-  const next = (
-    <button className="button" disabled={isBusy}>
+  const frame = { step: { now: step, of: STEPS }, onBack: isBusy ? undefined : () => (step > 1 ? goTo(step - 1) : router.push("/")) };
+  const next = (isReady: boolean) => (
+    <button className="button" disabled={isBusy || !isReady}>
       Next
     </button>
   );
@@ -66,10 +71,7 @@ export default function Create() {
   if (step === 1) {
     const check = () =>
       run(async (onStep) => {
-        if (!recipient) {
-          throw new Error(to.trim() ? "Handles have 3 to 20 letters, numbers or underscores." : "Type a name or an @handle.");
-        }
-        if (recipient.kind === "handle") {
+        if (recipient?.kind === "handle") {
           onStep(`Looking for @${recipient.handle}`);
           if (!(await lookupHandle(recipient.handle))) {
             throw new Error(`Nobody uses @${recipient.handle} yet. Type their name without the @ to send a link instead.`);
@@ -78,7 +80,7 @@ export default function Create() {
         goTo(2);
       });
     return (
-      <Screen {...frame} title="Who is it for?" onSubmit={check} action={next}>
+      <Screen {...frame} title="Who is it for?" onSubmit={check} action={next(recipient !== null)}>
         <input
           aria-label="Their name or @handle"
           maxLength={40}
@@ -91,7 +93,9 @@ export default function Create() {
         />
         <p className="soft">
           {to.trim().startsWith("@")
-            ? "Only the owner of this handle can open the gift."
+            ? recipient
+              ? "Only the owner of this handle can open the gift."
+              : "Handles have 3 to 20 letters, numbers or underscores."
             : "With a name, you hold the link that opens the gift, so friends have to trust you. With an @handle, only they can open it."}
         </p>
         <Progress step={progress} error={error} />
@@ -105,11 +109,7 @@ export default function Create() {
         {...frame}
         title="What goes inside?"
         onSubmit={() => goTo(3)}
-        action={
-          <button className="button" disabled={stock === null}>
-            Next
-          </button>
-        }
+        action={next(stock !== null)}
       >
         <fieldset className="options">
           <legend className="hidden-label">Stock</legend>
@@ -136,7 +136,7 @@ export default function Create() {
 
   if (step === 3) {
     return (
-      <Screen {...frame} title="Add a card" onSubmit={() => goTo(4)} action={next}>
+      <Screen {...frame} title="Add a card" onSubmit={() => goTo(4)} action={next(note.trim() !== "")}>
         <fieldset className="designs">
           <legend className="hidden-label">Card design</legend>
           {DESIGNS.map((d) => (
@@ -154,36 +154,38 @@ export default function Create() {
           <textarea
             id="note"
             required
-            maxLength={500}
+            maxLength={NOTE_LIMIT}
             placeholder="Happy birthday from all of us!"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
         </div>
-        <p className="small soft">Encrypted. Only the person who opens the gift can read it.</p>
+        <p className="small soft">
+          Encrypted. Only the person who opens the gift can read it.
+          {note.length > NOTE_LIMIT - 100 && ` ${NOTE_LIMIT - note.length} characters left.`}
+        </p>
       </Screen>
     );
   }
 
   const part = amount.trim() ? parseDollars(amount) : 0n;
-  if (step === 4 || part === null) {
-    const check = () =>
-      run(async () => {
-        if (part === null) throw new Error("Type an amount like 25 or 12.50.");
-        goTo(5);
-      });
+  const isSkipped = !amount.trim();
+  if (step === 4 || (!isSkipped && !isPayable(amount, spendable))) {
     return (
       <Screen
         {...frame}
         step={{ now: 4, of: STEPS }}
         onBack={() => goTo(3)}
         title="How much will you put in?"
-        onSubmit={check}
-        action={<button className="button">{amount.trim() ? "Next" : "Skip for now"}</button>}
+        onSubmit={() => goTo(5)}
+        action={
+          <button className="button" disabled={!isSkipped && !isPayable(amount, spendable)}>
+            {isSkipped ? "Skip for now" : "Next"}
+          </button>
+        }
       >
-        <AmountField value={amount} onChange={setAmount} />
+        <AmountField value={amount} spendable={spendable} onChange={setAmount} />
         <p className="soft centered">Encrypted before it leaves this browser. Friends never see it.</p>
-        <Progress step={null} error={error} />
       </Screen>
     );
   }
@@ -225,8 +227,11 @@ export default function Create() {
       <dl className="facts-list">
         <div>
           <dt>Inside</dt>
-          <dd>
-            {STOCKS[stock!].company} <span className="soft">only you know</span>
+          <dd className="with-coin">
+            <span>
+              {STOCKS[stock!].company} <span className="soft">only you know</span>
+            </span>
+            <StockMark index={stock!} />
           </dd>
         </div>
         <div>

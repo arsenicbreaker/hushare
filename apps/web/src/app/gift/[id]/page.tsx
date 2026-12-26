@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { useAction, useGift, useProfile } from "@/components/hooks";
 import { Screen } from "@/components/screen";
-import { CopyLink, Missing, Progress } from "@/components/ui";
+import { CopyLink, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import { cancelGift, formatDeadline, formatUnits6, giftPaths, refundMe } from "@/lib/actions";
 
@@ -18,8 +18,8 @@ export default function Gift({ params }: { params: Promise<{ id: string }> }) {
   const [returned, setReturned] = useState<bigint | null>(null);
   const { step, error, run, isBusy } = useAction();
 
-  if (loadError) return <p className="error">{loadError}</p>;
-  if (gift === undefined || !profile) return <p>Finding the gift…</p>;
+  if (loadError) return <LoadFailed error={loadError} onRetry={reload} />;
+  if (gift === undefined || !profile) return <Loading>Finding the gift</Loading>;
   const mine = profile.gifts.filter((g) => g.id === id);
   if (gift === null || mine.length === 0) return <Missing />;
 
@@ -102,7 +102,7 @@ export default function Gift({ params }: { params: Promise<{ id: string }> }) {
       {gave && gift.isRefundable && !gift.isOwed && (
         <p role="status">{returned ? `$${formatUnits6(returned)} is back in your balance.` : "Your money is back in your balance."}</p>
       )}
-      <Link href={`/proof/${id}`}>See what the public sees</Link>
+      <Link className="text-link" href={`/proof/${id}`}>See what the public sees</Link>
     </Screen>
   );
 }

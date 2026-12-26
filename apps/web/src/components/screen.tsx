@@ -1,4 +1,5 @@
 "use client";
+import { formatUnits6, parseDollars } from "@/lib/actions";
 import { Icon } from "./icons";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 
@@ -68,13 +69,34 @@ export function useStepFocus(step: unknown) {
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"];
 
+/** False while an amount is more than the account has, or while that is not known yet. */
+const isAffordable = (value: string, spendable: bigint | null | undefined): boolean =>
+  spendable === null || (spendable !== undefined && (parseDollars(value) ?? 0n) <= spendable);
+
+/** A complete amount that this account can pay. */
+export const isPayable = (value: string, spendable: bigint | null | undefined): boolean =>
+  parseDollars(value) !== null && isAffordable(value, spendable);
+
+function Funds({ value, spendable }: { value: string; spendable: bigint | null | undefined }) {
+  if (spendable === undefined) return <p className="soft centered">Checking your balance…</p>;
+  if (spendable === null) return <p className="soft centered">Your balance could not be read right now.</p>;
+  const balance = `you have $${formatUnits6(spendable)}`;
+  return isAffordable(value, spendable) ? (
+    <p className="soft centered">Y{balance.slice(1)}</p>
+  ) : (
+    <p className="error centered">Too much, {balance}</p>
+  );
+}
+
 /** A big number with its own keypad. Typing works too, but phones do not open their keyboard over it. */
 export function AmountField({
   value,
+  spendable,
   onChange,
   disabled,
 }: {
   value: string;
+  spendable: bigint | null | undefined;
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
@@ -99,6 +121,9 @@ export function AmountField({
           disabled={disabled}
         />
       </label>
+      <div aria-live="polite">
+        <Funds value={value} spendable={spendable} />
+      </div>
       <div className="chips">
         {["10", "25", "50", "100"].map((amount) => (
           <button key={amount} type="button" className="chip" onClick={() => onChange(amount)} disabled={disabled}>

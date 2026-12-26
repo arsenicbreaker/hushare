@@ -5,6 +5,7 @@ Patungan kado saham dengan nominal, total, dan jenis saham yang terenkripsi. Tra
 | Dokumen | Isi |
 | --- | --- |
 | [AUDIT.md](AUDIT.md) | Celah di blueprint awal, perbaikan, dan yang masih terbuka |
+| [UIUX-AUDIT.md](UIUX-AUDIT.md) | Temuan UI/UX per layar, perbaikan, dan yang masih terbuka |
 | [PRD.md](PRD.md) | Masalah, pengguna, fitur, syarat selesai, aturan bisnis |
 | [USER-FLOWS.md](USER-FLOWS.md) | Langkah tiap alur, teks layar, keadaan gagal |
 | [DESIGN.md](DESIGN.md) | Warna, huruf, komponen, gerak, gaya bahasa |

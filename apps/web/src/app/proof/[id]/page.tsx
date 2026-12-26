@@ -2,7 +2,7 @@
 import { use, useEffect, useState } from "react";
 import type { Hex } from "viem";
 import { useAction, useGift, useProfile } from "@/components/hooks";
-import { Missing, Progress } from "@/components/ui";
+import { LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { giftAbi, GiftStatus } from "@hushare/shared/abi";
 import { walletAccount } from "@/lib/account";
 import { formatUnits6 } from "@/lib/actions";
@@ -14,7 +14,7 @@ import { decrypt, publicClient } from "@/lib/fhe";
 export default function Proof({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const profile = useProfile();
-  const { gift, error: loadError } = useGift(id);
+  const { gift, error: loadError, reload } = useGift(id);
   const [paid, setPaid] = useState<Hex | null>(null);
   const [mine, setMine] = useState<{ pick?: string; paid?: string } | null>(null);
   const { step, error, run, isBusy } = useAction();
@@ -27,8 +27,8 @@ export default function Proof({ params }: { params: Promise<{ id: string }> }) {
       .then((handle) => setPaid(/^0x0+$/.test(handle) ? null : handle), () => setPaid(null));
   }, [id, me]);
 
-  if (loadError) return <p className="error">{loadError}</p>;
-  if (gift === undefined || !me) return <p>Reading the chain…</p>;
+  if (loadError) return <LoadFailed error={loadError} onRetry={reload} />;
+  if (gift === undefined || !me) return <Loading>Reading the chain</Loading>;
   if (gift === null) return <Missing />;
 
   const isCreator = gift.creator === me;
@@ -60,8 +60,8 @@ export default function Proof({ params }: { params: Promise<{ id: string }> }) {
     <div className="narrow wide">
       <h1>What the public sees</h1>
       <p>
-        The middle column is everything the chain stores for gift {id}. Long codes are pointers to encrypted values. The
-        right column is what your own account can read.
+        This is what the chain stores for gift {id}. The long codes stand for encrypted values. In bold is what your own
+        account can read.
       </p>
       <div className="panel">
         <table className="compare">
@@ -96,7 +96,7 @@ export default function Proof({ params }: { params: Promise<{ id: string }> }) {
       </p>
       {link && (
         <p>
-          <a href={link} target="_blank" rel="noreferrer">
+          <a className="text-link" href={link} target="_blank" rel="noreferrer">
             Check the contract on BscScan
           </a>
         </p>

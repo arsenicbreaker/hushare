@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import type { Hex } from "viem";
-import { useAction, useFragment, useGift, useProfile } from "@/components/hooks";
-import { AmountField, Screen, Tick, useStepFocus } from "@/components/screen";
-import { GiftBox, Missing, Progress } from "@/components/ui";
+import { useAction, useFragment, useGift, useProfile, useSpendable } from "@/components/hooks";
+import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
+import { GiftBox, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import { contribute, formatDeadline, formatUnits6, lookupHandle, parseDollars, type GiftView } from "@/lib/actions";
 import { isGiftFor, normalizeHandle } from "@hushare/shared/keys";
@@ -15,15 +15,16 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
   const profile = useProfile();
   const { gift, error: loadError, reload } = useGift(id);
   const [amount, setAmount] = useState("");
+  const spendable = useSpendable();
   const [credited, setCredited] = useState<bigint | null>(null);
   const [isTrusted, setTrusted] = useState(false);
   const { step, error, run, isBusy } = useAction();
   const forName = fragment?.get("for")?.slice(0, 40) || "a friend";
   const recipient = useRecipientCheck(gift, forName, fragment?.get("c") as Hex | null | undefined);
-  useStepFocus(credited);
+  useStepFocus(`${isTrusted}:${credited}`);
 
-  if (loadError) return <p className="error">{loadError}</p>;
-  if (gift === undefined || !profile) return <p>Finding the gift…</p>;
+  if (loadError) return <LoadFailed error={loadError} onRetry={reload} />;
+  if (gift === undefined || !profile) return <Loading>Finding the gift</Loading>;
   if (gift === null) return <Missing />;
 
   // Whoever made a gift by link can also open it. Its creator knows that, everyone else has to agree.
@@ -79,6 +80,30 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
     );
   }
 
+  const givers =
+    gift.givers === 0 ? "Nobody has chipped in yet." : `${gift.givers} ${gift.givers === 1 ? "person has" : "people have"} chipped in.`;
+
+  if (needsTrust && !isTrusted) {
+    return (
+      <Screen
+        title={`A gift for ${forName}`}
+        action={
+          <button type="button" className="button" onClick={() => setTrusted(true)}>
+            I trust them, chip in
+          </button>
+        }
+      >
+        <GiftBox />
+        <p>
+          {givers} Open until {formatDeadline(gift.deadline)}.
+        </p>
+        <p className="soft">
+          Do you trust the person who sent you this link? They hold the key to this gift and could open it themselves.
+        </p>
+      </Screen>
+    );
+  }
+
   return (
     <Screen
       title={`Chip in for ${forName}`}
@@ -86,30 +111,21 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
       action={
         <>
           <Progress step={step} error={error} />
-          <button className="button" disabled={isBusy || recipient === "checking" || recipient === "mismatch" || (needsTrust && !isTrusted)}>
+          <button className="button" disabled={isBusy || recipient === "checking" || recipient === "mismatch" || !isPayable(amount, spendable)}>
             Add to the gift
           </button>
         </>
       }
     >
       <p>
-        {gift.givers === 0 ? "Nobody has chipped in yet." : `${gift.givers} ${gift.givers === 1 ? "person has" : "people have"} chipped in.`}{" "}
-        Open until {formatDeadline(gift.deadline)}.
+        {givers} Open until {formatDeadline(gift.deadline)}.
       </p>
       {recipient === "mismatch" && (
         <p className="error">This gift is not locked to {forName}. Ask whoever sent you the link for the right one.</p>
       )}
-      <AmountField value={amount} onChange={setAmount} disabled={isBusy} />
+      <AmountField value={amount} spendable={spendable} onChange={setAmount} disabled={isBusy} />
       <p className="soft centered">Encrypted before it leaves this browser. Friends never see it.</p>
       {recipient === "verified" && <p className="small">Checked: only {forName} can open this gift.</p>}
-      {needsTrust && (
-        <label className="agree">
-          <input type="checkbox" checked={isTrusted} onChange={(e) => setTrusted(e.target.checked)} disabled={isBusy} />
-          <span>
-            I trust the person who sent me this link. They hold the key to this gift and could open it themselves.
-          </span>
-        </label>
-      )}
       {gift.givers < 3 && (
         <p className="small soft">With fewer than three givers, someone who learns the total could work out the other amounts.</p>
       )}

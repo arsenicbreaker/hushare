@@ -67,7 +67,8 @@ Pengunjung baru melihat halaman perkenalan. Setelah punya handle atau kado, bera
 
 - Tombol kembali di HP mundur satu layar. Kalau halaman dimuat ulang, isian mulai dari awal.
 - Gambar kartu dienkripsi bersama catatannya.
-- Saldo dicek sebelum kado dibuat. Kalau kado sudah jadi tapi patungan pertama gagal, layar mengatakan keduanya dengan jelas.
+- Layar nominal menampilkan saldo. Nominal yang lebih besar dari saldo langsung ditandai merah dan tombolnya mati.
+- Saldo dicek lagi sebelum kado dibuat. Kalau kado sudah jadi tapi patungan pertama gagal, layar mengatakan keduanya dengan jelas.
 - Halaman hasil cuma memberi "Copy link for friends". Link pembuka kado ada di halaman kado, supaya nggak tertukar.
 
 Kalau handle nggak ada: "Nobody uses @maya yet. Type their name without the @ to send a link instead." Kartu ikut tersimpan di transaksi yang sama dengan kadonya.
@@ -103,9 +104,9 @@ sequenceDiagram
 | Keadaan | Yang tampil |
 | --- | --- |
 | Tujuan cocok | "Checked: only @maya can open this gift." |
-| Kado lewat link | Harus mencentang "I trust the person who sent me this link." dulu, kecuali pembuatnya sendiri |
+| Kado lewat link | Ada layar peringatan dulu dengan tombol "I trust them, chip in", kecuali untuk pembuatnya sendiri |
 | Tujuan nggak cocok | "This gift is not locked to @maya. Ask whoever sent you the link for the right one." Tombol patungan mati |
-| Saldo kurang | Dicek sebelum kirim: "You have $20 of demo dollars left." |
+| Saldo kurang | Langsung saat mengetik: "Too much, you have $20" Tombolnya mati |
 | Tercatat nol setelah dikirim | "Nothing was added, and your money is still yours. One person can put at most $10,000 in a gift." |
 | Kurang dari 3 pemberi | "With fewer than three givers, someone who learns the total could work out the other amounts." |
 | Sudah dibuka, batal, atau lewat waktu | Kolom nominal hilang, alasannya tampil |

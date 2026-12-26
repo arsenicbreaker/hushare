@@ -22,7 +22,7 @@ Audit kode menyeluruh, 26 Desember 2026: kontrak, enkripsi, server, dompet gas, 
 | W12 | Rendah | Cuma satu alamat RPC | Pindah ke node kedua kalau yang pertama mati | Selesai, termasuk library Zama. Dites dengan node pertama mati |
 | W13 | Rendah | Setelah kontrak diganti, browser menampilkan nomor kado dari kontrak lama | Daftar kado terikat ke alamat kontrak | Selesai |
 | W14 | Sedang | Kunci di browser dan kode pemulihan nggak dienkripsi | Password pilihan pengguna. Tanpa password itu, salinan data dan kodenya nggak berguna | Selesai. Password nggak wajib |
-| W15 | Sedang | Pembuat kado lewat link bisa membukanya sendiri, dan peringatannya gampang terlewat | Pemberi harus mencentang persetujuan dulu. Halaman bikin kado menyarankan @handle | Selesai sebagai peringatan. Kado @handle tetap satu-satunya yang benar-benar terkunci |
+| W15 | Sedang | Pembuat kado lewat link bisa membukanya sendiri, dan peringatannya gampang terlewat | Pemberi harus melewati layar peringatan dulu. Halaman bikin kado menyarankan @handle | Selesai sebagai peringatan. Kado @handle tetap satu-satunya yang benar-benar terkunci |
 | W16 | Rendah | Orang yang memantau antrean transaksi bisa mendahului pendaftaran handle | Daftar dua langkah: komitmen rahasia dulu, namanya dibuka 6 blok kemudian | Selesai, ada tesnya |
 | W17 | Rendah | Handle nggak bisa ganti kunci setelah kodenya bocor | Tombol "Get a new key" di `/account`. Kado lama tetap bisa dibuka | Selesai, ada tesnya |
 | W18 | Rendah | Izin membaca angka tersimpan di browser tanpa password | Izin cuma disimpan di memori sampai halaman ditutup | Selesai |
@@ -40,7 +40,7 @@ Risiko yang diterima: siapa pun bisa patungan nol supaya jumlah pemberi naik. Ko
 ## Cara mengeceknya
 
 - **Kontrak:** 26 tes lolos, termasuk urutan acak yang memastikan uang masuk sama dengan uang keluar.
-- **Browser:** 8 alur lolos di jaringan lokal dengan database Postgres. Refund karena lewat waktu dicoba terpisah dengan memajukan jam.
+- **Browser:** 9 alur lolos di jaringan lokal dengan database Postgres. Refund karena lewat waktu dicoba terpisah dengan memajukan jam.
 - **Zama asli:** kontrak dipasang di salinan privat BSC testnet. Bikin kado lewat browser, 5 patungan, buka kado, batal, dan refund 5 orang berhasil dengan bukti enkripsi asli dan batas hitungan asli. Yang belum bisa dicoba di sana cuma membaca angka.
 
 ---

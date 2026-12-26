@@ -4,7 +4,7 @@ import { confidentialAbi, giftAbi, GiftStatus, registryAbi } from "@hushare/shar
 import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
 import { unpackCard, type Card } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
-import { CHAIN_ID, deployment, withRoom } from "./config";
+import { CHAIN_ID, DEMO_DOLLARS, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import {
   cardContext,
@@ -245,6 +245,12 @@ export async function readDollars(): Promise<bigint> {
 export async function readMyContribution(id: string): Promise<bigint> {
   const handle = await myContribution(id);
   return handle === zeroHash ? 0n : (await decrypt([{ handle, contract: deployment().gift }]))[0];
+}
+
+/** What this account can put in a gift. A new account gets its demo dollars with its first gift. */
+export async function readSpendable(): Promise<bigint> {
+  const dollars = await readDollars();
+  return dollars === 0n && !loadProfile().funded ? BigInt(DEMO_DOLLARS) * UNIT : dollars;
 }
 
 /** Stops early when this account cannot pay `amount`, because a confidential transfer would silently move zero. */

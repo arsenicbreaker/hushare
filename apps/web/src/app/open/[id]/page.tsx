@@ -6,7 +6,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { useAction, useFragment, useGift, useProfile } from "@/components/hooks";
 import { CardView } from "@/components/card";
 import { Screen, useStepFocus } from "@/components/screen";
-import { GiftBox, Missing, Progress } from "@/components/ui";
+import { GiftBox, LoadFailed, Loading, Missing, Notice, Progress, StockMark } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import { formatDeadline, formatUnits6, handleKeyFor, openGift, readCard, wasOpenedHere, type OpenedGift } from "@/lib/actions";
 import type { Card } from "@hushare/shared/card";
@@ -43,17 +43,14 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
 
   useStepFocus(opened !== null);
 
-  if (loadError) return <p className="error">{loadError}</p>;
-  if (gift === undefined || !profile || !fragment) return <p>Finding your gift…</p>;
+  if (loadError) return <LoadFailed error={loadError} onRetry={reload} />;
+  if (gift === undefined || !profile || !fragment) return <Loading>Finding your gift</Loading>;
   if (gift === null) return <Missing />;
   if (!key || !fits) {
     return (
-      <div className="narrow">
-        <h1>This gift needs its own key</h1>
-        <p>
-          Open it with the full gift link, or in the browser where you registered the handle it was sent to.
-        </p>
-      </div>
+      <Notice title="This gift needs its own key">
+        Open it with the full gift link, or in the browser where you registered the handle it was sent to.
+      </Notice>
     );
   }
 
@@ -82,6 +79,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
         }
       >
         <GiftBox open>
+          <StockMark index={opened.stock} />
           <p className="shares">{formatUnits6(opened.shares, 4)}</p>
           <h2>{company}</h2>
           <p className="small">{symbol}, mock shares</p>

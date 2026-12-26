@@ -37,11 +37,8 @@ async function wrap(page: Page, stock: string, to: string, part?: string) {
 /** Friends who chip in for a gift by link have to say they trust its creator. */
 async function chipIn(page: Page, link: string, amount: string, isByLink = true) {
   await page.goto(link);
+  if (isByLink) await page.getByRole("button", { name: "I trust them, chip in" }).click();
   await page.getByLabel("Your part").fill(amount);
-  if (isByLink) {
-    await expect(page.getByRole("button", { name: "Add to the gift" })).toBeDisabled();
-    await page.getByRole("checkbox", { name: /I trust the person/ }).check();
-  }
   await page.getByRole("button", { name: "Add to the gift" }).click();
   await expect(page.getByRole("heading", { name: `$${amount} is in` })).toBeVisible();
 }
@@ -237,8 +234,28 @@ test("nobody can add more than they have", async ({ browser }) => {
   await wrap(ani, "Apple", "Maya");
   await ani.getByRole("link", { name: "Add your part" }).click();
   await ani.getByLabel("Your part").fill("501");
-  await ani.getByRole("button", { name: "Add to the gift" }).click();
-  await expect(ani.getByText("You have $500 of demo dollars left.")).toBeVisible();
+  await expect(ani.getByText("Too much, you have $500")).toBeVisible();
+  await expect(ani.getByRole("button", { name: "Add to the gift" })).toBeDisabled();
+  await ani.getByLabel("Your part").fill("500");
+  await expect(ani.getByRole("button", { name: "Add to the gift" })).toBeEnabled();
+});
+
+test("wrapping stops at the amount when it is more than the balance", async ({ browser }) => {
+  const [ani] = await people(browser, 1);
+  await ani.goto("/create");
+  await ani.getByLabel("Their name or @handle").fill("Maya");
+  await next(ani);
+  await ani.getByRole("radio", { name: "Apple" }).check();
+  await next(ani);
+  await ani.getByLabel("Your note").fill("Congratulations!");
+  await next(ani);
+  await expect(ani.getByText("You have $500")).toBeVisible();
+  await ani.getByLabel("Your part").fill("888");
+  await expect(ani.getByText("Too much, you have $500")).toBeVisible();
+  await expect(ani.getByRole("button", { name: "Next" })).toBeDisabled();
+  await ani.getByRole("button", { name: "$100" }).click();
+  await next(ani);
+  await expect(ani.getByRole("heading", { name: "Ready to wrap?" })).toBeVisible();
 });
 
 test("the back button goes one step back, and a reload starts over", async ({ browser }) => {

@@ -5,7 +5,7 @@
 Dilaporkan oleh pembuat MVP, 26 Desember 2026:
 
 - 26 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
-- 8 alur di browser lolos di jaringan lokal dengan Postgres asli.
+- 9 alur di browser lolos di jaringan lokal dengan Postgres asli.
 - Deploy dan semua aksi kontrak lolos di salinan privat BSC testnet dengan bukti enkripsi asli.
 - **Belum dites:** transaksi asli, membaca angka lewat jaringan kunci Zama, dan pemakaian lewat Vercel.
 
@@ -63,7 +63,7 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | E01 | Tiga akun patungan, lalu dibuka lewat link | Saham benar, orang kedua ditolak, bisa dibuka lagi setelah koneksi putus | Ada |
 | E02 | Kado ke handle | Tujuan tercek, pembuat nggak bisa membuka | Ada |
 | E03 | Kado dibatalkan | Semua uang kembali persis | Ada |
-| E04 | Patungan melebihi saldo | Ditolak sebelum dikirim | Ada |
+| E04 | Nominal melebihi saldo, saat bikin kado dan patungan | Peringatan langsung tampil dan tombol mati | Ada |
 | E08 | Tombol kembali dan muat ulang saat bikin kado | Mundur satu layar, isian tetap ada; muat ulang mulai dari awal | Ada |
 | E05 | Kado lewat waktu | Semua uang kembali persis, termasuk pemberi yang nggak klik | Dicoba manual 26 Desember |
 | E10 | Password akun | Data di browser terenkripsi, password salah ditolak, kode butuh password | Ada |

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { hasPassword, isLocked, loadProfile, subscribe, type Profile } from "@/lib/account";
-import { friendlyError, readGift, type GiftView } from "@/lib/actions";
+import { friendlyError, readGift, readSpendable, type GiftView } from "@/lib/actions";
 
 /** Null while rendering on the server, during hydration, and while the account is locked. */
 export const useProfile = (): Profile | null =>
@@ -37,6 +37,22 @@ export function useGift(id: string) {
   }, [id]);
   useEffect(() => void reload(), [reload]);
   return { gift, error, reload };
+}
+
+/** What this account can spend: undefined while it is being read, null when it could not be read. */
+export function useSpendable(): bigint | null | undefined {
+  const [spendable, setSpendable] = useState<bigint | null | undefined>(undefined);
+  useEffect(() => {
+    let current = true;
+    readSpendable().then(
+      (value) => current && setSpendable(value),
+      () => current && setSpendable(null), // The amount is checked again before anything is sent.
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+  return spendable;
 }
 
 /** Runs one slow action at a time and tracks what it is doing. */
