@@ -5,14 +5,14 @@ import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 /** One question or answer, with one main button at the bottom. */
 export function Screen({
   title,
-  count,
+  step,
   onBack,
   onSubmit,
   action,
   children,
 }: {
   title: ReactNode;
-  count?: string;
+  step?: { now: number; of: number };
   onBack?: () => void;
   onSubmit?: () => void;
   action: ReactNode;
@@ -20,14 +20,20 @@ export function Screen({
 }) {
   const body = (
     <>
-      {(onBack || count) && (
+      {(onBack || step) && (
         <div className="screen-top">
           {onBack && (
             <button type="button" className="back" onClick={onBack} aria-label="Back">
               <Icon name="back" size={22} />
             </button>
           )}
-          {count && <span className="small soft">{count}</span>}
+          {step && (
+            <span className="steps-done" role="img" aria-label={`Step ${step.now} of ${step.of}`}>
+              {Array.from({ length: step.of }, (_, i) => (
+                <i key={i} className={i < step.now ? "done" : undefined} />
+              ))}
+            </span>
+          )}
         </div>
       )}
       <h1>{title}</h1>
@@ -107,7 +113,7 @@ export function AmountField({
           </button>
         ))}
         <button type="button" className="key" aria-label="Delete" onClick={() => onChange(value.slice(0, -1))} disabled={disabled}>
-          <Icon name="erase" />
+          <Icon name="erase" size={28} />
         </button>
       </div>
     </>
@@ -115,8 +121,7 @@ export function AmountField({
 }
 
 export const Tick = () => (
-  <svg className="tick" viewBox="0 0 72 72" aria-hidden>
-    <circle cx="36" cy="36" r="36" fill="var(--good)" />
-    <path d="M22 37l10 10 19-21" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+  <span className="tick" aria-hidden>
+    <Icon name="check" size={44} />
+  </span>
 );

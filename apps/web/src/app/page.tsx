@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CardView } from "@/components/card";
 import { HomeOr } from "@/components/home";
-import { Icon } from "@/components/icons";
+import { Icon, IconTile } from "@/components/icons";
 import { GiftBox, StockMark } from "@/components/ui";
 
 const SEALED = [
@@ -14,43 +14,58 @@ export default function Home() {
   return (
     <HomeOr>
       <section className="hero">
-        <h1>
-          Gift stocks together, <span>quietly.</span>
-        </h1>
-        <p>Friends chip in for one stock gift. Nobody sees who gave how much, or what is inside, until it is opened.</p>
-        <Link href="/create" className="button">
-          Wrap a gift <Icon name="arrow" size={20} />
-        </Link>
-        <p className="small">Free to try. New accounts get $500 of demo dollars, and we pay the test gas.</p>
-        <Stage />
+        <div className="pitch">
+          <h1>
+            Gift stocks together, <span>quietly.</span>
+          </h1>
+          <p>Friends chip in for one stock gift. Nobody sees who gave how much, or what is inside, until it is opened.</p>
+          <Link href="/create" className="button">
+            Wrap a gift <Icon name="arrow" size={20} />
+          </Link>
+          <p className="small soft">Free to try. New accounts get $500 of demo dollars, and we pay the test gas.</p>
+        </div>
+        <div className="stage" aria-hidden>
+          <GiftBox />
+          {["Ani", "Budi", "Citra"].map((name) => (
+            <p key={name} className="giver">
+              <IconTile name="lock" />
+              <span>
+                {name} chipped in <b>$•••</b>
+              </span>
+            </p>
+          ))}
+        </div>
       </section>
 
       <section className="band">
-        <h2>One gift. Three quiet steps.</h2>
+        <h2>
+          One gift. <span>Three quiet steps.</span>
+        </h2>
         <ol className="steps">
-          <li style={{ background: "var(--lilac)" }}>
+          <li>
             <h3>Wrap it</h3>
             <p>Pick a stock and write a card. Both are encrypted before they leave your browser.</p>
             <div className="scene marks" aria-hidden>
               {[0, 1, 2, 3].map((i) => (
-                <span key={i}>
-                  <StockMark index={i} />
-                </span>
+                <StockMark key={i} index={i} />
               ))}
             </div>
           </li>
-          <li style={{ background: "var(--sun)" }}>
+          <li>
             <h3>Pass the link around</h3>
             <p>Everyone gives what they can. The contract adds it all up without ever seeing the amounts.</p>
             <div className="scene" aria-hidden>
-              <Givers />
+              <span className="button">
+                <Icon name="link" size={21} />
+                Copy link for friends
+              </span>
             </div>
           </li>
-          <li style={{ background: "var(--pink)" }}>
+          <li>
             <h3>They open it</h3>
             <p>No wallet and no gas needed. The shares land in their account, and only they see how many.</p>
-            <div className="scene" aria-hidden>
-              <GiftBox />
+            <div className="scene greeting" aria-hidden>
+              <CardView card={{ design: "birthday", note: "Happy birthday from all of us!" }} />
             </div>
           </li>
         </ol>
@@ -81,7 +96,6 @@ export default function Home() {
       </section>
 
       <section className="closing">
-        <GiftBox />
         <h2>
           Whose birthday <span>is next?</span>
         </h2>
@@ -92,51 +106,3 @@ export default function Home() {
     </HomeOr>
   );
 }
-
-const Givers = () => (
-  <ul className="quiet-list">
-    {["Ani", "Budi", "Citra"].map((name) => (
-      <li key={name}>
-        <span>{name} chipped in</span>
-        <b>$•••</b>
-      </li>
-    ))}
-  </ul>
-);
-
-/** An example of the chip-in screen, with what surrounds it. Only a picture, so it is hidden from screen readers. */
-const Stage = () => (
-  <div className="stage" aria-hidden>
-    <div className="prop greeting">
-      <CardView card={{ design: "birthday", note: "Happy birthday from all of us!" }} forName="Maya" />
-    </div>
-    <div className="prop givers">
-      <b>Gift for Maya</b>
-      <Givers />
-    </div>
-    <div className="prop chain">
-      <p>What the public sees</p>
-      <p>
-        <code>0x8254fb1a44ddd27bac16</code>
-        <code>ae486988fc78f5a1d8c46f</code>
-      </p>
-    </div>
-    <div className="phone">
-      <h3>Chip in for Maya</h3>
-      <div className="amount">$25</div>
-      <p className="small soft centered">Friends never see it.</p>
-      <div className="keys">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((key) => (
-          <span key={key}>{key}</span>
-        ))}
-        <span>.</span>
-        <span>0</span>
-        <span>
-          <Icon name="erase" />
-        </span>
-      </div>
-      <span className="button">Add to the gift</span>
-    </div>
-    <div className="fade" />
-  </div>
-);

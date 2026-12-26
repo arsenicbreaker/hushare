@@ -1,26 +1,56 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { STOCKS } from "@hushare/shared/deployment";
 import { maybeDeployment } from "@/lib/config";
 import { useProfile } from "./hooks";
+import { Icon, type IconName } from "./icons";
+
+const TABS: { href: string; name: string; icon: IconName }[] = [
+  { href: "/", name: "Home", icon: "home" },
+  { href: "/handle", name: "My handle", icon: "at" },
+];
+
+/** The menu: a capsule at the bottom on phones, and at the top on wider screens. */
+function Tabs({ path }: { path: string }) {
+  const current = TABS.findIndex(({ href }) => href === (path === "/me" ? "/" : path));
+  return (
+    <div className="tabs">
+      <nav className="capsule" aria-label="Main menu">
+        <span className="bubble" aria-hidden hidden={current < 0} style={{ translate: `${Math.max(current, 0) * 100}%` }} />
+        {TABS.map(({ href, name, icon }, i) => (
+          <Link key={href} href={href} aria-current={i === current ? "page" : undefined}>
+            <Icon name={icon} size={22} />
+            {name}
+          </Link>
+        ))}
+      </nav>
+      <Link href="/create" className="new-gift" aria-label="New gift">
+        <Icon name="plus" size={26} />
+      </Link>
+    </div>
+  );
+}
+
+/** Pages with their own button at the bottom keep the menu away on phones. */
+const isFlow = (path: string) => /^\/(create|g|gift|open)(\/|$)/.test(path);
 
 export function Shell({ children }: { children: ReactNode }) {
   const profile = useProfile();
+  const path = usePathname();
   return (
-    <>
+    <div className={isFlow(path) ? "app flow" : "app"}>
       <header className="top">
         <Link href="/" className="logo">
-          <svg viewBox="0 0 64 64" aria-hidden>
-            <path fill="var(--ribbon)" fillRule="evenodd" d="M17 26h30a11 11 0 0 1 11 11v13a11 11 0 0 1-11 11H17A11 11 0 0 1 6 50V37a11 11 0 0 1 11-11zM26 40.500a6 6 0 1 1 12 0c0 2.900-1.600 4.900-3.300 5.700l2 6.900q.5 1.900-1.500 1.900h-6.400q-2 0-1.500-1.900l2-6.900c-1.700-.8-3.300-2.800-3.300-5.700z" />
-            <path fill="none" stroke="var(--ribbon)" strokeWidth="7" strokeLinejoin="round" d="M32 26C19 27 8 19.500 11.500 11.500S28.500 8.500 32 26zM32 26c13 1 24-6.500 20.500-14.500S35.500 8.500 32 26z" />
-          </svg>
+          <img src="/icon.svg" alt="" width="34" height="34" />
           Hushare
         </Link>
-        <nav>
-          <Link href="/me">{profile?.handle ? `@${profile.handle}` : "My gifts"}</Link>
-        </nav>
+        <Link href="/me" className="who">
+          {profile?.handle ? `@${profile.handle}` : "My gifts"}
+        </Link>
       </header>
+      <Tabs path={path} />
       {!maybeDeployment && (
         <p className="notice" role="status">
           Hushare is not deployed on this network yet, so gifts cannot be created.
@@ -33,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Contracts are unaudited.
         </p>
       </footer>
-    </>
+    </div>
   );
 }
 
@@ -61,6 +91,7 @@ export function CopyLink({ path, label, primary }: { path: string; label: string
   return (
     <div className="copy">
       <button type="button" className={primary ? "button" : "button quiet"} onClick={copy}>
+        <Icon name={state === "copied" ? "check" : "link"} size={21} />
         {state === "copied" ? "Copied" : label}
       </button>
       {state === "manual" && <input readOnly value={url} aria-label={label} onFocus={(e) => e.target.select()} />}
@@ -70,37 +101,18 @@ export function CopyLink({ path, label, primary }: { path: string; label: string
 
 /** A letter instead of a company logo, because these are mock stocks. */
 export const StockMark = ({ index }: { index: number }) => (
-  <span className={`mark s${index}`} aria-hidden>
+  <span className="app-tile letter" aria-hidden>
     {STOCKS[index].company[0]}
   </span>
 );
 
-/** The wrapped box. `open` lifts the lid. */
+/** The wrapped box, in two pictures so the lid can lift. What is inside shows once it is open. */
 export function GiftBox({ open = false, children }: { open?: boolean; children?: ReactNode }) {
   return (
-    <div className={open ? "box is-open" : "box"}>
-      <div className="inside">{children}</div>
-      <svg viewBox="0 0 320 300" role="img" aria-label={open ? "An open gift box" : "A wrapped gift box"}>
-        <defs>
-          <pattern id="paper" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-            <rect width="40" height="40" fill="var(--paper)" />
-            <path d="M4 28 L14 16 L22 22 L36 8" fill="none" stroke="var(--paper-line)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-          </pattern>
-        </defs>
-        <ellipse cx="160" cy="284" rx="132" ry="12" fill="var(--shadow)" />
-        <rect x="44" y="120" width="232" height="164" rx="6" fill="url(#paper)" />
-        <path d="M208 120h62a6 6 0 0 1 6 6v152a6 6 0 0 1-6 6h-62z" fill="var(--shade)" />
-        <rect x="140" y="120" width="40" height="164" fill="var(--ribbon)" />
-        <g className="lid">
-          <rect x="32" y="84" width="256" height="48" rx="6" fill="url(#paper)" />
-          <path d="M208 84h74a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6h-74z" fill="var(--shade)" />
-          <rect x="140" y="84" width="40" height="48" fill="var(--ribbon)" />
-          <path d="M160 84C120 88 74 76 82 42c6-26 58-14 78 42z" fill="var(--ribbon)" />
-          <path d="M160 84c40 4 86-8 78-42-6-26-58-14-78 42z" fill="var(--ribbon)" />
-          <path d="M160 84c-24-4-54-10-52-28 2-12 34-6 52 28zM160 84c24-4 54-10 52-28-2-12-34-6-52 28z" fill="var(--ribbon-dark)" />
-          <rect x="146" y="70" width="28" height="24" rx="8" fill="var(--ribbon-dark)" />
-        </g>
-      </svg>
+    <div className={`box${open ? " is-open" : ""}${open && children ? " reveals" : ""}`}>
+      <img src="/gift-base.webp" alt={open ? "An open gift box" : "A wrapped gift box"} width="800" height="843" />
+      <img src="/gift-lid.webp" alt="" className="lid" width="800" height="843" />
+      {children && <div className="inside">{children}</div>}
     </div>
   );
 }

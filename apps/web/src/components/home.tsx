@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAction, useProfile } from "@/components/hooks";
-import { Icon } from "@/components/icons";
+import { Icon, IconTile } from "@/components/icons";
 import { GiftBox, Progress, StockMark } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import type { MyGift, Profile } from "@/lib/account";
@@ -19,12 +19,12 @@ export function HomeScreen({ profile }: { profile: Profile }) {
       <Balance />
       <div className="tiles">
         <Link href="/create" className="tile main">
-          <Icon name="gift" />
+          <Icon name="gift" size={30} />
           Wrap a gift
         </Link>
         {!profile.handle && (
           <Link href="/handle" className="tile">
-            <Icon name="at" />
+            <Icon name="at" size={30} />
             Get gifts by name
           </Link>
         )}
@@ -96,9 +96,7 @@ function Balance() {
       {values ? (
         <ul className="rows">
           <li>
-            <span className="mark" style={{ background: "var(--lilac)" }} aria-hidden>
-              $
-            </span>
+            <IconTile name="dollar" />
             <span className="name">Demo dollars</span>
             <b>${formatUnits6(values.dollars)}</b>
           </li>
@@ -121,7 +119,7 @@ function Balance() {
       )}
       <Progress step={step} error={error} />
       <button className="chip" onClick={values ? () => setValues(null) : reveal} disabled={isBusy}>
-        <Icon name="eye" size={20} />
+        <Icon name={values ? "hide" : "eye"} size={21} />
         {values ? "Hide" : "Show my balance"}
       </button>
     </section>
@@ -150,16 +148,14 @@ function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
   return (
     <li>
       <Link href={`/gift/${id}`}>
-        <span className={gift?.status === GiftStatus.Claimed ? "thumb opened" : gift && !gift.isOpen ? "thumb back-out" : "thumb"}>
-          <Icon name="gift" />
-        </span>
+        <IconTile name={gift?.status === GiftStatus.Claimed ? "check" : gift && !gift.isOpen ? "undo" : "gift"} />
         <span className="name">
           <b>{received ? "Gift you opened" : `For ${mine[0].forName}`}</b>
           <br />
           <span className="small soft">{state}</span>
         </span>
-        <span aria-hidden className="go">
-          ›
+        <span className="go">
+          <Icon name="next" size={18} />
         </span>
       </Link>
     </li>

@@ -1,122 +1,87 @@
 ---
 version: alpha
 name: Hushare
-description: Putih, lega, dan tegas, dengan warna pastel dan kotak kado sebagai satu-satunya hiasan. Ramah dan jujur soal privasi.
+description: Kaca obsidian di atas latar mutiara yang terang, dengan rasa aplikasi iOS. Satu-satunya warna datang dari kartu ucapan.
 colors:
-  primary: "#17141F"
-  primary-hover: "#35303F"
-  accent: "#4B2BD6"
-  accent-dark: "#361BAB"
-  ground: "#FFFFFF"
-  fill: "#F4F3F6"
-  fill-strong: "#E9E7EE"
-  ink: "#17141F"
-  soft: "#676271"
-  line: "#E7E5EC"
-  control: "#8A8494"
-  lilac: "#DED6FF"
-  sun: "#FFD24D"
-  pink: "#FFD0DC"
-  mint: "#CFECD6"
-  paper: "#FF7D9C"
-  paper-line: "#FFA3B8"
-  good: "#14804A"
-  bad: "#B3123A"
+  primary: "#1C2428"
+  ground: "#EEF2F4"
+  ink: "#0C1114"
+  soft: "#49545B"
+  muted-title: "#66747C"
+  control: "#76828A"
+  white: "#FFFFFF"
+  bad: "#A3131F"
+  card-violet: "#5E5CE6"
+  card-pink: "#FF6482"
+  card-yellow: "#FFD60A"
 typography:
   hero:
-    fontFamily: Host Grotesk
-    fontSize: 104px
-    fontWeight: 500
-    lineHeight: 0.94
-    letterSpacing: -0.055em
-  display:
-    fontFamily: Host Grotesk
-    fontSize: 52px
-    fontWeight: 500
-    lineHeight: 1.04
-    letterSpacing: -0.035em
-  screen-title:
-    fontFamily: Host Grotesk
-    fontSize: 35px
-    fontWeight: 500
-    lineHeight: 1.04
-    letterSpacing: -0.035em
+    fontFamily: Inter
+    fontSize: 84px
+    fontWeight: 700
+    lineHeight: 0.98
+    letterSpacing: -0.05em
+  title:
+    fontFamily: Inter
+    fontSize: 34px
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: -0.03em
   amount:
-    fontFamily: Host Grotesk
-    fontSize: 68px
-    fontWeight: 500
+    fontFamily: Inter
+    fontSize: 66px
+    fontWeight: 700
     lineHeight: 1.1
     letterSpacing: -0.055em
-  heading:
-    fontFamily: Host Grotesk
-    fontSize: 25px
-    fontWeight: 500
-    lineHeight: 1.04
-    letterSpacing: -0.035em
   body:
-    fontFamily: Host Grotesk
+    fontFamily: Inter
     fontSize: 17px
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.47
   label:
-    fontFamily: Host Grotesk
+    fontFamily: Inter
     fontSize: 17px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.2
   small:
-    fontFamily: Host Grotesk
+    fontFamily: Inter
     fontSize: 15px
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.47
 rounded:
+  key: 16px
   input: 18px
-  choice: 20px
-  tile: 26px
+  list: 26px
   panel: 28px
-  screen: 36px
+  screen: 40px
   pill: 999px
 spacing:
   sm: 8px
-  md: 12px
-  lg: 18px
+  md: 14px
+  lg: 20px
   xl: 32px
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
-    textColor: "{colors.ground}"
+    textColor: "{colors.white}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: 15px
-    height: 52px
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
+    height: 54px
   button-quiet:
-    backgroundColor: "{colors.fill}"
+    backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: 15px
-    height: 52px
-  panel:
-    backgroundColor: "{colors.fill}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: 28px
+    height: 54px
   input:
-    backgroundColor: "{colors.ground}"
+    backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.input}"
     padding: 14px
     height: 54px
-  choice-selected:
-    backgroundColor: "{colors.lilac}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.choice}"
-  waiting:
-    backgroundColor: "{colors.sun}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
 ---
 
 # Desain Hushare
@@ -125,59 +90,49 @@ Sumbernya `apps/web/src/app/globals.css` per 26 Desember 2026. Yang belum ada di
 
 ## Overview
 
-Hushare terasa seperti menerima kado dari teman. Bukan aplikasi trading, dan bukan aplikasi kripto gelap dengan warna neon.
+Hushare terasa seperti aplikasi iOS buat ngasih kado. Bukan aplikasi trading, dan bukan aplikasi kripto gelap dengan warna neon.
 
-Acuannya dua web pilihan pemilik proyek: **Holdsake** (aplikasi putih, saldo besar di tengah, ubin tindakan, tombol angka, tombol hitam penuh di bawah) dan **Morrow** (judul raksasa yang rapat dengan baris kedua berwarna, menu melayang, kartu pastel miring di sekitar ponsel). Yang diambil susunannya. Warna ungu dan kotak kado tetap milik Hushare.
+Acuannya gaya pemilik proyek di **Teknify** dan **Payung**: kaca obsidian, menu kapsul, ikon dua lapis, dan huruf tebal yang rapat. Bedanya, latar Hushare **terang**. Obsidian dipakai buat benda yang bisa ditekan dan buat kotak kado, bukan buat latar.
 
-Tokoh utamanya **kotak kado**: kertas merah muda bergaris zigzag dengan pita ungu. Kotak yang sama muncul di halaman perkenalan, kado yang menunggu, dan halaman buka kado. Satu layar punya satu pekerjaan utama. Cuma ada tema terang.
+Tokoh utamanya **kotak kado obsidian** berpita putih, hasil render 3D. Satu layar punya satu pekerjaan utama. Cuma ada tema terang.
 
 ## Colors
 
-- **Ground** `#FFFFFF`: latar halaman dan layar.
-- **Fill** `#F4F3F6`: panel, pilihan, dan tombol kedua. Tanpa garis tepi.
-- **Ink** `#17141F`: teks, tombol utama, dan bagian gelap di halaman perkenalan.
-- **Soft** `#676271`: teks bantu di atas Ground atau Fill. Di atas warna pastel, pakai Ink.
-- **Accent** `#4B2BD6`: baris kedua judul, pita, pilihan yang aktif, dan garis fokus.
-- **Lilac, Sun, Pink, Mint**: bidang pastel. Sun dipakai saat ada kado yang menunggu atau perlu dikasih.
-- **Paper** `#FF7D9C`: cuma buat kertas kado, bukan buat teks atau tombol.
-- **Good** `#14804A`: tanda centang berhasil.
-- **Bad** `#B3123A`: kesalahan dan peringatan uang.
-- **Control** `#8A8494`: garis tepi kolom isian dan lingkaran pilihan.
+Antarmukanya satu warna. Warna cerah cuma ada di gambar kartu ucapan, jadi kartunya yang menonjol.
 
-| Pasangan | Kontras |
-| --- | --- |
-| Ink di atas Ground | 18,2:1 |
-| Ink di atas Sun | 12,6:1 |
-| Ink di atas Pink | 13,2:1 |
-| Soft di atas Ground | 5,9:1 |
-| Soft di atas Fill | 5,3:1 |
-| Accent di atas Ground | 8,0:1 |
-| Bad di atas Ground | 6,9:1 |
-| Control di atas Ground | 3,6:1 (minimal 3:1) |
-| Control di atas Fill | 3,3:1 (minimal 3:1) |
+- **Ground** `#EEF2F4`: latar, ditutup gambar sutra mutiara `pearl.webp`.
+- **Obsidian** `#46535A` ke `#0D1214`, dengan kilap di tepi atas: tombol utama, menu, ubin ikon, tanda centang.
+- **Kaca putih** 54% sampai 80%, buram 26 px: panel, layar, dan kartu.
+- **Ink** `#0C1114`: teks dan garis fokus.
+- **Soft** `#49545B`: teks bantu.
+- **Muted title** `#66747C`: baris kedua judul besar saja.
+- **Control** `#76828A`: garis tepi kolom isian.
+- **Bad** `#A3131F`: kesalahan dan peringatan uang.
 
-Status selalu punya kata, bukan warna saja.
+Kontras di titik tergelap latar (`#C9D2DB`): Ink 12,4:1, Soft 5,1:1, Bad 5,1:1, Muted title 3,2:1 (cukup buat judul besar, minimal 3:1). Control di atas putih 3,9:1. Status selalu punya kata, bukan warna saja.
 
 ## Typography
 
-**Host Grotesk** buat semuanya. Judul dan nominal memakai tebal 500 dengan jarak huruf rapat. Next.js menyajikannya dari server sendiri, jadi Google nggak menerima data pengunjung.
+Perangkat Apple memakai **San Francisco**, sisanya **Inter**. Next.js menyajikan Inter dari server sendiri, jadi Google nggak menerima data pengunjung.
 
-- Judul perkenalan mengecil dari 104 px sampai 47 px mengikuti lebar layar.
+- Judul memakai tebal 700 dengan jarak huruf rapat. Judul perkenalan mengecil dari 84 px sampai 44 px.
 - Teks antarmuka memakai huruf kapital di awal kalimat saja.
 - Lebar paragraf maksimal 62 karakter.
-- Teks terkecil 14 px di bagian bawah halaman, dan 13 px buat kode acak.
+- Teks terkecil 13 px di bagian bawah halaman dan kode acak, serta 11 px di menu bawah.
 
 ## Layout
 
-Lebar isi maksimal 1120 px, dengan jarak tepi 5% dan minimal 16 px. Menu berupa pil yang melayang di atas halaman.
+Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
 
-Halaman perkenalan berurutan: judul di tengah, contoh ponsel dengan tiga kartu miring, tiga langkah, bagian gelap soal yang dilihat publik, lalu ajakan penutup. Tiga langkah jadi satu kolom di bawah 860 px.
+**Menu.** Di ponsel berupa kapsul mengambang di bawah (Home, My handle) dan tombol tambah bulat buat bikin kado. Di layar 760 px ke atas kapsulnya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel.
 
-Semua langkah memakai **Layar**: selebar maksimal 440 px, satu pertanyaan, dan tombol utama yang menempel di bawah. Di ponsel (sampai 520 px) layar mengisi halaman tanpa bingkai.
+**Layar.** Semua langkah selebar maksimal 440 px, satu pertanyaan, dan tombol utama menempel di bawah. Di ponsel (sampai 520 px) layar mengisi halaman tanpa bingkai. Kemajuan ditunjukkan lima potongan miring 22 derajat.
+
+**Beranda** jadi dua kolom di 980 px ke atas: saldo di kiri, daftar kado di kanan.
 
 | Halaman | Yang pertama terlihat |
 | --- | --- |
-| Beranda, pengunjung baru | "Gift stocks together, quietly", tombol "Wrap a gift", contoh layar patungan |
+| Beranda, pengunjung baru | "Gift stocks together, quietly", tombol "Wrap a gift", kotak kado 3D |
 | Beranda, punya akun | Kado yang menunggu, saldo tertutup, ubin "Wrap a gift" |
 | Bikin kado | Satu pertanyaan, lima layar |
 | Patungan | "Chip in for Maya", nominal besar, hasil cek tujuan |
@@ -187,21 +142,20 @@ Semua langkah memakai **Layar**: selebar maksimal 440 px, satu pertanyaan, dan t
 
 ## Elevation & Depth
 
-Bayangan lembut cuma ada di yang memang mengambang: menu, tombol utama, layar langkah di komputer, serta ponsel dan kartu di halaman perkenalan. Panel dan pilihan rata tanpa bayangan. Kotak kado punya sisi yang lebih gelap dan bayangan di lantai.
+Kedalaman datang dari kaca: garis terang di tepi atas, garis tipis di dalam, latar yang buram, dan satu bayangan lembut. Teks yang lewat di belakang tombol bawah ikut buram. Kalau orang mengaktifkan kurangi transparansi, kacanya jadi warna penuh.
 
 ## Shapes
 
-Semuanya bulat dan lembut: pil buat tombol dan menu, 36 px buat layar, 28 px buat panel, 26 px buat ubin, 20 px buat pilihan, 18 px buat kolom isian. Kotak kado bersudut 6 px supaya terlihat seperti kardus.
+Semuanya bulat: pil buat tombol dan menu, 40 px buat layar, 28 px buat panel, 26 px buat daftar, 18 px buat kolom isian, 16 px buat tombol angka. Ubin ikon bersudut 27% seperti ikon aplikasi. Kemiringan 22 derajat dipakai di logo, penanda kemajuan, dan kilap tombol.
 
 ## Motion & Micro-interaction
 
-Satu momen besar: **tutup kotak terangkat** (0,9 detik, sedikit memantul), lalu jumlah lembar naik dari dalam (0,8 detik). Mulai cuma setelah isi kado berhasil dibaca.
+Satu momen besar: **tutup kotak terbang** (0,95 detik), lalu kartu kaca berisi jumlah lembar naik dari dalam (0,9 detik). Mulai cuma setelah isi kado berhasil dibaca.
 
+- Gerak memakai kurva iOS `cubic-bezier(0.32, 0.72, 0, 1)`. Gelembung menu dan centang sedikit memantul.
+- Layar langkah masuk dari kanan (0,42 detik). Tombol mengecil ke 96% saat ditekan.
 - Proses yang lama menampilkan nama tahap yang sedang berjalan. Jangan pakai persentase palsu.
-- Kalau `prefers-reduced-motion` aktif, transisi dimatikan.
-- Di halaman perkenalan, tiga kartu bergeser keluar dari balik ponsel satu kali (0,9 detik).
-- Tombol mengecil sedikit saat ditekan.
-- Nggak ada animasi latar dan nggak ada suara.
+- Kalau `prefers-reduced-motion` aktif, semua ini dimatikan. Nggak ada suara.
 
 ## Voice & Content Strategy
 
@@ -219,21 +173,23 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 ## Components
 
-**Tombol.** Tinggi 52 px, dan pil kecil minimal 44 px. Fokus keyboard memakai garis Accent 3 px. Tombol mati saat proses berjalan, dan nama tahapnya tampil di atasnya. Satu layar punya satu tombol hitam. Tindakan kedua memakai latar Fill atau teks bergaris bawah.
+**Tombol.** Tinggi 54 px, dan pil kecil minimal 44 px. Tombol utama obsidian, tombol kedua kaca putih. Di atas bidang gelap, tombolnya putih. Fokus keyboard memakai garis Ink 3 px. Tombol mati saat proses berjalan, dan nama tahapnya tampil di atasnya.
 
-**Pilihan.** Baris berlatar Fill dengan judul, satu baris penjelasan, dan lingkaran pilihan. Yang dipilih berlatar Lilac.
+**Ikon.** Semua dari `components/icons.tsx`: bidang 32 px, lapis belakang tembus 40%, lapis depan padat, garis tebal berujung bulat. Jangan campur dengan paket ikon lain.
 
-**Tanda saham.** Huruf pertama nama perusahaan di lingkaran pastel, sebagai pengganti logo.
+**Pilihan.** Daftar berkelompok seperti Pengaturan iOS: satu bidang, garis pemisah, dan centang di baris yang dipilih.
 
-**Ubin tindakan.** Dua ubin di bawah saldo. Yang utama hitam. Ubin handle hilang setelah orang punya handle.
+**Tanda saham.** Huruf pertama nama perusahaan di ubin obsidian, sebagai pengganti logo.
+
+**Ubin tindakan.** Dua ubin di bawah saldo. Yang utama obsidian. Ubin handle hilang setelah orang punya handle.
 
 **Panel.** Satu panel buat satu urusan. Jangan taruh panel di dalam panel.
 
-**Kotak kado.** Dua keadaan: tertutup dan terbuka. Isi kado cuma tampil saat terbuka.
+**Kotak kado.** Dua gambar bertumpuk, `gift-base.webp` dan `gift-lid.webp`, supaya tutupnya bisa bergerak. Isi kado cuma tampil saat terbuka.
 
 **Kartu ucapan.** Empat gambar: Birthday, New Year, Wedding, Thank you. Gambar memakai warna yang sudah ada, ditambah hijau buat tangkai bunga.
 
-**Nominal.** Angka 68 px di tengah, mengecil ke 48 px kalau panjang. Di bawahnya ada pilihan cepat dan tombol angka sendiri, jadi keyboard ponsel nggak menutupi layar. Mengetik dengan keyboard komputer tetap bisa.
+**Nominal.** Angka 66 px di tengah, mengecil ke 46 px kalau panjang. Di bawahnya ada pilihan cepat dan tombol angka sendiri, jadi keyboard ponsel nggak menutupi layar. Mengetik dengan keyboard komputer tetap bisa.
 
 **Saldo.** Tertutup sebagai `$•••` sampai diklik.
 
@@ -247,17 +203,18 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 ## Logo
 
-Kotak kado yang sekaligus gembok: pita jadi gagangnya, dan ada lubang kunci di tengah. Artinya kado yang isinya terkunci sampai dibuka.
+Ikon aplikasi obsidian yang dibungkus pita putih miring 22 derajat. Di tengahnya ada pita kupu-kupu, dan simpulnya lubang kunci. Artinya kado yang isinya terkunci sampai dibuka. Bentuknya sekeluarga dengan ikon Teknify dan Payung.
 
 | File | Dipakai buat |
 | --- | --- |
 | `apps/web/public/logo.svg` | Logo dengan nama, di latar terang |
-| `apps/web/public/logo-white.svg` | Logo dengan nama, di latar gelap atau ungu |
-| `apps/web/public/logo-mark.svg` | Gambar saja |
-| `apps/web/src/app/icon.svg` | Ikon tab, jadi lebih terang di browser gelap |
+| `apps/web/public/logo-white.svg` | Logo dengan nama, di latar gelap |
+| `apps/web/public/logo-mark.svg`, `logo-mark-white.svg` | Pita saja, satu warna |
+| `apps/web/public/icon-1024.png` | Foto profil dan toko aplikasi |
+| `apps/web/src/app/icon.svg` | Ikon tab dan menu |
 | `apps/web/src/app/apple-icon.png` | Ikon layar utama iPhone |
 
-Satu warna saja: Accent atau putih. Jangan dimiringkan, diberi garis tepi, atau dipisah dari lubang kuncinya. Ukuran terkecil 16 px.
+Ukuran terkecil 16 px. Jangan diubah warnanya atau dipisah dari lubang kuncinya.
 
 ## Do's and Don'ts
 

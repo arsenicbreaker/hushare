@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CardArt, CardView } from "@/components/card";
 import { useAction, useFragment } from "@/components/hooks";
+import { Icon } from "@/components/icons";
 import { AmountField, Screen, Tick, useStepFocus } from "@/components/screen";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { contribute, createGift, lookupHandle, parseDollars, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
@@ -55,7 +56,7 @@ export default function Create() {
     clear();
     window.location.hash = `step=${next}`;
   };
-  const frame = { count: `${step} of ${STEPS}`, onBack: step > 1 && !isBusy ? () => goTo(step - 1) : undefined };
+  const frame = { step: { now: step, of: STEPS }, onBack: step > 1 && !isBusy ? () => goTo(step - 1) : undefined };
   const next = (
     <button className="button" disabled={isBusy}>
       Next
@@ -122,7 +123,9 @@ export default function Create() {
                   {s.symbol}, ${s.price} a share
                 </span>
               </span>
-              <span className="dot" aria-hidden />
+              <span className="picked">
+                <Icon name="check" size={24} />
+              </span>
             </label>
           ))}
         </fieldset>
@@ -172,7 +175,7 @@ export default function Create() {
     return (
       <Screen
         {...frame}
-        count={`4 of ${STEPS}`}
+        step={{ now: 4, of: STEPS }}
         onBack={() => goTo(3)}
         title="How much will you put in?"
         onSubmit={check}
