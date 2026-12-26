@@ -1,0 +1,82 @@
+# Rencana tes Hushare
+
+## Hasil sekarang
+
+Dilaporkan oleh pembuat MVP, 26 Desember 2026:
+
+- 17 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
+- 5 alur di browser lolos di jaringan lokal, setelah layar diubah jadi satu langkah per layar.
+- Deploy lolos simulasi di BSC testnet.
+- **Belum dites:** transaksi asli, enkripsi asli dari browser, dan pemakaian lewat Vercel.
+
+Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run test:e2e` buat alur di browser. Yang kedua butuh `npm run chain:local` jalan dulu.
+
+## Tes kontrak
+
+| ID | Yang dites | Tes di kode |
+| --- | --- | --- |
+| K01 | Tiga pemberi, buka, jumlah lembar benar, tiga saham lain nol | Ada |
+| K02 | Pemberi lain nggak bisa membaca nominal | Ada |
+| K03 | Total nggak bisa dibaca pembuat, pilihan nggak bisa dibaca pemberi | Ada |
+| K04 | Pembuat nggak bisa membuka kado ke handle | Ada, di tes kunci web |
+| K05 | Tanda tangan buat alamat lain ditolak | Ada |
+| K06 | Buka dua kali ditolak | Ada |
+| K07 | Buka setelah batas waktu ditolak | Ada |
+| K08 | Refund dua kali atau setelah dibuka ditolak | Ada |
+| K09 | Refund dipicu orang lain, uang tetap ke pemberi, nominal persis | Ada |
+| K10 | Lewat batas $10.000 tercatat nol dan uang balik | Ada |
+| K11 | Nominal melebihi saldo tercatat nol | Ada |
+| K12 | Batal cuma oleh pembuat, lalu refund | Ada |
+| K13 | Batas waktu terlalu pendek atau panjang ditolak | Ada |
+| K14 | Kado kosong nggak bisa dibuka | Ada |
+| K15 | Pilihan di luar daftar jadi saham pertama | Ada |
+| K16 | Handle nggak bisa direbut atau ditimpa | Ada |
+| K17 | Cuma token dolar yang bisa melaporkan patungan | Ada |
+| K18 | Tanda tangan dari kontrak atau chain lain ditolak | Ada |
+| K19 | Urutan acak patungan, batal, buka, dan refund tetap menjaga jumlah uang | Ada, 64 urutan acak di dua kado |
+
+## Tes kunci kado
+
+- Pembuat dan penerima menghitung alamat kado yang sama.
+- Dua kado buat orang yang sama punya kunci berbeda.
+- Rahasia di link patungan nggak bisa membuka kartu.
+- Kartu dari satu kado nggak bisa dibuka di kado lain.
+- Kunci dari registry yang bukan titik kurva sah ditolak di browser.
+- Contoh tetap (test vector) disimpan supaya versi baru nggak mengubah hasil.
+
+## Tes API
+
+- Klaim yang sama dikirim dua kali cuma menghasilkan satu transaksi.
+- Tanda tangan salah ditolak sebelum memakai gas.
+- Handle lain nggak bisa membaca kotak masuk, dan tanda tangan lebih dari 5 menit ditolak.
+- Dua klaim bersamaan nggak bentrok nomor transaksi.
+- Log diperiksa: nggak ada nominal, kunci, atau isi `#`.
+
+## Tes alur di browser
+
+| ID | Alur | Lulus kalau | Otomatis |
+| --- | --- | --- | --- |
+| E01 | Tiga akun patungan, lalu dibuka lewat link | Saham benar, orang kedua ditolak, bisa dibuka lagi setelah koneksi putus | Ada |
+| E02 | Kado ke handle | Tujuan tercek, pembuat nggak bisa membuka | Ada |
+| E03 | Kado dibatalkan | Semua uang kembali persis | Ada |
+| E04 | Patungan melebihi saldo | Ditolak sebelum dikirim | Ada |
+| E08 | Tombol kembali dan muat ulang saat bikin kado | Mundur satu layar, isian tetap ada; muat ulang mulai dari awal | Ada |
+| E05 | Kado lewat waktu | Semua uang kembali persis | Belum |
+| E06 | Halaman ditutup di tengah patungan | Hasil akhirnya benar saat dibuka lagi | Belum |
+| E07 | Relayer Zama atau dompet server nggak jalan | Pesan jelas, nggak ada layar macet | Belum |
+
+Jalankan di Chrome Android, Safari iPhone, dan Chrome komputer. Lebar 360, 768, dan 1280 px. Ulangi E01 dengan keyboard saja dan dengan pembaca layar.
+
+## Tes orang luar
+
+9 sampai 12 Januari, lima orang yang belum pernah melihat Hushare. Tugasnya: bikin kado, ikut patungan, buka kado. Jangan dibantu.
+
+Setelah selesai, tanya: "Siapa saja yang bisa melihat nominalmu?" Kalau dua orang atau lebih salah menjawab, teks privasinya harus diperbaiki.
+
+## Syarat boleh submit
+
+- [ ] Semua tes P0 lolos di alamat kontrak final
+- [ ] E01, E02, E03, dan E05 punya tautan transaksi asli
+- [ ] Kode kontrak terverifikasi di BscScan
+- [ ] Dompet server cukup buat minimal 200 kado
+- [ ] Website dicoba dari perangkat bersih dan jaringan lain

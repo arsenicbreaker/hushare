@@ -31,42 +31,46 @@ In a link gift, the creator holds the key and could open it. The app warns giver
 
 ## Layout
 
-- `contracts/`: Solidity contracts, Foundry tests and the deploy script
-- `web/`: Next.js app, including the server routes that pay gas
+```text
+apps/web/               Next.js app, including the server routes that pay gas
+packages/contracts/     Solidity contracts, Foundry tests and the deploy script
+packages/shared/        Contract ABIs, gift keys, card format and stock list used by the app
+docs/                   Product, design and security documents (in Indonesian)
+scripts/local-chain.sh  One command for a local chain with everything on it
+```
+
+It is one npm workspace: install and run everything from the root.
 
 ## Run it locally
 
-You need Node 22 and [Foundry](https://getfoundry.sh).
+You need Node 22 or newer and [Foundry](https://getfoundry.sh).
 
 ```sh
-# Terminal 1. Mining every second matters: decryption permits fail against an old block time.
-anvil --block-time 1
+npm install
+
+# Terminal 1: local chain, Zama's test stack, the contracts and apps/web/.env.local
+npm run chain:local
 
 # Terminal 2
-cd contracts
-npm install
-npm test
-npm run stack:local     # installs Zama's local test stack on anvil
-DEPLOYER_PRIVATE_KEY=<an anvil key> npm run deploy:local
-
-cd ../web
-npm install
-cp .env.example .env.local
-# In .env.local set NEXT_PUBLIC_CHAIN_ID=31337, NEXT_PUBLIC_RPC_URL=http://127.0.0.1:8545,
-# SPONSOR_PRIVATE_KEY=<another anvil key> and DAILY_LIMIT_PER_IP=100
 npm run build && npm start
 ```
 
-Tests for the app: `npm test` (keys), and `npm run test:e2e` (full gift flows in Chrome, needs the setup above). Set `CHROME_PATH` to use an installed Chrome.
+Open http://localhost:3000. The local stack does not really encrypt. It is only for development.
 
-The local stack does not really encrypt. It is only for development.
+| Command | What it does |
+| --- | --- |
+| `npm test` | Contract tests, then gift key and card tests |
+| `npm run typecheck` | Type checks the app and the shared package |
+| `npm run test:e2e` | Full gift flows in Chrome. Needs `chain:local` and a build |
+
+Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chromium` once.
 
 ## Deploy to BSC testnet
 
 1. Create a new wallet for testing only and get tBNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet).
-2. Copy `contracts/.env.example` to `contracts/.env`, add the key, and run `npm run deploy:testnet`. A simulation estimated about 0.0016 tBNB.
-3. Commit the new `contracts/deployments/97.json`. The app reads its addresses from there.
-4. Host `web/` with the variables in `web/.env.example`. `DATABASE_URL` (Postgres) is required on Vercel.
+2. Copy `packages/contracts/.env.example` to `packages/contracts/.env`, add the key, and run `npm run deploy:testnet`. A simulation estimated about 0.0016 tBNB.
+3. Commit the new `packages/contracts/deployments/97.json`. The app reads its addresses from there.
+4. Host `apps/web` with the variables in `apps/web/.env.example`. On Vercel, set the root directory to `apps/web`. `DATABASE_URL` (Postgres) is required there.
 
 ## Status and limits
 

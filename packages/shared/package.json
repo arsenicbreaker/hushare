@@ -1,0 +1,24 @@
+{
+  "name": "@hushare/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./abi": "./src/abi.ts",
+    "./card": "./src/card.ts",
+    "./deployment": "./src/deployment.ts",
+    "./keys": "./src/keys.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.8",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

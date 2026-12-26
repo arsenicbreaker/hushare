@@ -1,0 +1,61 @@
+# Keamanan dan privasi Hushare
+
+Kontrak belum diaudit dan cuma boleh dipakai dengan token tiruan di testnet.
+
+## Yang dijanjikan
+
+Nominal tiap pemberi, total, dan jenis saham nggak bisa dibaca publik dari blockchain. Hushare **nggak** menjanjikan anonimitas.
+
+## Siapa tahu apa
+
+| Data | Publik | Pembuat | Pemberi lain | Penerima | Server |
+| --- | --- | --- | --- | --- | --- |
+| Alamat pemberi dan waktu | Ya | Ya | Ya | Ya | Ya |
+| Nominal seorang pemberi | Nggak | Nggak | Nggak | Nggak | Nggak |
+| Total | Nggak | Nggak | Nggak | Bisa dihitung setelah buka | Nggak |
+| Jenis saham | Nggak | Ya | Nggak | Setelah buka | Nggak |
+| Kartu | Nggak | Ya | Nggak | Ya | Nggak |
+| Handle penerima sebelum buka | Nggak | Ya | Ya | Ya | Ya |
+| Alamat dompet yang membuka | Ya | Ya | Ya | Ya | Ya |
+| Jumlah saat wrap dan unwrap | Ya | Ya | Ya | Ya | Ya |
+
+Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
+
+## Yang tetap bocor
+
+- **Waktu dan alamat.** Orang bisa menghubungkan transaksi yang berdekatan.
+- **Kelompok kecil.** Kalau total diketahui, dua pemberi bisa menghitung nominal satu sama lain.
+- **Wrap lalu langsung patungan.** Jumlah wrap terlihat dan bisa dicocokkan. Saldo demo dibuat seragam $500 karena ini.
+- **Unwrap.** Jenis dan jumlah saham yang dikeluarkan jadi publik.
+- **Jumlah pilihan.** Semua orang tahu isinya salah satu dari empat saham.
+
+## Ancaman
+
+| Ancaman | Penahan | Sisa risiko |
+| --- | --- | --- |
+| Pembuat mengambil isi kado | Kunci sekali pakai buat @handle | Masih bisa di kado lewat link |
+| Orang menyalin transaksi buka kado | Tanda tangan mengikat alamat penerima | Nggak ada yang diketahui |
+| Server mengganti kunci handle | Registry di blockchain | Kode website yang diubah |
+| Kado palsu ditukar di halaman | Pemberi mencocokkan kunci dengan registry | Handle mirip, misalnya `maya_` |
+| Stok saham dikuras | Batas per kado dan stok besar | Banyak akun membuat banyak kado |
+| Nominal raksasa merusak hitungan | Perbandingan dengan sisa batas | Nggak ada yang diketahui |
+| Saldo demo dikuras bot | 5 per alamat IP dan 300 total per hari | Banyak alamat IP |
+| Gas server dihabiskan lewat claim dan refund | Simulasi dulu, lalu 20 per alamat IP dan 300 total per hari | Banyak alamat IP bisa menghabiskan jatah gratis hari itu |
+| Data browser dicuri atau dihapus | Nggak ada di MVP | Kunci tersimpan tanpa enkripsi |
+| Dompet server dicuri | Isinya sedikit, cuma tBNB dan token tiruan | Layanan gas berhenti |
+| Pencurian kunci lewat skrip jahat | Sedikit paket dan nggak ada analitik. Content Security Policy belum dipasang | Paket npm yang disusupi |
+| Layanan Zama mati | Uang tetap di kontrak | Angka nggak bisa dibaca, patungan berhenti |
+
+## Aturan buat kode
+
+1. Jangan pernah mencatat isi link setelah `#`, kunci, atau data yang sudah dibuka.
+2. Kunci dompet dan kunci handle harus tetap terpisah.
+3. Pertahankan `Referrer-Policy: no-referrer` di semua halaman.
+4. Semua kartu ditampilkan sebagai teks biasa, bukan HTML.
+5. AES-GCM memakai nonce acak baru buat tiap enkripsi, dan chain, alamat kontrak, serta nomor kado diikat sebagai data tambahan. Server jadi nggak bisa menampilkan kartu di kado lain.
+6. Kontrak cuma memberi izin baca tetap kepada pemilik data. Izin antarkontrak cuma sementara.
+7. Kode kontrak di BscScan harus cocok dengan repo.
+
+## Kalau ada masalah
+
+Kontrak nggak punya tombol berhenti. Kalau ada bug: matikan tombol "Wrap it" dan "Add to the gift", pasang pengumuman, bantu refund kado yang bisa di-refund, lalu deploy kontrak baru dengan alamat baru. Kado lama tetap bisa dibaca dari halaman lama.

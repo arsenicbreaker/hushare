@@ -1,0 +1,76 @@
+# Rencana kerja Hushare
+
+Batas hackathon 15 Januari 2027, 23:59 UTC atau 16 Januari 06:59 WIB. Target submit 13 Januari.
+
+## Tahapan
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %d/%m
+  section Kontrak
+  Kontrak dan website lokal selesai :milestone, 2026-12-26, 0d
+  Deploy dan transaksi asli :a2, 2026-12-27, 2026-12-30
+  Cek 1 kado asli di testnet :milestone, 2026-12-30, 0d
+  section Website
+  Pasang di web, login email :b1, 2026-12-30, 2027-01-06
+  Cek 2 jalan di web :milestone, 2027-01-06, 0d
+  Kado contoh, refund otomatis :b2, 2027-01-06, 2027-01-09
+  Fitur dikunci :milestone, 2027-01-09, 0d
+  section Materi
+  Tes orang luar dan perbaikan :c1, 2027-01-09, 2027-01-12
+  Video, README, thread X :c2, 2027-01-09, 2027-01-13
+  Submit :milestone, 2027-01-13, 0d
+```
+
+## Pekerjaan
+
+| Tahap | Pekerjaan | Acuan |
+| --- | --- | --- |
+| Selesai di lokal | Kontrak, website, handle, halaman bukti | F02 sampai F13 |
+| 1 | Isi dompet tes, deploy, verifikasi, transaksi asli | Semua alur uang |
+| 2 | Pasang di Vercel, login email dan pemulihan akun | F01 |
+| 3 | Kado contoh, refund otomatis | F14, F18 |
+| 4 | Tes orang luar, video, README Inggris, thread X, form | Syarat submit |
+
+## Titik keputusan
+
+| Tanggal | Harus terbukti | Kalau gagal |
+| --- | --- | --- |
+| 30 Desember | Satu kado dibuka dan satu di-refund dengan transaksi asli | Turun ke 3 saham, lalu jenis saham dibuat publik |
+| 6 Januari | Orang baru menyelesaikan alur link di web | P1 dicoret. Login email boleh diganti cadangan kunci |
+| 9 Januari | Semua P0 jalan | Yang belum jalan disembunyikan, bukan dipajang setengah jadi |
+| 12 Januari | Syarat boleh submit terpenuhi | Pakai 13 dan 14 Januari cuma buat perbaikan |
+
+## Risiko
+
+| Risiko | Peluang | Tindakan |
+| --- | --- | --- |
+| Transaksi asli berbeda dari simulasi | Sedang | Dites pertama, begitu dompet tes terisi |
+| Layanan Zama testnet lambat atau mati | Sedang | Tahap proses yang jelas, dan video |
+| Versi paket bentrok | Sedang | Kunci versi, tes dengan transaksi asli |
+| Login email nggak selesai | Sedang | Tombol simpan dan pulihkan kunci akun |
+| Dompet server kosong | Sedang | Peringatan saldo dan batas harian |
+| Bentrok nama dengan hushare.space | Rendah buat hackathon | Pakai domain dan logo berbeda, cek merek sebelum rilis |
+| Lawan menambah kado saham | Rendah | Cek ulang 6 dan 12 Januari |
+
+## Yang dikumpulkan
+
+- [ ] Kontrak di BSC testnet, terverifikasi
+- [ ] Website demo
+- [ ] Repo publik dengan README dan dokumentasi bahasa Inggris
+- [ ] Video pitch tiga menit
+- [ ] Thread atau artikel X
+- [ ] Form HackQuest dengan keempat link
+
+Naskah videonya ada di [blueprint awal](https://claude.ai/artifact/XynWcDANAnvUkpZusM7RSj). Hadiah dan syarat dari [halaman hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
+
+## Jawaban buat juri
+
+| Kriteria Zama | Bukti utama |
+| --- | --- |
+| Use case | Tiga masalah di [PRD.md](PRD.md#masalah) dan pembuka video |
+| Confidentiality design | [Siapa tahu apa](SECURITY-PRIVACY.md#siapa-tahu-apa) dan halaman bukti |
+| End-to-end functionality | Tautan transaksi E01, E02, E03, dan E05 |
+| User experience | Hasil tes lima orang luar |
+| Mainnet readiness | [Yang masih terbuka](AUDIT.md#yang-masih-terbuka), ditulis jujur |

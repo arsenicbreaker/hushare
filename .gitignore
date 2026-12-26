@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.local
+*.tsbuildinfo
+.DS_Store
+
+# apps/web
+.next/
+.data/
+next-env.d.ts
+test-results/
+playwright-report/
+
+# packages/contracts
+packages/contracts/out/
+packages/contracts/cache/
+packages/contracts/broadcast/
+packages/contracts/deployments/31337.json

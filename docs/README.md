@@ -1,0 +1,19 @@
+# Dokumentasi Hushare
+
+Patungan kado saham dengan nominal, total, dan jenis saham yang terenkripsi. Track Zama, BSC testnet.
+
+| Dokumen | Isi |
+| --- | --- |
+| [AUDIT.md](AUDIT.md) | Celah di blueprint awal, perbaikan, dan yang masih terbuka |
+| [PRD.md](PRD.md) | Masalah, pengguna, fitur, syarat selesai, aturan bisnis |
+| [USER-FLOWS.md](USER-FLOWS.md) | Langkah tiap alur, teks layar, keadaan gagal |
+| [DESIGN.md](DESIGN.md) | Warna, huruf, komponen, gerak, gaya bahasa |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Diagram sistem, tugas tiap bagian, batas kepercayaan |
+| [MECHANISM.md](MECHANISM.md) | Aturan kontrak, rumus, kunci kado, biaya |
+| [TECH-STACK.md](TECH-STACK.md) | Teknologi, versi, jaringan, variabel lingkungan |
+| [DATA-API.md](DATA-API.md) | Tabel, bentuk link, API, kode kesalahan |
+| [SECURITY-PRIVACY.md](SECURITY-PRIVACY.md) | Siapa tahu apa, ancaman, aturan kode |
+| [TEST-PLAN.md](TEST-PLAN.md) | Tes kontrak, API, browser, dan orang luar |
+| [ROADMAP.md](ROADMAP.md) | Jadwal, titik keputusan, risiko, syarat submit |
+
+Dokumen ini dicocokkan dengan kode MVP pada 26 Desember 2026. Kalau beda dengan blueprint awal, dokumen ini yang berlaku. Kalau beda dengan kode, kode yang berlaku.

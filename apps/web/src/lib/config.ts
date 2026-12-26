@@ -1,0 +1,31 @@
+import type { Deployment } from "@hushare/shared/deployment";
+import { defineChain } from "viem";
+import { bscTestnet as viemBscTestnet } from "viem/chains";
+
+export const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? "97");
+export const IS_LOCAL = CHAIN_ID === 31337;
+export const RPC_URL =
+  process.env.NEXT_PUBLIC_RPC_URL || (IS_LOCAL ? "http://127.0.0.1:8545" : "https://bsc-testnet-rpc.publicnode.com");
+
+export const chain = IS_LOCAL
+  ? defineChain({
+      id: 31337,
+      name: "Local",
+      nativeCurrency: { name: "Test BNB", symbol: "tBNB", decimals: 18 },
+      rpcUrls: { default: { http: [RPC_URL] } },
+    })
+  : viemBscTestnet;
+
+const raw = process.env.NEXT_PUBLIC_DEPLOYMENT;
+export const maybeDeployment: Deployment | null = raw ? JSON.parse(raw) : null;
+
+export function deployment(): Deployment {
+  if (!maybeDeployment) throw new Error("Hushare is not deployed on this network yet.");
+  return maybeDeployment;
+}
+
+export const DEMO_DOLLARS = 500;
+export const GIFT_CAP = 10_000;
+
+export const explorer = (kind: "tx" | "address", value: string) =>
+  IS_LOCAL ? null : `https://testnet.bscscan.com/${kind}/${value}`;
