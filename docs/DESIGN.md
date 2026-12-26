@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Hushare
-description: Kaca obsidian di atas latar mutiara yang terang, dengan rasa aplikasi iOS. Satu-satunya warna datang dari kartu ucapan.
+description: Kaca obsidian di atas latar mutiara yang terang, dengan rasa aplikasi iOS. Semuanya hitam, putih, dan abu-abu.
 colors:
   primary: "#1C2428"
   ground: "#EEF2F4"
@@ -11,9 +11,6 @@ colors:
   control: "#76828A"
   white: "#FFFFFF"
   bad: "#A3131F"
-  card-violet: "#5E5CE6"
-  card-pink: "#FF6482"
-  card-yellow: "#FFD60A"
 typography:
   hero:
     fontFamily: Inter
@@ -98,7 +95,7 @@ Tokoh utamanya **kotak kado obsidian** berpita putih, hasil render 3D. Satu laya
 
 ## Colors
 
-Antarmukanya satu warna. Warna cerah cuma ada di gambar kartu ucapan, jadi kartunya yang menonjol.
+Semuanya hitam, putih, dan abu-abu, termasuk kartu ucapan. Merah cuma buat kesalahan dan peringatan uang.
 
 - **Ground** `#EEF2F4`: latar, ditutup gambar sutra mutiara `pearl.webp`.
 - **Obsidian** `#46535A` ke `#0D1214`, dengan kilap di tepi atas: tombol utama, menu, ubin ikon, tanda centang.
@@ -187,7 +184,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Kotak kado.** Dua gambar bertumpuk, `gift-base.webp` dan `gift-lid.webp`, supaya tutupnya bisa bergerak. Isi kado cuma tampil saat terbuka.
 
-**Kartu ucapan.** Empat gambar: Birthday, New Year, Wedding, Thank you. Gambar memakai warna yang sudah ada, ditambah hijau buat tangkai bunga.
+**Kartu ucapan.** Empat gambar: Birthday, New Year, Wedding, Thank you. Semuanya benda 3D obsidian dan putih di atas latar mutiara, sebahan dengan kotak kado. Keempatnya ada di satu file `cards.webp`, supaya server nggak tahu kartu mana yang dipilih.
 
 **Nominal.** Angka 66 px di tengah, mengecil ke 46 px kalau panjang. Di bawahnya ada pilihan cepat dan tombol angka sendiri, jadi keyboard ponsel nggak menutupi layar. Mengetik dengan keyboard komputer tetap bisa.
 
