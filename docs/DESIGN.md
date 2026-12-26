@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Hushare
-description: Kaca obsidian di atas latar mutiara yang terang, dengan rasa aplikasi iOS. Semuanya hitam, putih, dan abu-abu.
+description: Kaca obsidian di atas latar mutiara yang terang, dengan rasa aplikasi iOS. Warna cuma ada di logo koin saham.
 colors:
   primary: "#1C2428"
   ground: "#EEF2F4"
@@ -95,7 +95,7 @@ Tokoh utamanya **kotak kado obsidian** berpita putih, hasil render 3D. Satu laya
 
 ## Colors
 
-Semuanya hitam, putih, dan abu-abu, termasuk kartu ucapan. Merah cuma buat kesalahan dan peringatan uang.
+Antarmukanya hitam, putih, dan abu-abu, termasuk kartu ucapan. Warna lain cuma ada di logo perusahaan pada koin saham, dan merah buat kesalahan dan peringatan uang.
 
 - **Ground** `#EEF2F4`: latar, ditutup gambar sutra mutiara `pearl.webp`.
 - **Obsidian** `#46535A` ke `#0D1214`, dengan kilap di tepi atas: tombol utama, menu, ubin ikon, tanda centang.
@@ -176,7 +176,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Pilihan.** Daftar berkelompok seperti Pengaturan iOS: satu bidang, garis pemisah, dan centang di baris yang dipilih.
 
-**Koin saham.** Koin obsidian 3D dengan logo perusahaan, kode saham mock, dan tulisan "TESTNET MOCK". Semua koin ada di satu file `coins.webp`, supaya server nggak tahu saham mana yang dipilih. Setiap halaman menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).
+**Koin saham.** Koin obsidian 3D dengan logo perusahaan berwarna asli, kode saham mock, dan tulisan "TESTNET MOCK". Semua koin ada di satu file `coins.webp`, supaya server nggak tahu saham mana yang dipilih. Setiap halaman menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).
 
 **Ubin tindakan.** Dua ubin di bawah saldo. Yang utama obsidian. Ubin handle hilang setelah orang punya handle.
 
