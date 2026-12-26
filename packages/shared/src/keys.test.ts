@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { keccak256, numberToHex, stringToBytes } from "viem";
+import { keccak256, numberToHex, size, stringToBytes } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
+  decoyEphemeral,
   decryptCard,
   encryptCard,
   isGiftFor,
+  joinEphemeral,
   linkGiftKey,
   normalizeHandle,
   openSealedGift,
   publicKeyToXY,
   sealToHandle,
+  splitEphemeral,
   xyToPublicKey,
 } from "./keys";
 
@@ -54,6 +57,12 @@ describe("gifts to a handle", () => {
     expect(() => sealToHandle(broken)).toThrow();
   });
 
+  it("round-trips the ephemeral key through its onchain form", () => {
+    for (const key of [sealToHandle(mayaPublic).ephemeral, decoyEphemeral()]) {
+      expect(joinEphemeral(...splitEphemeral(key))).toBe(key);
+    }
+  });
+
   it("round-trips a public key through its coordinates", () => {
     expect(xyToPublicKey(...publicKeyToXY(mayaPublic))).toBe(mayaPublic);
   });
@@ -66,6 +75,16 @@ describe("cards", () => {
     expect(await decryptCard(cardSecret, "gift 1", card)).toBe("Happy birthday, Maya 🎂");
     await expect(decryptCard(linkGiftKey(generatePrivateKey()).cardSecret, "gift 1", card)).rejects.toThrow();
     await expect(decryptCard(cardSecret, "gift 2", card)).rejects.toThrow();
+  });
+
+  it("does not show how long the note is", async () => {
+    const { cardSecret } = linkGiftKey(generatePrivateKey());
+    const [short, long] = await Promise.all(["Hi", "x".repeat(250)].map((text) => encryptCard(cardSecret, "", text)));
+    expect(short.length).toBe(long.length);
+    const longest = await encryptCard(cardSecret, "", "é".repeat(1_279));
+    expect(size(longest)).toBeLessThanOrEqual(2_600); // HushareGift.MAX_CARD
+    expect(await decryptCard(cardSecret, "", longest)).toBe("é".repeat(1_279));
+    await expect(encryptCard(cardSecret, "", "é".repeat(1_280))).rejects.toThrow("too long");
   });
 });
 

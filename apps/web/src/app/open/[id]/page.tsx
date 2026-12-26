@@ -8,7 +8,7 @@ import { CardView } from "@/components/card";
 import { Screen, useStepFocus } from "@/components/screen";
 import { GiftBox, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
-import { formatDeadline, formatUnits6, openGift, readCard, readInbox, wasOpenedHere, type OpenedGift } from "@/lib/actions";
+import { formatDeadline, formatUnits6, handleKeyFor, openGift, readCard, wasOpenedHere, type OpenedGift } from "@/lib/actions";
 import type { Card } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
 import { linkGiftKey, type GiftKey } from "@hushare/shared/keys";
@@ -20,25 +20,14 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
   const fragment = useFragment();
   const { gift, error: loadError, reload } = useGift(id);
   const linkSecret = fragment?.get("k");
-  const [inboxKey, setInboxKey] = useState<GiftKey | null | undefined>(undefined);
   const [card, setCard] = useState<Card | null>(null);
   const [opened, setOpened] = useState<OpenedGift | null>(null);
   const { step, error, run, isBusy } = useAction();
 
-  const linkKey = useMemo(
-    () => (linkSecret && isHex(linkSecret) && linkSecret.length === 66 ? linkGiftKey(linkSecret as Hex) : null),
-    [linkSecret],
-  );
-
-  useEffect(() => {
-    if (!fragment || linkSecret) return;
-    readInbox().then(
-      (gifts) => setInboxKey(gifts.find((g) => g.id === id)?.key ?? null),
-      () => setInboxKey(null),
-    );
-  }, [fragment, linkSecret, id]);
-
-  const key = linkSecret ? linkKey : inboxKey;
+  const key = useMemo<GiftKey | null>(() => {
+    if (!linkSecret) return gift && fragment ? handleKeyFor(gift) : null;
+    return isHex(linkSecret) && linkSecret.length === 66 ? linkGiftKey(linkSecret as Hex) : null;
+  }, [gift, fragment, linkSecret]);
   const fits = useMemo(() => {
     if (!key || !gift) return false;
     try {
@@ -49,13 +38,13 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
   }, [key, gift]);
 
   useEffect(() => {
-    if (key && fits) readCard(id, key.cardSecret).then(setCard, () => setCard(null));
-  }, [id, key, fits]);
+    if (gift && key && fits) void readCard(gift, key.cardSecret).then(setCard);
+  }, [gift, key, fits]);
 
   useStepFocus(opened !== null);
 
   if (loadError) return <p className="error">{loadError}</p>;
-  if (gift === undefined || !profile || !fragment || key === undefined) return <p>Finding your gift…</p>;
+  if (gift === undefined || !profile || !fragment) return <p>Finding your gift…</p>;
   if (gift === null) return <Missing />;
   if (!key || !fits) {
     return (
@@ -69,7 +58,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const openedHere = wasOpenedHere(id);
-  const canOpen = (gift.isOpen && gift.givers > 0) || openedHere;
+  const canOpen = (gift.isOpenable && gift.givers > 0) || openedHere;
   const unwrap = () =>
     run(async (onStep) => {
       setOpened(await openGift(id, key, profile.handle ? `@${profile.handle}` : "you", onStep));
@@ -109,7 +98,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
   if (!canOpen) {
     return (
       <Screen
-        title={gift.status === GiftStatus.Claimed ? "Already opened" : gift.isOpen ? "Almost ready" : "This gift went back"}
+        title={gift.status === GiftStatus.Claimed ? "Already opened" : gift.isOpenable ? "Almost ready" : "This gift went back"}
         action={
           <Link className="button" href="/">
             Go to my gifts
@@ -119,7 +108,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
         <p>
           {gift.status === GiftStatus.Claimed
             ? "This gift has already been opened. If that was you, use the same browser as before."
-            : gift.isOpen
+            : gift.isOpenable
               ? "Nobody has chipped in yet. Come back a little later."
               : "It was cancelled or not opened in time, so everyone can take their money back."}
         </p>

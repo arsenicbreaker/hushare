@@ -34,7 +34,7 @@ function Tabs({ path }: { path: string }) {
 }
 
 /** Pages with their own button at the bottom keep the menu away on phones. */
-const isFlow = (path: string) => /^\/(create|g|gift|open)(\/|$)/.test(path);
+const isFlow = (path: string) => /^\/(create|g|gift|open|account)(\/|$)/.test(path);
 
 export function Shell({ children }: { children: ReactNode }) {
   const profile = useProfile();
@@ -84,11 +84,14 @@ export function Progress({ step, error }: { step: string | null; error: string |
   );
 }
 
-export function CopyLink({ path, label, primary }: { path: string; label: string; primary?: boolean }) {
+export function CopyLink({ path, ...rest }: { path: string; label: string; primary?: boolean }) {
+  return <CopyButton text={typeof window === "undefined" ? path : window.location.origin + path} {...rest} />;
+}
+
+export function CopyButton({ text, label, primary }: { text: string; label: string; primary?: boolean }) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
-  const url = typeof window === "undefined" ? path : window.location.origin + path;
   const copy = () =>
-    navigator.clipboard.writeText(url).then(
+    navigator.clipboard.writeText(text).then(
       () => setState("copied"),
       () => setState("manual"),
     );
@@ -98,12 +101,11 @@ export function CopyLink({ path, label, primary }: { path: string; label: string
         <Icon name={state === "copied" ? "check" : "link"} size={21} />
         {state === "copied" ? "Copied" : label}
       </button>
-      {state === "manual" && <input readOnly value={url} aria-label={label} onFocus={(e) => e.target.select()} />}
+      {state === "manual" && <input readOnly value={text} aria-label={label} onFocus={(e) => e.target.select()} />}
     </div>
   );
 }
 
-/** A letter instead of a company logo, because these are mock stocks. */
 /** A coin per stock. They share one file, so loading it does not tell the host which stock was picked. */
 export const StockMark = ({ index }: { index: number }) => (
   <span className="coin" style={{ backgroundPositionX: `${(index / (STOCKS.length - 1)) * 100}%` }} aria-hidden />

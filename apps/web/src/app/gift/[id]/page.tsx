@@ -28,12 +28,15 @@ export default function Gift({ params }: { params: Promise<{ id: string }> }) {
   const received = mine.some((g) => g.role === "recipient");
   const forName = (created ?? gave ?? mine[0]).forName;
   const paths = created && giftPaths(created);
-  const canRefund = gift.isRefundable && gave && !gave.refunded;
+  const canRefund = gift.isOwed;
 
-  const refund = () => run(async (onStep) => setReturned(await refundMe(id, forName, onStep)));
+  const refund = () => run(async (onStep) => {
+      setReturned(await refundMe(id, onStep));
+      await reload();
+    });
   const cancel = () =>
     run(async (onStep) => {
-      onStep("Cancelling the gift");
+      onStep("Cancelling and sending everyone their money back");
       await cancelGift(id);
       setConfirming(false);
       await reload();
@@ -58,7 +61,7 @@ export default function Gift({ params }: { params: Promise<{ id: string }> }) {
           <Progress step={step} error={error} />
           {confirming ? (
             <>
-              <p>Cancel this gift? It can no longer be opened, and everyone can take their money back.</p>
+              <p>Cancel this gift? It can no longer be opened, and everyone gets their money back.</p>
               <button className="button danger" onClick={cancel} disabled={isBusy}>
                 Yes, cancel it
               </button>
@@ -96,8 +99,8 @@ export default function Gift({ params }: { params: Promise<{ id: string }> }) {
         </div>
       )}
       {gift.isOpen && created?.claimSecret && gift.givers > 0 && <p>It is waiting on the home screen of {forName}.</p>}
-      {(returned !== null || gave?.refunded) && (
-        <p role="status">{returned ? `$${formatUnits6(returned)} is back in your balance.` : "You already took your money back."}</p>
+      {gave && gift.isRefundable && !gift.isOwed && (
+        <p role="status">{returned ? `$${formatUnits6(returned)} is back in your balance.` : "Your money is back in your balance."}</p>
       )}
       <Link href={`/proof/${id}`}>See what the public sees</Link>
     </Screen>

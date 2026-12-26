@@ -32,7 +32,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
       const result = await contribute(id, value, forName, onStep);
       await reload();
       if (result.credited === 0n) {
-        throw new Error("Nothing was added. The gift may be full, and your money is still yours.");
+        throw new Error("Nothing was added, and your money is still yours. One person can put at most $10,000 in a gift.");
       }
       setCredited(result.credited);
       setAmount("");

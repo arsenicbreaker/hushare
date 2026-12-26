@@ -27,6 +27,8 @@ stateDiagram-v2
 | `claimKey` | address sekali pakai | Ya, tapi nggak menunjuk siapa pun |
 | `deadline`, `status`, `givers` | angka biasa | Ya |
 | `pick` | `euint8` | Nggak. Pembuat boleh baca |
+| `ephemeral` | kunci publik sekali pakai | Ya. Kado lewat link memakai kunci acak, jadi nggak bisa dibedakan |
+| `card` | kartu terenkripsi | Cuma bentuk acaknya |
 | `total` | `euint64` | Nggak. Nggak ada yang diberi izin baca |
 | `paidBy(id, giver)` | `euint64` | Nggak. Pemberinya boleh baca |
 
@@ -34,26 +36,29 @@ stateDiagram-v2
 
 | Fungsi | Syarat | Hasil |
 | --- | --- | --- |
-| `create(key, deadline, pick, proof)` | Batas 10 menit sampai 30 hari | Nomor kado baru. Pilihan di luar daftar jadi saham pertama |
+| `create(key, deadline, ephemeral, card, pick, proof)` | Batas 10 menit sampai 30 hari | Nomor kado baru. Pilihan di luar daftar jadi saham pertama |
 | `confidentialTransferAndCall` di cUSDCMock | Kado masih terbuka | Catatan pemberi dan total bertambah |
 | `claim(id, to, sig)` | Terbuka, belum lewat waktu, ada pemberi, tanda tangan cocok | Empat transfer saham ke `to` |
 | `cancel(id)` | Pembuat, masih terbuka | Refund terbuka |
 | `refund(id, giver)` | Batal atau lewat waktu, belum pernah refund | Dolar kembali ke `giver` |
+| `refundMany(id, max)` | Batal atau lewat waktu | Sampai `max` pemberi di-refund. Pakai 5 supaya muat di batas hitungan Zama |
 
-Data dibaca lewat `gifts(id)` dan `paidBy(id, giver)`. Event: `GiftCreated`, `GiftContributed`, `GiftClaimed`, `GiftCancelled`, `GiftRefunded`. Nggak ada nominal atau jenis saham di event mana pun.
+Data dibaca lewat `gifts(id)`, `giftsFrom(first, count)`, `refundsLeft(id)`, dan `paidBy(id, giver)`. Event: `GiftCreated`, `GiftContributed`, `GiftClaimed`, `GiftCancelled`, `GiftRefunded`. Nggak ada nominal atau jenis saham di event mana pun.
 
 ## Patungan dengan batas terenkripsi
 
-Untuk nominal `a`, total sekarang `T`, dan batas `CAP` sebesar 10.000 × 10⁶:
+Untuk nominal `a`, catatan pemberi `p`, total `T`, dan batas `CAP` sebesar 10.000 × 10⁶:
 
 ```text
-ok     = a <= CAP - T
+ok     = a <= CAP - p
 masuk  = ok ? a : 0
+p      = p + masuk
 T      = T + masuk
-paid   = paid + masuk
 ```
 
-`T` nggak pernah lebih besar dari `CAP`, jadi `CAP - T` aman. Kontrak mengembalikan `ok` ke token dalam keadaan terenkripsi. Kalau `ok` salah, token mengirim balik uangnya sendiri. Dari luar, patungan yang diterima dan ditolak kelihatan sama.
+`p` nggak pernah lebih besar dari `CAP`, jadi `CAP - p` aman. Kontrak mengembalikan `ok` ke token dalam keadaan terenkripsi. Kalau `ok` salah, token mengirim balik uangnya sendiri. Dari luar, patungan yang diterima dan ditolak kelihatan sama.
+
+**Kenapa batasnya per pemberi.** Pemberi selalu bisa tahu patungannya diterima atau ditolak. Kalau batasnya memakai `T`, orang luar bisa mengirim nominal sedikit di bawah batas berkali-kali dan menebak `T` dari yang ditolak. Dengan `p`, hasilnya cuma bergantung pada data miliknya sendiri.
 
 Kalau pengirim nggak punya cukup saldo, token memindahkan nol tanpa menggagalkan transaksi. Karena itu aplikasi wajib membaca `paidBy` milik pengguna setelah transaksi.
 
@@ -86,7 +91,7 @@ Tiap pengguna punya kunci penerima `m` (rahasia) dan `M = m·G` (publik, di regi
 1. Browser Ani bikin kunci acak `e` dan menghitung `s = ECDH(e, M)`.
 2. Dari `s` dibuat dua rahasia: `c = hash(s, "claim")` dan `k = hash(s, "card")`.
 3. Kunci pembuka kado adalah `claimKey = alamat(M + c·G)`.
-4. Ani menyimpan `e·G` dan kartu yang dienkripsi dengan `k` di kotak masuk Maya.
+4. `e·G` dan kartu yang dienkripsi dengan `k` ikut tersimpan di kado, di blockchain. Browser Maya mencoba kuncinya di tiap kado baru, jadi server nggak perlu tahu kado mana miliknya.
 5. Maya menghitung `s = ECDH(m, e·G)`, lalu kunci rahasia kado `m + c`.
 
 Ani tahu `c`, tapi nggak tahu `m`, jadi dia nggak bisa membuka kado. Dua kado buat Maya punya `claimKey` yang nggak bisa dihubungkan.
@@ -101,7 +106,7 @@ Browser Ani bikin kunci acak biasa dan menaruhnya di link pembuka. Ani memegang 
 
 ### Kunci penerima dari mana
 
-Di MVP, kunci ini acak, disimpan di browser, dan terpisah dari kunci dompet. Kalau data browser dihapus, handle itu nggak bisa dipakai lagi. Sebelum login email dibuat, tentukan cara memulihkan kunci ini di perangkat lain.
+Di MVP, kunci ini acak, disimpan di browser, dan terpisah dari kunci dompet. Kode pemulihan di `/account` memindahkannya ke browser lain. Kalau data browser dihapus tanpa kode itu, handle nggak bisa dipakai lagi.
 
 ## Tanda tangan buka kado
 
@@ -113,25 +118,27 @@ Kunci kado menandatangani hash dari `(chainId, alamat kontrak, nomor kado, alama
 
 ## Biaya
 
-Diukur 26 Desember 2026 di prototipe v3, yang aturannya sama dengan kontrak MVP. Harga gas BSC testnet waktu itu 0,1 gwei.
+Diukur 26 Desember 2026 di salinan privat (fork) BSC testnet, dengan kontrak Zama asli dan bukti enkripsi asli dari relayer. Perkiraan biaya memakai 0,1 gwei.
 
-| Aksi | Gas | HCU | Perkiraan tBNB |
-| --- | --- | --- | --- |
-| Patungan | 857.451 | 2,1 juta | 0,000086 |
-| Buka kado 4 saham, tes lokal | 1.486.939 | 8,4 juta | 0,000149 |
-| Buka kado 4 saham, simulasi testnet | 1.563.470 | Nggak diukur | 0,000156 |
-| Refund satu pemberi | 322.720 | Nggak diukur | 0,000032 |
+| Aksi | Gas | Perkiraan tBNB |
+| --- | --- | --- |
+| Deploy semua kontrak dan isi stok | 21.942.160 | 0,0022 |
+| Bikin kado, kartu 284 byte | 733.293 | 0,000073 |
+| Patungan pertama | 1.159.121 | 0,000116 |
+| Buka kado 4 saham | 1.841.640 | 0,000184 |
+| Batal | 28.207 | 0,000003 |
+| Refund 5 pemberi sekaligus | 1.612.481 | 0,000161 |
 
 HCU adalah satuan biaya hitung Zama. Batas bawaannya [20 juta per transaksi](https://docs.zama.org/protocol/solidity-guides/fhe-computation-costs/hcu.md).
 
-Simulasi testnet memanggil kontrak Zama yang asli di chain 97 tanpa mengirim transaksi.
+Membaca angka terenkripsi belum bisa dites di fork, karena jaringan kunci Zama cuma melihat blockchain yang asli.
 
 ## Yang harus selalu benar
 
 1. Uang satu pemberi cuma bisa pergi ke dua tempat: jadi isi kado, atau balik ke dia.
 2. Satu kado nggak bisa dibuka dan di-refund sekaligus.
 3. Jumlah semua `paid` sama dengan `total` selama kado terbuka.
-4. `total` nggak pernah melewati batas.
+4. Diterima atau ditolaknya patungan cuma bergantung pada catatan pemberi itu sendiri.
 5. Nggak ada fungsi admin yang memindahkan uang.
 
 ## Batas model ini

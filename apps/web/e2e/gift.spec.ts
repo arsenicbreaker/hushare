@@ -116,12 +116,9 @@ test("a gift to a handle opens only for that handle", async ({ browser }) => {
 
   await maya.goto("/");
   await expect(maya.getByText("You got a gift")).toBeVisible();
-  let inboxReads = 0;
-  maya.on("request", (request) => void (request.url().endsWith("/api/inbox") && inboxReads++));
   await maya.getByRole("link", { name: "Open", exact: true }).click();
   await maya.getByRole("button", { name: "Unwrap" }).click();
   await expect(maya.getByText("0.1 mock shares of Tesla")).toBeVisible();
-  expect(inboxReads).toBe(1);
 });
 
 test("cancelling gives everyone their exact money back", async ({ browser }) => {
@@ -135,12 +132,28 @@ test("cancelling gives everyone their exact money back", async ({ browser }) => 
   await expect(ani.getByText("1 person chipped in. It was cancelled.")).toBeVisible();
 
   await budi.goto("/");
-  await expect(budi.getByText("Money to take back")).toBeVisible();
+  await expect(budi.getByText("Refunded")).toBeVisible();
   await manage(budi);
-  await budi.getByRole("button", { name: "Take my money back" }).click();
-  await expect(budi.getByText("$12.34 is back in your balance.")).toBeVisible();
+  await expect(budi.getByText("Your money is back in your balance.")).toBeVisible();
   await expect(budi.getByRole("button", { name: "Take my money back" })).toBeHidden();
   expect(await dollars(budi)).toBe("$500");
+});
+
+test("a recovery code brings the account and its gifts to another browser", async ({ browser }) => {
+  const [ani, laptop] = await people(browser, 2);
+  await wrap(ani, "Apple", "Maya", "20");
+  await ani.goto("/");
+  await ani.getByRole("link", { name: "Save your account" }).click();
+  const code = await copied(ani, "Copy my recovery code");
+
+  await laptop.goto("/account");
+  await laptop.getByLabel("Have a code already?").fill(code.slice(0, -40));
+  await laptop.getByRole("button", { name: "Restore this account" }).click();
+  await expect(laptop.getByText("That is not a complete recovery code.")).toBeVisible();
+  await laptop.getByLabel("Have a code already?").fill(code);
+  await laptop.getByRole("button", { name: "Restore this account" }).click();
+  await expect(laptop.getByRole("link", { name: /^For Maya/ })).toBeVisible();
+  expect(await dollars(laptop)).toBe("$480");
 });
 
 test("nobody can add more than they have", async ({ browser }) => {

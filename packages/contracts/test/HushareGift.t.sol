@@ -13,6 +13,8 @@ import {MockERC20} from "../src/MockERC20.sol";
 contract HushareGiftTest is TestFhevm {
     uint256 internal constant STOCK_COUNT = 4;
     uint64 internal constant START = 500e6;
+    bytes32 internal constant EPHEMERAL = keccak256("ephemeral");
+    bytes internal constant CARD = hex"c0ffee";
 
     HushareGift internal gift;
     MockERC20 internal dollar;
@@ -176,6 +178,86 @@ contract HushareGiftTest is TestFhevm {
         assertEq(_paid(eve, id), 9_999e6);
         _give(eve, id, 1e6);
         assertEq(_paid(eve, id), 10_000e6);
+        _give(eve, id, type(uint64).max);
+        assertEq(_paid(eve, id), 10_000e6);
+    }
+
+    /// Whether a contribution is accepted must depend only on what that giver already put in.
+    /// Otherwise a stranger could send amounts just under a shared cap and learn the total.
+    function test_aStrangerCannotProbeTheTotal() public {
+        usd.wrap(eve, 1e13);
+        uint256 id = _create(1, 1 days);
+        _give(ani, id, 125e6);
+        _give(eve, id, 10_000e6 - 124e6);
+        assertEq(_paid(eve, id), 10_000e6 - 124e6);
+    }
+
+    function test_refundMany_returnsEveryoneInBatches() public {
+        disableHCUDepthLimit(); // several transactions in one test
+        uint256 id = _create(1, 1 days);
+        _give(ani, id, 50e6);
+        _give(budi, id, 30e6);
+        _give(citra, id, 45e6);
+        vm.expectRevert(HushareGift.NotRefundable.selector);
+        gift.refundMany(id, 5);
+        vm.prank(ani);
+        gift.cancel(id);
+
+        gift.refund(id, citra);
+        gift.refundMany(id, 1); // skips citra and pays budi
+        assertEq(gift.refundsLeft(id), 1);
+        assertEq(_balance(usd, budi), START);
+        assertEq(_balance(usd, ani), START - 50e6);
+        gift.refundMany(id, 5);
+        assertEq(gift.refundsLeft(id), 0);
+        assertEq(_balance(usd, ani), START);
+        assertEq(_balance(usd, citra), START);
+        vm.expectRevert(HushareGift.NothingToRefund.selector);
+        gift.refundMany(id, 5);
+    }
+
+    function test_refundMany_ofFiveFitsTheComputeLimit() public {
+        uint256 id = _create(1, 1 days);
+        for (uint256 i; i < 5; ++i) {
+            address giver = _user(vm.toString(i));
+            usd.wrap(giver, START);
+            resetHCU();
+            _give(giver, id, 10e6);
+        }
+        vm.warp(block.timestamp + 1 days);
+        resetHCU();
+        gift.refundMany(id, 5);
+        FhevmHCUMeter memory hcu = lastHCU();
+        emit log_named_uint("transaction HCU", hcu.transaction);
+        emit log_named_uint("deepest HCU", hcu.maxHandle);
+        assertLt(hcu.transaction, 20_000_000);
+        assertEq(gift.refundsLeft(id), 0);
+    }
+
+    function test_giftsFrom_returnsTheEnvelopes() public {
+        assertEq(gift.giftsFrom(1, 10).length, 0);
+        _create(1, 1 days);
+        _create(2, 2 days);
+        assertEq(gift.giftsFrom(0, 10).length, 0);
+        assertEq(gift.giftsFrom(2, 10).length, 1);
+        HushareGift.Gift[] memory page = gift.giftsFrom(1, 1);
+        assertEq(page.length, 1);
+        assertEq(page[0].claimKey, claimKey);
+        assertEq(page[0].ephemeralPrefix, 2);
+        assertEq(page[0].ephemeralX, EPHEMERAL);
+        assertEq(page[0].card, CARD);
+    }
+
+    function test_badEnvelopesAreRefused() public {
+        (externalEuint8 pick, bytes memory proof) = encryptUint8(1, address(gift), ani);
+        uint64 deadline = uint64(block.timestamp + 1 days);
+        bytes memory long = new bytes(gift.MAX_CARD() + 1);
+        vm.startPrank(ani);
+        vm.expectRevert(HushareGift.InvalidEphemeral.selector);
+        gift.create(claimKey, deadline, 4, EPHEMERAL, CARD, pick, proof);
+        vm.expectRevert(HushareGift.CardTooLong.selector);
+        gift.create(claimKey, deadline, 2, EPHEMERAL, long, pick, proof);
+        vm.stopPrank();
     }
 
     function test_pickOffTheList_becomesTheFirstStock() public {
@@ -196,9 +278,9 @@ contract HushareGiftTest is TestFhevm {
         (externalEuint8 pick, bytes memory proof) = encryptUint8(1, address(gift), ani);
         vm.startPrank(ani);
         vm.expectRevert(HushareGift.InvalidDeadline.selector);
-        gift.create(claimKey, uint64(block.timestamp + 9 minutes), pick, proof);
+        gift.create(claimKey, uint64(block.timestamp + 9 minutes), 2, EPHEMERAL, CARD, pick, proof);
         vm.expectRevert(HushareGift.InvalidDeadline.selector);
-        gift.create(claimKey, uint64(block.timestamp + 31 days), pick, proof);
+        gift.create(claimKey, uint64(block.timestamp + 31 days), 2, EPHEMERAL, CARD, pick, proof);
         vm.stopPrank();
     }
 
@@ -255,7 +337,8 @@ contract HushareGiftTest is TestFhevm {
             if (action < 7) {
                 if (isLive) _give(giver, id, uint64((roll >> 32) % (START + 50e6)));
             } else if (action < 10) {
-                try gift.refund(id, giver) {} catch {}
+                if ((roll >> 40) % 2 == 0) try gift.refund(id, giver) {} catch {}
+                else try gift.refundMany(id, 1 + ((roll >> 48) % 3)) {} catch {}
             } else if (action == 10) {
                 if (isLive && (roll >> 24) % 2 == 0) {
                     vm.prank(ani);
@@ -309,7 +392,7 @@ contract HushareGiftTest is TestFhevm {
     function _create(uint8 pick, uint256 duration) internal returns (uint256) {
         (externalEuint8 handle, bytes memory proof) = encryptUint8(pick, address(gift), ani);
         vm.prank(ani);
-        return gift.create(claimKey, uint64(block.timestamp + duration), handle, proof);
+        return gift.create(claimKey, uint64(block.timestamp + duration), 2, EPHEMERAL, CARD, handle, proof);
     }
 
     function _give(address who, uint256 id, uint64 amount) internal {

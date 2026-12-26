@@ -4,7 +4,7 @@
 
 Dilaporkan oleh pembuat MVP, 26 Desember 2026:
 
-- 17 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
+- 22 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
 - 5 alur di browser lolos di jaringan lokal, setelah layar diubah jadi satu langkah per layar.
 - Deploy lolos simulasi di BSC testnet.
 - **Belum dites:** transaksi asli, enkripsi asli dari browser, dan pemakaian lewat Vercel.
@@ -24,7 +24,7 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | K07 | Buka setelah batas waktu ditolak | Ada |
 | K08 | Refund dua kali atau setelah dibuka ditolak | Ada |
 | K09 | Refund dipicu orang lain, uang tetap ke pemberi, nominal persis | Ada |
-| K10 | Lewat batas $10.000 tercatat nol dan uang balik | Ada |
+| K10 | Satu pemberi melewati $10.000 di satu kado tercatat nol dan uang balik | Ada |
 | K11 | Nominal melebihi saldo tercatat nol | Ada |
 | K12 | Batal cuma oleh pembuat, lalu refund | Ada |
 | K13 | Batas waktu terlalu pendek atau panjang ditolak | Ada |
@@ -34,6 +34,9 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | K17 | Cuma token dolar yang bisa melaporkan patungan | Ada |
 | K18 | Tanda tangan dari kontrak atau chain lain ditolak | Ada |
 | K19 | Urutan acak patungan, batal, buka, dan refund tetap menjaga jumlah uang | Ada, 64 urutan acak di dua kado |
+| K20 | Orang luar nggak bisa menebak total lewat patungan yang ditolak | Ada |
+| K21 | Refund sekaligus membayar semua orang satu kali, dan lima orang muat di batas hitungan Zama | Ada |
+| K22 | Data pembuka yang salah dan kartu kepanjangan ditolak, daftar kado terbaca per halaman | Ada |
 
 ## Tes kunci kado
 
@@ -48,7 +51,7 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 
 - Klaim yang sama dikirim dua kali cuma menghasilkan satu transaksi.
 - Tanda tangan salah ditolak sebelum memakai gas.
-- Handle lain nggak bisa membaca kotak masuk, dan tanda tangan lebih dari 5 menit ditolak.
+- Permintaan bersamaan nggak bisa menembus batas harian, dan satu alamat cuma dapat saldo demo sekali.
 - Dua klaim bersamaan nggak bentrok nomor transaksi.
 - Log diperiksa: nggak ada nominal, kunci, atau isi `#`.
 
@@ -61,7 +64,8 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | E03 | Kado dibatalkan | Semua uang kembali persis | Ada |
 | E04 | Patungan melebihi saldo | Ditolak sebelum dikirim | Ada |
 | E08 | Tombol kembali dan muat ulang saat bikin kado | Mundur satu layar, isian tetap ada; muat ulang mulai dari awal | Ada |
-| E05 | Kado lewat waktu | Semua uang kembali persis | Belum |
+| E05 | Kado lewat waktu | Semua uang kembali persis, termasuk pemberi yang nggak klik | Dicoba manual 26 Desember |
+| E09 | Kode pemulihan | Saldo dan kado pindah ke browser lain, kode terpotong ditolak | Ada |
 | E06 | Halaman ditutup di tengah patungan | Hasil akhirnya benar saat dibuka lagi | Belum |
 | E07 | Relayer Zama atau dompet server nggak jalan | Pesan jelas, nggak ada layar macet | Belum |
 

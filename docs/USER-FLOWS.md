@@ -70,7 +70,7 @@ Pengunjung baru melihat halaman perkenalan. Setelah punya handle atau kado, bera
 - Saldo dicek sebelum kado dibuat. Kalau kado sudah jadi tapi patungan pertama gagal, layar mengatakan keduanya dengan jelas.
 - Halaman hasil cuma memberi "Copy link for friends". Link pembuka kado ada di halaman kado, supaya nggak tertukar.
 
-Kalau handle nggak ada: "Nobody uses @maya yet. Type their name without the @ to send a link instead." Kalau kartu gagal disimpan, kadonya tetap jadi dan layar mengatakannya.
+Kalau handle nggak ada: "Nobody uses @maya yet. Type their name without the @ to send a link instead." Kartu ikut tersimpan di transaksi yang sama dengan kadonya.
 
 ### Halaman kado
 
@@ -106,7 +106,7 @@ sequenceDiagram
 | Kado lewat link | "This gift opens with a link that its creator holds, so chip in only if you trust them." |
 | Tujuan nggak cocok | "This gift is not locked to @maya. Ask whoever sent you the link for the right one." Tombol patungan mati |
 | Saldo kurang | Dicek sebelum kirim: "You have $20 of demo dollars left." |
-| Tercatat nol setelah dikirim | "Nothing was added. The gift may be full, and your money is still yours." |
+| Tercatat nol setelah dikirim | "Nothing was added, and your money is still yours. One person can put at most $10,000 in a gift." |
 | Kurang dari 3 pemberi | "With fewer than three givers, someone who learns the total could work out the other amounts." |
 | Sudah dibuka, batal, atau lewat waktu | Kolom nominal hilang, alasannya tampil |
 
@@ -120,7 +120,7 @@ sequenceDiagram
   participant H as HushareGift
   participant Z as Layanan Zama
   Maya->>Web: klik Open di beranda, atau buka link
-  Web->>S: ambil data kado tersegel
+  Web->>H: ambil data kado tersegel
   Web->>Web: hitung kunci kado, buka kartu
   Maya->>Web: klik Unwrap
   Web->>Web: tanda tangan izin ke dompet Maya
@@ -142,14 +142,18 @@ sequenceDiagram
 | Sudah dibuka di browser lain | "This gift has already been opened. If that was you, use the same browser as before." |
 | Lewat waktu | "It was cancelled or not opened in time, so everyone can take their money back." |
 
-Animasi tutup kotak jalan setelah isi kado terbaca. **Rencana:** tutup tombol "Unwrap" 5 menit sebelum batas supaya transaksi nggak telat.
+Animasi tutup kotak jalan setelah isi kado terbaca. Tombol "Unwrap" ditutup 1 menit sebelum batas supaya transaksi nggak telat.
 
 ## 6. Refund dan batal
 
-- **Lewat waktu atau batal:** beranda menandai kado "Money to take back". Pemberi membuka halaman kado dan klik "Take my money back". Server membayar gas. Setelah selesai tampil "$12.34 is back in your balance."
-- **Batal:** pembuat klik "Cancel gift" di halaman kado, lalu "Yes, cancel it". Link kado langsung nggak berlaku.
+- **Lewat waktu:** beranda menandai kado "Money to take back". Pemberi membuka halaman kado dan klik "Take my money back". Server membayar gas. Setelah selesai tampil "$12.34 is back in your balance." Pemberi lain di kado itu otomatis ikut di-refund.
+- **Batal:** pembuat klik "Cancel gift" di halaman kado, lalu "Yes, cancel it". Link kado langsung nggak berlaku dan uang semua pemberi langsung dikirim balik.
 - **Website mati:** siapa pun bisa memanggil `refund(id, giver)` langsung di kontrak.
-- **Rencana:** refund otomatis tanpa klik.
+- **Belum ada:** refund tanpa klik sama sekali setelah lewat waktu. Itu butuh tugas terjadwal di hosting.
+
+## Simpan akun
+
+Link "Save your account" di beranda membuka `/account`. Di situ ada "Copy my recovery code" dan kolom buat memasukkan kode di browser lain. Pemegang kode menguasai akunnya, dan layar mengatakannya.
 
 ## 7. Halaman bukti
 

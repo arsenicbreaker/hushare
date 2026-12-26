@@ -2,11 +2,11 @@ import { cleartext, ZamaSDK } from "@zama-fhe/sdk";
 import { anvil, bscTestnet, type FheChain } from "@zama-fhe/sdk/chains";
 import { createConfig } from "@zama-fhe/sdk/viem";
 import { web } from "@zama-fhe/sdk/web";
-import { createPublicClient, createWalletClient, http, type Address, type Hex } from "viem";
-import { chain, CHAIN_ID, IS_LOCAL, RPC_URL } from "./config";
+import { createPublicClient, createWalletClient, type Address, type Hex } from "viem";
+import { chain, CHAIN_ID, IS_LOCAL, RPC_URL, transport } from "./config";
 import { loadProfile, walletAccount } from "./account";
 
-export const publicClient = createPublicClient({ chain, transport: http(RPC_URL), pollingInterval: 1_000 });
+export const publicClient = createPublicClient({ chain, transport, pollingInterval: 1_000 });
 
 /** The gateway that Zama's local test stack (@fhevm/forge) signs for. */
 const localChain: FheChain = {
@@ -18,7 +18,7 @@ const localChain: FheChain = {
 
 function connect() {
   const account = walletAccount(loadProfile());
-  const wallet = createWalletClient({ account, chain, transport: http(RPC_URL) });
+  const wallet = createWalletClient({ account, chain, transport });
   const fheChain: FheChain = { ...(IS_LOCAL ? localChain : bscTestnet), network: RPC_URL };
   const config = createConfig({
     chains: [fheChain],

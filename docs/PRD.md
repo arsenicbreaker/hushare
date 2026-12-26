@@ -55,8 +55,8 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 | F13 | P0 | Kartu ucapan | Empat gambar dan catatan maksimal 500 karakter, cuma terbaca pembuka kado | Ada |
 | F14 | P1 | Kado contoh buat juri | Kado siap dibuka yang dibuat otomatis per pengunjung | Belum |
 | F15 | P1 | Target patungan | Publik cuma tahu "sudah tercapai" atau belum | Belum |
-| F16 | P1 | Data pembuka di blockchain | Kado @handle tetap bisa dibuka walau server hilang | Belum |
-| F18 | P1 | Refund otomatis | Pemberi menerima uang tanpa klik apa pun setelah batas waktu | Belum |
+| F16 | P1 | Data pembuka di blockchain | Kado @handle tetap bisa dibuka walau server hilang | Ada |
+| F18 | P1 | Refund otomatis | Pemberi menerima uang tanpa klik apa pun setelah batas waktu | Sebagian. Batal: langsung. Lewat waktu: satu klik buat semua |
 | F19 | P1 | Kado 15 menit | Juri bisa mencoba refund karena lewat waktu dalam satu sesi | Ada |
 | F17 | P2 | Beberapa saham per kado | Bobot tiap saham juga terenkripsi | Belum |
 
@@ -73,7 +73,7 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 
 ## Aturan bisnis
 
-- Satu kado berisi satu dari empat saham tiruan. Total maksimal $10.000 per kado.
+- Satu kado berisi satu dari empat saham tiruan. Satu orang maksimal $10.000 per kado.
 - Uang tetap dalam dolar sampai kado dibuka. Harga saham mengikuti harga saat dibuka. Di demo harganya tetap.
 - Refund selalu dalam dolar, sebesar nominal masing-masing.
 - Kado yang sudah dibuka nggak bisa dibatalkan atau di-refund.

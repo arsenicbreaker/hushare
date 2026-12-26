@@ -283,7 +283,6 @@ function Ready({ gift, part }: { gift: CreatedGift; part: "in" | "failed" | "non
           ? `When everyone is in, get the gift link for ${gift.forName} from My gifts.`
           : `It shows up on the home screen of ${gift.forName} after the first contribution.`}
       </p>
-      {!gift.cardSaved && <p className="error">The card could not be saved. The gift itself is fine.</p>}
     </Screen>
   );
 }

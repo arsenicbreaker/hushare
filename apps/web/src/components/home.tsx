@@ -6,7 +6,7 @@ import { Icon, IconTile } from "@/components/icons";
 import { GiftBox, Progress, StockMark } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import type { MyGift, Profile } from "@/lib/account";
-import { ensureFunded, formatDeadline, formatUnits6, readDollars, readGift, readInbox, readShares, type GiftView } from "@/lib/actions";
+import { ensureFunded, formatDeadline, formatUnits6, readDollars, readGift, findMyGifts, readShares, type GiftView } from "@/lib/actions";
 import { STOCKS } from "@hushare/shared/deployment";
 
 /** What a person with an account sees first: gifts waiting for them, their balance, one button. */
@@ -42,7 +42,8 @@ export function HomeScreen({ profile }: { profile: Profile }) {
         )}
       </section>
       <p className="small soft">
-        This demo keeps your account in this browser. Clearing site data deletes it, along with anything it holds.
+        This demo keeps your account in this browser. Clearing site data deletes it, along with anything it holds.{" "}
+        <Link href="/account">Save your account</Link>
       </p>
     </div>
   );
@@ -52,10 +53,10 @@ function Waiting() {
   const [gifts, setGifts] = useState<GiftView[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    readInbox()
-      .then((found) => Promise.all(found.map((g) => readGift(g.id))))
+    findMyGifts()
+      .then((found) => Promise.all(found.map(readGift)))
       .then(
-        (all) => setGifts(all.filter((g) => g !== null && g.isOpen && g.givers > 0) as GiftView[]),
+        (all) => setGifts(all.filter((g) => g !== null && g.isOpenable && g.givers > 0) as GiftView[]),
         () => setFailed(true),
       );
   }, []);
@@ -137,9 +138,9 @@ function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
     : gift.status === GiftStatus.Claimed
       ? "Opened"
       : gift.isRefundable && gave
-        ? gave.refunded
-          ? "Refunded"
-          : "Money to take back"
+        ? gift.isOwed
+          ? "Money to take back"
+          : "Refunded"
         : gift.status === GiftStatus.Cancelled
           ? "Cancelled"
           : gift.isOpen

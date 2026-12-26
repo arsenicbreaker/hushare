@@ -30,7 +30,7 @@ gantt
 | Selesai di lokal | Kontrak, website, handle, halaman bukti | F02 sampai F13 |
 | 1 | Isi dompet tes, deploy, verifikasi, transaksi asli | Semua alur uang |
 | 2 | Pasang di Vercel, login email dan pemulihan akun | F01 |
-| 3 | Kado contoh, refund otomatis | F14, F18 |
+| 3 | Kado contoh, refund terjadwal setelah lewat waktu | F14, F18 |
 | 4 | Tes orang luar, video, README Inggris, thread X, form | Syarat submit |
 
 ## Titik keputusan

@@ -87,6 +87,13 @@ export function openSealedGift(recipientPrivateKey: Hex, ephemeral: Hex): GiftKe
   return { privateKey: numberToHex(key, { size: 32 }), cardSecret: tag(shared, "card") };
 }
 
+/** A valid public key that nobody holds the secret of, so gifts by link look like gifts to a handle. */
+export const decoyEphemeral = (): Hex => bytesToHex(secp256k1.getPublicKey(hexToBytes(generatePrivateKey()), true));
+
+/** A compressed public key as the contract stores it: one byte for the sign and 32 for x. */
+export const splitEphemeral = (key: Hex): [number, Hex] => [Number(key.slice(0, 4)), `0x${key.slice(4)}`];
+export const joinEphemeral = (prefix: number, x: Hex): Hex => `0x0${prefix}${x.slice(2)}`;
+
 export const linkGiftKey = (secret: Hex): GiftKey => ({ privateKey: secret, cardSecret: tag(secret, "card") });
 
 export function signClaim(key: Hex, chainId: number, gift: Address, id: bigint, to: Address): Promise<Hex> {
@@ -122,8 +129,25 @@ async function cardKey(secret: Hex): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", new Uint8Array(hexToBytes(secret)), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
-/** Ties a card to its gift, so the server cannot show it on another one. */
-export const cardContext = (chainId: number, gift: Address, id: string) => `${chainId}:${gift.toLowerCase()}:${id}`;
+/** Ties a card to its gift through the one-time claim key, so it cannot be shown on another one. */
+export const cardContext = (chainId: number, gift: Address, claimKey: Address) =>
+  `${chainId}:${gift.toLowerCase()}:${claimKey.toLowerCase()}`;
+
+/** Cards are public ciphertext, so they are padded to one of these sizes to hide how long the note is. */
+const CARD_SIZES = [256, 1_024, 2_560];
+
+function pad(text: string): Uint8Array<ArrayBuffer> {
+  const bytes = new TextEncoder().encode(text);
+  const size = CARD_SIZES.find((s) => bytes.length + 2 <= s);
+  if (!size) throw new Error("That note is too long.");
+  const padded = new Uint8Array(size);
+  new DataView(padded.buffer).setUint16(0, bytes.length);
+  padded.set(bytes, 2);
+  return padded;
+}
+
+const unpad = (padded: Uint8Array) =>
+  new TextDecoder().decode(padded.slice(2, 2 + new DataView(padded.buffer, padded.byteOffset).getUint16(0)));
 
 const cardCipher = (iv: Uint8Array<ArrayBuffer>, context: string) => ({
   name: "AES-GCM",
@@ -133,20 +157,12 @@ const cardCipher = (iv: Uint8Array<ArrayBuffer>, context: string) => ({
 
 export async function encryptCard(secret: Hex, context: string, text: string): Promise<Hex> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt(cardCipher(iv, context), await cardKey(secret), new TextEncoder().encode(text));
+  const data = await crypto.subtle.encrypt(cardCipher(iv, context), await cardKey(secret), pad(text));
   return concat([bytesToHex(iv), bytesToHex(new Uint8Array(data))]);
 }
 
 export async function decryptCard(secret: Hex, context: string, card: Hex): Promise<string> {
   const bytes = new Uint8Array(hexToBytes(card));
   const data = await crypto.subtle.decrypt(cardCipher(bytes.slice(0, 12), context), await cardKey(secret), bytes.slice(12));
-  return new TextDecoder().decode(data);
+  return unpad(new Uint8Array(data));
 }
-
-/** What a creator signs to attach a card to their gift. */
-export const cardMessage = (chainId: number, gift: Address, id: string, payload: object) =>
-  `Hushare card\n${chainId}\n${gift.toLowerCase()}\n${id}\n${keccak256(stringToBytes(JSON.stringify(payload)))}`;
-
-/** What a handle key signs to read its own inbox. */
-export const inboxMessage = (chainId: number, registry: Address, handle: string, issuedAt: number) =>
-  `Hushare inbox\n${chainId}\n${registry.toLowerCase()}\n${handle}\n${issuedAt}`;

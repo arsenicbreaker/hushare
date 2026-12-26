@@ -68,14 +68,14 @@ Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chr
 ## Deploy to BSC testnet
 
 1. Create a new wallet for testing only and get tBNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet).
-2. Copy `packages/contracts/.env.example` to `packages/contracts/.env`, add the key, and run `npm run deploy:testnet`. A simulation estimated about 0.0016 tBNB.
+2. Copy `packages/contracts/.env.example` to `packages/contracts/.env`, add the key, and run `npm run deploy:testnet`. A simulation estimated about 0.0022 tBNB.
 3. Commit the new `packages/contracts/deployments/97.json`. The app reads its addresses from there.
 4. Host `apps/web` with the variables in `apps/web/.env.example`. On Vercel, set the root directory to `apps/web`. `DATABASE_URL` (Postgres) is required there.
 
 ## Status and limits
 
-- Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack.
-- Accounts live in the browser. Clearing site data deletes the account and what it holds. Email login is not built yet.
-- A gift holds at most $10,000 of demo dollars.
+- Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack. Every contract call was also run on a private fork of BSC testnet with real Zama encryption proofs.
+- Accounts live in the browser. A recovery code at `/account` moves one to another browser. Without it, clearing site data deletes the account. Email login is not built yet.
+- One person can put at most $10,000 of demo dollars in a gift.
 - The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total. Opening and refunding also work without it: the contract lets any wallet pay the gas.
 - For mainnet, this needs an audit, real tokenized stocks from an issuer, a price feed, and a review of the rules for giving securities.
