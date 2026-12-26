@@ -62,6 +62,10 @@ export function Shell({ children }: { children: ReactNode }) {
           BSC testnet demo. The stocks are mock tokens at fixed mock prices, not real shares, and nothing here has value.
           Contracts are unaudited.
         </p>
+        <p>
+          Hushare is not affiliated with or endorsed by Apple, Nvidia, Tesla or Microsoft. Their names and logos are
+          trademarks of their owners.
+        </p>
       </footer>
     </div>
   );
@@ -100,10 +104,9 @@ export function CopyLink({ path, label, primary }: { path: string; label: string
 }
 
 /** A letter instead of a company logo, because these are mock stocks. */
+/** A coin per stock. They share one file, so loading it does not tell the host which stock was picked. */
 export const StockMark = ({ index }: { index: number }) => (
-  <span className="app-tile letter" aria-hidden>
-    {STOCKS[index].company[0]}
-  </span>
+  <span className="coin" style={{ backgroundPositionX: `${(index / (STOCKS.length - 1)) * 100}%` }} aria-hidden />
 );
 
 /** The wrapped box, in two pictures so the lid can lift. What is inside shows once it is open. */

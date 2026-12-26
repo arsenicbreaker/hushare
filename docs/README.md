@@ -8,6 +8,7 @@ Patungan kado saham dengan nominal, total, dan jenis saham yang terenkripsi. Tra
 | [PRD.md](PRD.md) | Masalah, pengguna, fitur, syarat selesai, aturan bisnis |
 | [USER-FLOWS.md](USER-FLOWS.md) | Langkah tiap alur, teks layar, keadaan gagal |
 | [DESIGN.md](DESIGN.md) | Warna, huruf, komponen, gerak, gaya bahasa |
+| [ATTRIBUTION.md](ATTRIBUTION.md) | Sumber logo di koin saham |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Diagram sistem, tugas tiap bagian, batas kepercayaan |
 | [MECHANISM.md](MECHANISM.md) | Aturan kontrak, rumus, kunci kado, biaya |
 | [TECH-STACK.md](TECH-STACK.md) | Teknologi, versi, jaringan, variabel lingkungan |

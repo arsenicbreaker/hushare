@@ -120,7 +120,7 @@ export default function Create() {
               <span>
                 <b>{s.company}</b>
                 <span className="small soft">
-                  {s.symbol}, ${s.price} a share
+                  {s.symbol}, testnet mock, ${s.price}
                 </span>
               </span>
               <span className="picked">
