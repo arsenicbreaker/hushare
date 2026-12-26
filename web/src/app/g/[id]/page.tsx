@@ -48,7 +48,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
         </p>
         {recipient === "verified" && <p>Checked: only {forName} can open this gift.</p>}
         {recipient === "mismatch" && (
-          <p className="error">This gift is not locked to {forName}. Do not chip in unless you trust whoever sent you the link.</p>
+          <p className="error">This gift is not locked to {forName}. Ask whoever sent you the link for the right one.</p>
         )}
         {recipient === "link" && (
           <p className="small">This gift opens with a link that its creator holds, so chip in only if you trust them.</p>
@@ -74,7 +74,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
                 disabled={isBusy}
               />
             </div>
-            <button className="button" disabled={isBusy}>
+            <button className="button" disabled={isBusy || recipient === "checking" || recipient === "mismatch"}>
               Add to the gift
             </button>
             <Progress step={step} error={error} />

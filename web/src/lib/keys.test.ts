@@ -44,9 +44,10 @@ describe("gifts to a handle", () => {
 describe("cards", () => {
   it("decrypts with the gift key and nothing else", async () => {
     const { cardSecret } = linkGiftKey(generatePrivateKey());
-    const card = await encryptCard(cardSecret, "Happy birthday, Maya 🎂");
-    expect(await decryptCard(cardSecret, card)).toBe("Happy birthday, Maya 🎂");
-    await expect(decryptCard(linkGiftKey(generatePrivateKey()).cardSecret, card)).rejects.toThrow();
+    const card = await encryptCard(cardSecret, "gift 1", "Happy birthday, Maya 🎂");
+    expect(await decryptCard(cardSecret, "gift 1", card)).toBe("Happy birthday, Maya 🎂");
+    await expect(decryptCard(linkGiftKey(generatePrivateKey()).cardSecret, "gift 1", card)).rejects.toThrow();
+    await expect(decryptCard(cardSecret, "gift 2", card)).rejects.toThrow();
   });
 });
 

@@ -6,6 +6,7 @@ import { CHAIN_ID, deployment, STOCKS } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import {
   cardMessage,
+  cardContext,
   decryptCard,
   encryptCard,
   handleHash,
@@ -167,7 +168,7 @@ export async function createGift(
 
   onStep("Sealing the card");
   const handle = recipient.kind === "handle" ? recipient.handle : null;
-  const payload = { card: await encryptCard(cardSecret, input.card), handle, ephemeral };
+  const payload = { card: await encryptCard(cardSecret, cardContext(CHAIN_ID, gift, id), input.card), handle, ephemeral };
   const signature = await account.signMessage({ message: cardMessage(CHAIN_ID, gift, id, payload) });
   let cardSaved = false;
   for (let attempt = 0; attempt < 3 && !cardSaved; attempt++) {
@@ -294,7 +295,7 @@ export const wasOpenedHere = (id: string) => localStorage.getItem(openedKey(id))
 
 export async function readCard(id: string, cardSecret: Hex): Promise<string | null> {
   const { card } = await api<{ card: Hex | null }>(`/api/card?id=${id}`);
-  return card ? decryptCard(cardSecret, card).catch(() => null) : null;
+  return card ? decryptCard(cardSecret, cardContext(CHAIN_ID, deployment().gift, id), card).catch(() => null) : null;
 }
 
 export interface InboxGift {

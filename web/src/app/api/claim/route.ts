@@ -1,7 +1,7 @@
 import { giftAbi } from "@/lib/abi";
 import { deployment } from "@/lib/config";
 import { query } from "@/server/db";
-import { address, body, giftId, handle, hex } from "@/server/http";
+import { address, body, giftId, handle, hex, LIGHT, sponsored } from "@/server/http";
 import { send } from "@/server/send";
 
 /**
@@ -22,7 +22,8 @@ export const POST = (request: Request) =>
     );
     if (earlier) return { hash: earlier.tx_hash };
 
-    const hash = await send(gift, giftAbi, "claim", [id, to, signature]);
+    const claim = () => send(gift, giftAbi, "claim", [id, to, signature]);
+    const hash = await sponsored(request, "claim", `${gift.toLowerCase()}:${id}`, claim, LIGHT);
     await query(
       "INSERT INTO claims (gift_contract, gift_id, recipient, tx_hash) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING",
       [gift, String(id), to.toLowerCase(), hash],

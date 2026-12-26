@@ -122,15 +122,24 @@ async function cardKey(secret: Hex): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", new Uint8Array(hexToBytes(secret)), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
-export async function encryptCard(secret: Hex, text: string): Promise<Hex> {
+/** Ties a card to its gift, so the server cannot show it on another one. */
+export const cardContext = (chainId: number, gift: Address, id: string) => `${chainId}:${gift.toLowerCase()}:${id}`;
+
+const cardCipher = (iv: Uint8Array<ArrayBuffer>, context: string) => ({
+  name: "AES-GCM",
+  iv,
+  additionalData: new TextEncoder().encode(context),
+});
+
+export async function encryptCard(secret: Hex, context: string, text: string): Promise<Hex> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await cardKey(secret), new TextEncoder().encode(text));
+  const data = await crypto.subtle.encrypt(cardCipher(iv, context), await cardKey(secret), new TextEncoder().encode(text));
   return concat([bytesToHex(iv), bytesToHex(new Uint8Array(data))]);
 }
 
-export async function decryptCard(secret: Hex, card: Hex): Promise<string> {
+export async function decryptCard(secret: Hex, context: string, card: Hex): Promise<string> {
   const bytes = new Uint8Array(hexToBytes(card));
-  const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, await cardKey(secret), bytes.slice(12));
+  const data = await crypto.subtle.decrypt(cardCipher(bytes.slice(0, 12), context), await cardKey(secret), bytes.slice(12));
   return new TextDecoder().decode(data);
 }
 

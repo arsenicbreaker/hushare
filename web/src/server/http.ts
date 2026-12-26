@@ -54,13 +54,21 @@ export function giftId(value: unknown): bigint {
 }
 
 const DAILY_LIMIT_PER_IP = Number(process.env.DAILY_LIMIT_PER_IP || 5);
+/** Opening and refunding are cheap, and people at one party share an address. */
+export const LIGHT = 4;
 const DAILY_LIMIT_TOTAL = 300;
 
 /**
  * Spends one unit of the sponsor's daily budget on `subject`, runs `work`, and gives the unit back
- * if it fails. Each subject can be served once.
+ * if it fails. Each subject can be served once. `ease` multiplies the limit per network address.
  */
-export async function sponsored<T>(request: Request, kind: string, subject: string, work: () => Promise<T>): Promise<T> {
+export async function sponsored<T>(
+  request: Request,
+  kind: string,
+  subject: string,
+  work: () => Promise<T>,
+  ease = 1,
+): Promise<T> {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   const ipHash = createHash("sha256").update(`${process.env.SPONSOR_PRIVATE_KEY}:${ip}`).digest("hex").slice(0, 32);
   const [counts] = await query(
@@ -68,7 +76,7 @@ export async function sponsored<T>(request: Request, kind: string, subject: stri
      FROM usage WHERE kind = $1 AND created_at > now() - interval '1 day'`,
     [kind, ipHash],
   );
-  if (Number(counts.mine) >= DAILY_LIMIT_PER_IP) throw new HttpError(429, "Daily limit reached here. Try again tomorrow.");
+  if (Number(counts.mine) >= DAILY_LIMIT_PER_IP * ease) throw new HttpError(429, "Daily limit reached here. Try again tomorrow.");
   if (Number(counts.everyone) >= DAILY_LIMIT_TOTAL) throw new HttpError(429, "The demo is out of free gas for today.");
   const taken = await query(
     "INSERT INTO usage (kind, subject, ip_hash) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING subject",

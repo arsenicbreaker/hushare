@@ -73,5 +73,5 @@ The local stack does not really encrypt. It is only for development.
 - Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack.
 - Accounts live in the browser. Clearing site data deletes the account and what it holds. Email login is not built yet.
 - A gift holds at most $10,000 of demo dollars.
-- The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total.
+- The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total. Opening and refunding also work without it: the contract lets any wallet pay the gas.
 - For mainnet, this needs an audit, real tokenized stocks from an issuer, a price feed, and a review of the rules for giving securities.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.27;
 
-import {euint8, euint64} from "@fhevm/solidity/lib/FHE.sol";
+import {euint8, euint64, FHE} from "@fhevm/solidity/lib/FHE.sol";
 import {externalEuint8, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {FhevmHCUMeter} from "@fhevm/forge/IFhevm.sol";
@@ -217,6 +217,76 @@ contract HushareGiftTest is TestFhevm {
         _give(ani, id, dollars);
         gift.claim(id, maya, _sign(id, maya));
         assertEq(_balance(stock[pick], maya), (uint256(dollars) * 1e6) / prices[pick]);
+    }
+
+    function test_signatureFromAnotherContractOrChainIsRefused() public {
+        uint256 id = _create(1, 1 days);
+        _give(ani, id, 50e6);
+
+        (IERC7984[] memory tokens, uint64[] memory prices) = gift.stocks();
+        HushareGift other = new HushareGift(usd, tokens, prices);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(claimPk, other.claimDigest(id, maya));
+        vm.expectRevert(HushareGift.InvalidSignature.selector);
+        gift.claim(id, maya, abi.encodePacked(r, s, v));
+
+        uint256 home = block.chainid;
+        vm.chainId(56);
+        bytes memory signature = _sign(id, maya);
+        vm.chainId(home);
+        vm.expectRevert(HushareGift.InvalidSignature.selector);
+        gift.claim(id, maya, signature);
+    }
+
+    /// Random contributions, cancels, refunds and claims on two gifts at once: every dollar is
+    /// either with a giver, recorded in a gift, or paid out as shares.
+    /// forge-config: default.fuzz.runs = 64
+    function testFuzz_moneyInEqualsMoneyOut(uint256 seed) public {
+        // A test is one transaction, so chains of steps would trip a limit that real calls never meet.
+        disableHCUDepthLimit();
+        address[3] memory givers = [ani, budi, citra];
+        uint256[2] memory ids = [_create(0, 1 days), _create(1, 2 days)];
+        for (uint256 step; step < 12; ++step) {
+            resetHCU();
+            uint256 roll = uint256(keccak256(abi.encode(seed, step)));
+            uint256 id = ids[(roll >> 8) % 2];
+            address giver = givers[(roll >> 16) % 3];
+            uint256 action = roll % 12;
+            bool isLive = gift.gifts(id).status == HushareGift.Status.Open && block.timestamp < gift.gifts(id).deadline;
+            if (action < 7) {
+                if (isLive) _give(giver, id, uint64((roll >> 32) % (START + 50e6)));
+            } else if (action < 10) {
+                try gift.refund(id, giver) {} catch {}
+            } else if (action == 10) {
+                if (isLive && (roll >> 24) % 2 == 0) {
+                    vm.prank(ani);
+                    gift.cancel(id);
+                } else {
+                    vm.warp(block.timestamp + 13 hours);
+                }
+            } else if (isLive && gift.gifts(id).givers > 0) {
+                gift.claim(id, maya, _sign(id, maya));
+            }
+        }
+
+        uint256 dollars;
+        for (uint256 g; g < 3; ++g) {
+            dollars += _balance(usd, givers[g]);
+            for (uint256 i; i < 2; ++i) {
+                if (FHE.isInitialized(gift.paidBy(ids[i], givers[g]))) dollars += _paid(givers[g], ids[i]);
+            }
+        }
+        assertEq(dollars, 3 * START);
+
+        (, uint64[] memory prices) = gift.stocks();
+        for (uint256 i; i < 2; ++i) {
+            uint256 paid;
+            if (gift.gifts(ids[i]).status == HushareGift.Status.Claimed) {
+                for (uint256 g; g < 3; ++g) {
+                    if (FHE.isInitialized(gift.paidBy(ids[i], givers[g]))) paid += _paid(givers[g], ids[i]);
+                }
+                assertEq(_balance(stock[i], maya), (paid * 1e6) / prices[i]);
+            }
+        }
     }
 
     /// Lets the test catch a revert raised inside `decrypt`.

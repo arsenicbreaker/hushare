@@ -95,6 +95,7 @@ test("a gift to a handle opens only for that handle", async ({ browser }) => {
   await expect(ani.getByRole("heading", { name: "This gift needs its own key" })).toBeVisible();
   await eve.goto(friends.replace(handle, "someone_else"));
   await expect(eve.getByText("This gift is not locked to @someone_else")).toBeVisible();
+  await expect(eve.getByRole("button", { name: "Add to the gift" })).toBeDisabled();
 
   await maya.goto("/me");
   await maya.getByRole("link", { name: "Open", exact: true }).click();

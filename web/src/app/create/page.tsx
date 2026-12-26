@@ -8,6 +8,7 @@ import { STOCKS } from "@/lib/config";
 import { normalizeHandle } from "@/lib/keys";
 
 const DURATIONS = [
+  { label: "15 minutes, to try out refunds", days: 15 / 1440 },
   { label: "1 day", days: 1 },
   { label: "3 days", days: 3 },
   { label: "1 week", days: 7 },
