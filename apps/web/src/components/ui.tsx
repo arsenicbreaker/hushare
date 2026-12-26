@@ -11,9 +11,9 @@ export function Shell({ children }: { children: ReactNode }) {
     <>
       <header className="top">
         <Link href="/" className="logo">
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <rect x="2" y="9" width="20" height="13" rx="4" fill="var(--paper)" />
-            <path d="M12 9C6 9 4 2 8.500 2S12 9 12 9zm0 0c6 0 8-7 3.500-7S12 9 12 9zM10 9h4v13h-4z" fill="var(--ribbon)" />
+          <svg viewBox="0 0 64 64" aria-hidden>
+            <path fill="var(--ribbon)" fillRule="evenodd" d="M17 26h30a11 11 0 0 1 11 11v13a11 11 0 0 1-11 11H17A11 11 0 0 1 6 50V37a11 11 0 0 1 11-11zM26 40.500a6 6 0 1 1 12 0c0 2.900-1.600 4.900-3.300 5.700l2 6.900q.5 1.900-1.500 1.900h-6.400q-2 0-1.500-1.900l2-6.900c-1.700-.8-3.300-2.800-3.300-5.700z" />
+            <path fill="none" stroke="var(--ribbon)" strokeWidth="7" strokeLinejoin="round" d="M32 26C19 27 8 19.500 11.500 11.500S28.500 8.500 32 26zM32 26c13 1 24-6.500 20.500-14.500S35.500 8.500 32 26z" />
           </svg>
           Hushare
         </Link>

@@ -245,6 +245,20 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Tabel bukti.** Kode acak memakai huruf 13 px dan boleh terpotong ke baris baru. **Usulan:** di ponsel, ringkas jadi beberapa karakter awal dan akhir.
 
+## Logo
+
+Kotak kado yang sekaligus gembok: pita jadi gagangnya, dan ada lubang kunci di tengah. Artinya kado yang isinya terkunci sampai dibuka.
+
+| File | Dipakai buat |
+| --- | --- |
+| `apps/web/public/logo.svg` | Logo dengan nama, di latar terang |
+| `apps/web/public/logo-white.svg` | Logo dengan nama, di latar gelap atau ungu |
+| `apps/web/public/logo-mark.svg` | Gambar saja |
+| `apps/web/src/app/icon.svg` | Ikon tab, jadi lebih terang di browser gelap |
+| `apps/web/src/app/apple-icon.png` | Ikon layar utama iPhone |
+
+Satu warna saja: Accent atau putih. Jangan dimiringkan, diberi garis tepi, atau dipisah dari lubang kuncinya. Ukuran terkecil 16 px.
+
 ## Do's and Don'ts
 
 - Pakai satu gambar utama per layar: kotak kado, kartu, atau tanda centang.
