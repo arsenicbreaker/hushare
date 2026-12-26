@@ -8,9 +8,6 @@
   --fill: rgb(24 38 46 / 0.06);
   --fill-strong: rgb(24 38 46 / 0.11);
   --bad: #a3131f;
-  --violet: #5e5ce6;
-  --pink: #ff6482;
-  --yellow: #ffd60a;
   --text: -apple-system, var(--inter), system-ui, sans-serif;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
@@ -113,11 +110,7 @@ select { appearance: none; padding-right: 42px; text-overflow: ellipsis; backgro
 .design:has(:checked) { background: #fff; box-shadow: 0 0 0 3px var(--ink); }
 .design:has(:focus-visible) { outline-offset: 5px; }
 .design .art { border-radius: 18px; }
-.art { display: block; width: 100%; height: auto; }
-.art.birthday { background: linear-gradient(#ffe3ea, #ffc2d1); }
-.art.new-year { background: linear-gradient(#2b2a63, #15143a); }
-.art.wedding { background: linear-gradient(#eeedff, #d5d4fb); }
-.art.thanks { background: linear-gradient(#e2f7e6, #bfe9c8); }
+.art { display: block; width: 100%; height: auto; background: linear-gradient(rgb(8 11 13 / 0.3), rgb(8 11 13 / 0.3)), url("/obsidian.webp") 40% 30% / cover; }
 .card { margin: 0; border-radius: 26px; overflow: hidden; background: rgb(255 255 255 / 0.85); box-shadow: 0 16px 34px -18px rgb(24 38 46 / 0.4); }
 .card figcaption { padding: 15px 20px 18px; display: grid; gap: 3px; }
 .card blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 19px; line-height: 1.35; letter-spacing: -0.015em; }
