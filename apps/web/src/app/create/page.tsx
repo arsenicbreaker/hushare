@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CardArt, CardView } from "@/components/card";
 import { useAction, useFragment } from "@/components/hooks";
 import { AmountField, Screen, Tick, useStepFocus } from "@/components/screen";
-import { CopyLink, Progress } from "@/components/ui";
+import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { contribute, createGift, lookupHandle, parseDollars, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
@@ -115,10 +115,14 @@ export default function Create() {
           {STOCKS.map((s, i) => (
             <label key={s.symbol} className="choice option">
               <input type="radio" name="stock" checked={stock === i} onChange={() => setStock(i)} />
-              <b>{s.company}</b>
-              <span className="small soft">
-                {s.symbol}, ${s.price} a share
+              <StockMark index={i} />
+              <span>
+                <b>{s.company}</b>
+                <span className="small soft">
+                  {s.symbol}, ${s.price} a share
+                </span>
               </span>
+              <span className="dot" aria-hidden />
             </label>
           ))}
         </fieldset>

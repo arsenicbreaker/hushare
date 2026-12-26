@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { STOCKS } from "@hushare/shared/deployment";
 import { maybeDeployment } from "@/lib/config";
 import { useProfile } from "./hooks";
 
@@ -10,6 +11,10 @@ export function Shell({ children }: { children: ReactNode }) {
     <>
       <header className="top">
         <Link href="/" className="logo">
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <rect x="2" y="9" width="20" height="13" rx="4" fill="var(--paper)" />
+            <path d="M12 9C6 9 4 2 8.500 2S12 9 12 9zm0 0c6 0 8-7 3.500-7S12 9 12 9zM10 9h4v13h-4z" fill="var(--ribbon)" />
+          </svg>
           Hushare
         </Link>
         <nav>
@@ -62,6 +67,13 @@ export function CopyLink({ path, label, primary }: { path: string; label: string
     </div>
   );
 }
+
+/** A letter instead of a company logo, because these are mock stocks. */
+export const StockMark = ({ index }: { index: number }) => (
+  <span className={`mark s${index}`} aria-hidden>
+    {STOCKS[index].company[0]}
+  </span>
+);
 
 /** The wrapped box. `open` lifts the lid. */
 export function GiftBox({ open = false, children }: { open?: boolean; children?: ReactNode }) {

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAction, useProfile } from "@/components/hooks";
-import { Progress } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { GiftBox, Progress, StockMark } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import type { MyGift, Profile } from "@/lib/account";
 import { ensureFunded, formatDeadline, formatUnits6, readDollars, readGift, readInbox, readShares, type GiftView } from "@/lib/actions";
@@ -16,15 +17,18 @@ export function HomeScreen({ profile }: { profile: Profile }) {
       <h1 className="hidden-label">My gifts</h1>
       {profile.handle && <Waiting />}
       <Balance />
-      <Link href="/create" className="button">
-        Wrap a gift
-      </Link>
-      {!profile.handle && (
-        <Link href="/handle" className="nudge">
-          <b>Get gifts by name</b>
-          <span className="small soft">Pick a handle, so friends can send to it</span>
+      <div className="tiles">
+        <Link href="/create" className="tile main">
+          <Icon name="gift" />
+          Wrap a gift
         </Link>
-      )}
+        {!profile.handle && (
+          <Link href="/handle" className="tile">
+            <Icon name="at" />
+            Get gifts by name
+          </Link>
+        )}
+      </div>
       <section className="panel">
         <h2>Your gifts</h2>
         {ids.length === 0 ? (
@@ -37,7 +41,7 @@ export function HomeScreen({ profile }: { profile: Profile }) {
           </ul>
         )}
       </section>
-      <p className="small">
+      <p className="small soft">
         This demo keeps your account in this browser. Clearing site data deletes it, along with anything it holds.
       </p>
     </div>
@@ -58,6 +62,7 @@ function Waiting() {
   if (failed) return <p className="error">Could not check for new gifts. Reload to try again.</p>;
   return gifts.map((gift) => (
     <div key={gift.id} className="waiting" role="status">
+      <GiftBox />
       <span>
         <b>You got a gift</b>
         <br />
@@ -65,7 +70,7 @@ function Waiting() {
           From {gift.givers} {gift.givers === 1 ? "person" : "people"}, open by {formatDeadline(gift.deadline)}
         </span>
       </span>
-      <Link className="button light" href={`/open/${gift.id}`}>
+      <Link className="button" href={`/open/${gift.id}`}>
         Open
       </Link>
     </div>
@@ -91,13 +96,17 @@ function Balance() {
       {values ? (
         <ul className="rows">
           <li>
-            <span>Demo dollars</span>
+            <span className="mark" style={{ background: "var(--lilac)" }} aria-hidden>
+              $
+            </span>
+            <span className="name">Demo dollars</span>
             <b>${formatUnits6(values.dollars)}</b>
           </li>
           {STOCKS.map((stock, i) =>
             values.shares[i] > 0n ? (
               <li key={stock.symbol}>
-                <span>
+                <StockMark index={i} />
+                <span className="name">
                   {stock.company}
                   <br />
                   <span className="small soft">{formatUnits6(values.shares[i], 6)} mock shares</span>
@@ -108,10 +117,11 @@ function Balance() {
           )}
         </ul>
       ) : (
-        <p className="small">Encrypted onchain. Only this browser can read it.</p>
+        <p className="small soft">Encrypted onchain. Only this browser can read it.</p>
       )}
       <Progress step={step} error={error} />
       <button className="chip" onClick={values ? () => setValues(null) : reveal} disabled={isBusy}>
+        <Icon name="eye" size={20} />
         {values ? "Hide" : "Show my balance"}
       </button>
     </section>
@@ -140,7 +150,10 @@ function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
   return (
     <li>
       <Link href={`/gift/${id}`}>
-        <span>
+        <span className={gift?.status === GiftStatus.Claimed ? "thumb opened" : gift && !gift.isOpen ? "thumb back-out" : "thumb"}>
+          <Icon name="gift" />
+        </span>
+        <span className="name">
           <b>{received ? "Gift you opened" : `For ${mine[0].forName}`}</b>
           <br />
           <span className="small soft">{state}</span>

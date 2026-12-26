@@ -57,7 +57,7 @@ export default function Proof({ params }: { params: Promise<{ id: string }> }) {
   ];
 
   return (
-    <div className="narrow" style={{ maxWidth: 860 }}>
+    <div className="narrow wide">
       <h1>What the public sees</h1>
       <p>
         The middle column is everything the chain stores for gift {id}. Long codes are pointers to encrypted values. The

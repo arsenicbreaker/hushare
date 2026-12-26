@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./icons";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 
 /** One question or answer, with one main button at the bottom. */
@@ -22,11 +23,8 @@ export function Screen({
       {(onBack || count) && (
         <div className="screen-top">
           {onBack && (
-            <button type="button" className="back" onClick={onBack}>
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
-                <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Back
+            <button type="button" className="back" onClick={onBack} aria-label="Back">
+              <Icon name="back" size={22} />
             </button>
           )}
           {count && <span className="small soft">{count}</span>}
@@ -62,6 +60,9 @@ export function useStepFocus(step: unknown) {
   }, [step]);
 }
 
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"];
+
+/** A big number with its own keypad. Typing works too, but phones do not open their keyboard over it. */
 export function AmountField({
   value,
   onChange,
@@ -71,17 +72,22 @@ export function AmountField({
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
+  const press = (key: string) => {
+    const next = value === "0" && key !== "." ? key : value + key;
+    // Dollars with at most two decimals. Anything else is ignored, as on a calculator.
+    if (/^\d{0,6}(\.\d{0,2})?$/.test(next)) onChange(next.startsWith(".") ? `0${next}` : next);
+  };
   return (
     <>
       <label className={value.length > 5 ? "amount long" : "amount"}>
         <span className="hidden-label">Your part, in demo dollars</span>
         <span aria-hidden>$</span>
         <input
-          inputMode="decimal"
+          inputMode="none"
           autoComplete="off"
           placeholder="0"
           maxLength={9}
-          style={{ width: `${Math.max(value.length, 1) + 0.4}ch` }}
+          style={{ width: `calc(${Math.max(value.length, 1)} * (1ch - 0.055em) + 0.08em)` }}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
@@ -94,13 +100,23 @@ export function AmountField({
           </button>
         ))}
       </div>
+      <div className="keys" role="group" aria-label="Keypad">
+        {KEYS.map((key) => (
+          <button key={key} type="button" className="key" onClick={() => press(key)} disabled={disabled}>
+            {key === "." ? <span aria-label="Decimal point">.</span> : key}
+          </button>
+        ))}
+        <button type="button" className="key" aria-label="Delete" onClick={() => onChange(value.slice(0, -1))} disabled={disabled}>
+          <Icon name="erase" />
+        </button>
+      </div>
     </>
   );
 }
 
 export const Tick = () => (
   <svg className="tick" viewBox="0 0 72 72" aria-hidden>
-    <circle cx="36" cy="36" r="36" fill="var(--ribbon)" />
+    <circle cx="36" cy="36" r="36" fill="var(--good)" />
     <path d="M22 37l10 10 19-21" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );

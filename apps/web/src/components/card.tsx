@@ -3,7 +3,7 @@ import type { Card, Design } from "@hushare/shared/card";
 
 const SPARKS = [
   { x: 74, y: 44, r: 26, color: "var(--paper)" },
-  { x: 166, y: 34, r: 20, color: "var(--ground)" },
+  { x: 166, y: 34, r: 20, color: "var(--sun)" },
   { x: 122, y: 78, r: 16, color: "#fff" },
 ];
 const TURNS = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -12,7 +12,7 @@ const ART: Record<Design, ReactNode> = {
   birthday: (
     <>
       <path d="M98 34v22M120 28v28M142 34v22" stroke="var(--ribbon)" strokeWidth="7" strokeLinecap="round" />
-      <path d="M98 24v0M120 18v0M142 24v0" stroke="var(--ground)" strokeWidth="11" strokeLinecap="round" />
+      <path d="M98 24v0M120 18v0M142 24v0" stroke="var(--sun)" strokeWidth="11" strokeLinecap="round" />
       <rect x="66" y="56" width="108" height="50" rx="10" fill="#fff" />
       <path d="M66 74c9 12 18 12 27 0s18 12 27 0 18 12 27 0 18 12 27 0V66a10 10 0 0 0-10-10H76a10 10 0 0 0-10 10z" fill="var(--ribbon)" />
       <rect x="50" y="104" width="140" height="8" rx="4" fill="var(--ink)" />
@@ -39,7 +39,7 @@ const ART: Record<Design, ReactNode> = {
       {[0, 60, 120, 180, 240, 300].map((turn) => (
         <ellipse key={turn} cx="120" cy="22" rx="12" ry="17" fill="var(--paper)" transform={`rotate(${turn} 120 42)`} />
       ))}
-      <circle cx="120" cy="42" r="11" fill="var(--ground)" />
+      <circle cx="120" cy="42" r="11" fill="var(--sun)" />
     </>
   ),
 };

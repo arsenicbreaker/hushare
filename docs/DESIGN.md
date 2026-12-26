@@ -1,57 +1,80 @@
 ---
 version: alpha
 name: Hushare
-description: Kotak kado yang ceria di atas kuning hangat. Ramah, jelas, dan jujur soal privasi.
+description: Putih, lega, dan tegas, dengan warna pastel dan kotak kado sebagai satu-satunya hiasan. Ramah dan jujur soal privasi.
 colors:
-  primary: "#4B2BD6"
-  primary-dark: "#361BAB"
-  ground: "#FFC93C"
-  ink: "#24123F"
-  soft: "#5D4A7C"
-  card: "#FFFDF6"
-  white: "#FFFFFF"
-  selected: "#F1EDFF"
-  line: "#E6DCC4"
-  control: "#8A7A9E"
+  primary: "#17141F"
+  primary-hover: "#35303F"
+  accent: "#4B2BD6"
+  accent-dark: "#361BAB"
+  ground: "#FFFFFF"
+  fill: "#F4F3F6"
+  fill-strong: "#E9E7EE"
+  ink: "#17141F"
+  soft: "#676271"
+  line: "#E7E5EC"
+  control: "#8A8494"
+  lilac: "#DED6FF"
+  sun: "#FFD24D"
+  pink: "#FFD0DC"
+  mint: "#CFECD6"
   paper: "#FF7D9C"
   paper-line: "#FFA3B8"
+  good: "#14804A"
   bad: "#B3123A"
-  footer-text: "#E9E0FF"
 typography:
+  hero:
+    fontFamily: Host Grotesk
+    fontSize: 104px
+    fontWeight: 500
+    lineHeight: 0.94
+    letterSpacing: -0.055em
   display:
-    fontFamily: Gabarito
-    fontSize: 56px
-    fontWeight: 700
-    lineHeight: 1.05
+    fontFamily: Host Grotesk
+    fontSize: 52px
+    fontWeight: 500
+    lineHeight: 1.04
+    letterSpacing: -0.035em
+  screen-title:
+    fontFamily: Host Grotesk
+    fontSize: 35px
+    fontWeight: 500
+    lineHeight: 1.04
+    letterSpacing: -0.035em
+  amount:
+    fontFamily: Host Grotesk
+    fontSize: 68px
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: -0.055em
   heading:
-    fontFamily: Gabarito
-    fontSize: 24px
-    fontWeight: 700
-    lineHeight: 1.05
-  shares:
-    fontFamily: Gabarito
-    fontSize: 44px
-    fontWeight: 800
-    lineHeight: 1
+    fontFamily: Host Grotesk
+    fontSize: 25px
+    fontWeight: 500
+    lineHeight: 1.04
+    letterSpacing: -0.035em
   body:
-    fontFamily: Figtree
+    fontFamily: Host Grotesk
     fontSize: 17px
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: Figtree
+    fontFamily: Host Grotesk
     fontSize: 17px
-    fontWeight: 700
+    fontWeight: 500
     lineHeight: 1.2
   small:
-    fontFamily: Figtree
+    fontFamily: Host Grotesk
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  md: 12px
-  message: 14px
-  lg: 18px
+  input: 18px
+  choice: 20px
+  tile: 26px
+  panel: 28px
+  screen: 36px
+  pill: 999px
 spacing:
   sm: 8px
   md: 12px
@@ -60,38 +83,40 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
-    textColor: "{colors.white}"
+    textColor: "{colors.ground}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.pill}"
     padding: 15px
-    height: 48px
+    height: 52px
   button-primary-hover:
-    backgroundColor: "{colors.primary-dark}"
+    backgroundColor: "{colors.primary-hover}"
   button-quiet:
+    backgroundColor: "{colors.fill}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.pill}"
     padding: 15px
-    height: 48px
+    height: 52px
   panel:
-    backgroundColor: "{colors.card}"
+    backgroundColor: "{colors.fill}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: 30px
+    rounded: "{rounded.panel}"
+    padding: 28px
   input:
-    backgroundColor: "{colors.white}"
+    backgroundColor: "{colors.ground}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: 12px
-    height: 48px
+    rounded: "{rounded.input}"
+    padding: 14px
+    height: 54px
   choice-selected:
-    backgroundColor: "{colors.selected}"
+    backgroundColor: "{colors.lilac}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-  footer:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.footer-text}"
+    rounded: "{rounded.choice}"
+  waiting:
+    backgroundColor: "{colors.sun}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.panel}"
 ---
 
 # Desain Hushare
@@ -102,48 +127,58 @@ Sumbernya `apps/web/src/app/globals.css` per 26 Desember 2026. Yang belum ada di
 
 Hushare terasa seperti menerima kado dari teman. Bukan aplikasi trading, dan bukan aplikasi kripto gelap dengan warna neon.
 
-Tokoh utamanya **kotak kado**: kertas merah muda bergaris zigzag, pita ungu, di atas latar kuning. Kotak yang sama muncul di beranda, halaman patungan, dan halaman buka kado. Satu layar punya satu pekerjaan utama. Cuma ada tema terang.
+Acuannya dua web pilihan pemilik proyek: **Holdsake** (aplikasi putih, saldo besar di tengah, ubin tindakan, tombol angka, tombol hitam penuh di bawah) dan **Morrow** (judul raksasa yang rapat dengan baris kedua berwarna, menu melayang, kartu pastel miring di sekitar ponsel). Yang diambil susunannya. Warna ungu dan kotak kado tetap milik Hushare.
+
+Tokoh utamanya **kotak kado**: kertas merah muda bergaris zigzag dengan pita ungu. Kotak yang sama muncul di halaman perkenalan, kado yang menunggu, dan halaman buka kado. Satu layar punya satu pekerjaan utama. Cuma ada tema terang.
 
 ## Colors
 
-- **Ground** `#FFC93C`: latar halaman.
-- **Card** `#FFFDF6`: panel tempat orang membaca dan mengisi.
-- **Ink** `#24123F`: teks, garis fokus, dan bagian bawah halaman.
-- **Soft** `#5D4A7C`: teks bantu.
-- **Primary** `#4B2BD6`: tombol utama dan pita. Artinya selalu "bisa diklik" atau "bagian dari kado".
+- **Ground** `#FFFFFF`: latar halaman dan layar.
+- **Fill** `#F4F3F6`: panel, pilihan, dan tombol kedua. Tanpa garis tepi.
+- **Ink** `#17141F`: teks, tombol utama, dan bagian gelap di halaman perkenalan.
+- **Soft** `#676271`: teks bantu di atas Ground atau Fill. Di atas warna pastel, pakai Ink.
+- **Accent** `#4B2BD6`: baris kedua judul, pita, pilihan yang aktif, dan garis fokus.
+- **Lilac, Sun, Pink, Mint**: bidang pastel. Sun dipakai saat ada kado yang menunggu atau perlu dikasih.
 - **Paper** `#FF7D9C`: cuma buat kertas kado, bukan buat teks atau tombol.
+- **Good** `#14804A`: tanda centang berhasil.
 - **Bad** `#B3123A`: kesalahan dan peringatan uang.
-- **Line** `#E6DCC4`: pemisah baris.
-- **Control** `#8A7A9E`: garis tepi kolom isian dan pilihan. Kontrasnya 3,9:1 dari minimal 3:1.
+- **Control** `#8A8494`: garis tepi kolom isian dan lingkaran pilihan.
 
 | Pasangan | Kontras |
 | --- | --- |
-| Ink di atas Ground | 11,1:1 |
-| Ink di atas Card | 16,7:1 |
-| Soft di atas Card | 7,5:1 |
-| Soft di atas Ground | 5,0:1 |
-| Putih di atas Primary | 8,0:1 |
-| Bad di atas Card | 6,7:1 |
+| Ink di atas Ground | 18,2:1 |
+| Ink di atas Sun | 12,6:1 |
+| Ink di atas Pink | 13,2:1 |
+| Soft di atas Ground | 5,9:1 |
+| Soft di atas Fill | 5,3:1 |
+| Accent di atas Ground | 8,0:1 |
+| Bad di atas Ground | 6,9:1 |
+| Control di atas Ground | 3,6:1 (minimal 3:1) |
+| Control di atas Fill | 3,3:1 (minimal 3:1) |
 
-Teks kesalahan sebaiknya selalu di dalam panel, karena kontras Bad di atas Ground cuma pas-pasan. Status selalu punya kata, bukan warna saja.
+Status selalu punya kata, bukan warna saja.
 
 ## Typography
 
-**Gabarito** buat judul, logo, dan jumlah lembar. **Figtree** buat semua yang lain. Next.js menyajikan keduanya dari server sendiri, jadi Google nggak menerima data pengunjung.
+**Host Grotesk** buat semuanya. Judul dan nominal memakai tebal 500 dengan jarak huruf rapat. Next.js menyajikannya dari server sendiri, jadi Google nggak menerima data pengunjung.
 
-- `display` mengecil dari 56 px sampai 34 px mengikuti lebar layar.
+- Judul perkenalan mengecil dari 104 px sampai 47 px mengikuti lebar layar.
 - Teks antarmuka memakai huruf kapital di awal kalimat saja.
 - Lebar paragraf maksimal 62 karakter.
-- Teks terkecil 14 px, cuma di bagian bawah halaman.
+- Teks terkecil 14 px di bagian bawah halaman, dan 13 px buat kode acak.
 
 ## Layout
 
-Lebar isi maksimal 1080 px, dengan jarak tepi 5% dan minimal 16 px. Halaman perkenalan memakai dua kolom: teks dan kotak kado, lalu jadi satu kolom di bawah 760 px. Semua langkah memakai **Layar**: satu panel selebar maksimal 460 px, satu pertanyaan, dan tombol utama yang menempel di bawah.
+Lebar isi maksimal 1120 px, dengan jarak tepi 5% dan minimal 16 px. Menu berupa pil yang melayang di atas halaman.
+
+Halaman perkenalan berurutan: judul di tengah, contoh ponsel dengan tiga kartu miring, tiga langkah, bagian gelap soal yang dilihat publik, lalu ajakan penutup. Tiga langkah jadi satu kolom di bawah 860 px.
+
+Semua langkah memakai **Layar**: selebar maksimal 440 px, satu pertanyaan, dan tombol utama yang menempel di bawah. Di ponsel (sampai 520 px) layar mengisi halaman tanpa bingkai.
 
 | Halaman | Yang pertama terlihat |
 | --- | --- |
-| Beranda, pengunjung baru | "Gift stocks together, quietly", tombol "Wrap a gift", kotak kado |
-| Beranda, punya akun | Kado yang menunggu, saldo tertutup, tombol "Wrap a gift" |
+| Beranda, pengunjung baru | "Gift stocks together, quietly", tombol "Wrap a gift", contoh layar patungan |
+| Beranda, punya akun | Kado yang menunggu, saldo tertutup, ubin "Wrap a gift" |
 | Bikin kado | Satu pertanyaan, lima layar |
 | Patungan | "Chip in for Maya", nominal besar, hasil cek tujuan |
 | Buka kado | Kartu ucapan, lalu tombol "Unwrap" |
@@ -152,11 +187,11 @@ Lebar isi maksimal 1080 px, dengan jarak tepi 5% dan minimal 16 px. Halaman perk
 
 ## Elevation & Depth
 
-Panel rata tanpa bayangan. Kedalaman cuma ada di kotak kado: sisi yang lebih gelap dan bayangan di lantai.
+Bayangan lembut cuma ada di yang memang mengambang: menu, tombol utama, layar langkah di komputer, serta ponsel dan kartu di halaman perkenalan. Panel dan pilihan rata tanpa bayangan. Kotak kado punya sisi yang lebih gelap dan bayangan di lantai.
 
 ## Shapes
 
-Sudut 24 px buat layar langkah, 18 px buat panel dan kartu ucapan, 12 px buat tombol dan kolom. Tombol kedua berupa garis tepi 2 px warna Ink. Kotak kado bersudut 6 px supaya terlihat seperti kardus.
+Semuanya bulat dan lembut: pil buat tombol dan menu, 36 px buat layar, 28 px buat panel, 26 px buat ubin, 20 px buat pilihan, 18 px buat kolom isian. Kotak kado bersudut 6 px supaya terlihat seperti kardus.
 
 ## Motion & Micro-interaction
 
@@ -164,6 +199,8 @@ Satu momen besar: **tutup kotak terangkat** (0,9 detik, sedikit memantul), lalu 
 
 - Proses yang lama menampilkan nama tahap yang sedang berjalan. Jangan pakai persentase palsu.
 - Kalau `prefers-reduced-motion` aktif, transisi dimatikan.
+- Di halaman perkenalan, tiga kartu bergeser keluar dari balik ponsel satu kali (0,9 detik).
+- Tombol mengecil sedikit saat ditekan.
 - Nggak ada animasi latar dan nggak ada suara.
 
 ## Voice & Content Strategy
@@ -182,9 +219,13 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 ## Components
 
-**Tombol.** Tinggi minimal 48 px. Fokus keyboard memakai garis Ink 3 px. Tombol mati saat proses berjalan, dan nama tahapnya tampil di atasnya. Satu layar punya satu tombol Primary. Tindakan kedua memakai garis tepi atau teks bergaris bawah.
+**Tombol.** Tinggi 52 px, dan pil kecil minimal 44 px. Fokus keyboard memakai garis Accent 3 px. Tombol mati saat proses berjalan, dan nama tahapnya tampil di atasnya. Satu layar punya satu tombol hitam. Tindakan kedua memakai latar Fill atau teks bergaris bawah.
 
-**Pilihan.** Kartu kecil dengan judul tebal dan satu baris penjelasan. Yang dipilih bergaris Primary dan berlatar `#F1EDFF`.
+**Pilihan.** Baris berlatar Fill dengan judul, satu baris penjelasan, dan lingkaran pilihan. Yang dipilih berlatar Lilac.
+
+**Tanda saham.** Huruf pertama nama perusahaan di lingkaran pastel, sebagai pengganti logo.
+
+**Ubin tindakan.** Dua ubin di bawah saldo. Yang utama hitam. Ubin handle hilang setelah orang punya handle.
 
 **Panel.** Satu panel buat satu urusan. Jangan taruh panel di dalam panel.
 
@@ -192,7 +233,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Kartu ucapan.** Empat gambar: Birthday, New Year, Wedding, Thank you. Gambar memakai warna yang sudah ada, ditambah hijau buat tangkai bunga.
 
-**Nominal.** Angka 64 px di tengah, mengecil ke 46 px kalau panjang. Pilihan cepat ada di bawahnya.
+**Nominal.** Angka 68 px di tengah, mengecil ke 48 px kalau panjang. Di bawahnya ada pilihan cepat dan tombol angka sendiri, jadi keyboard ponsel nggak menutupi layar. Mengetik dengan keyboard komputer tetap bisa.
 
 **Saldo.** Tertutup sebagai `$•••` sampai diklik.
 
