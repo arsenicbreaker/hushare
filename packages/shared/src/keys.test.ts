@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { keccak256, numberToHex, stringToBytes } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
   decryptCard,
@@ -34,6 +35,23 @@ describe("gifts to a handle", () => {
     expect(isGiftFor(mayaPublic, sealed.claimSecret, sealed.claimKey)).toBe(true);
     expect(isGiftFor(maya.publicKey, sealed.claimSecret, sealed.claimKey)).toBe(false);
     expect(isGiftFor(mayaPublic, "0x", sealed.claimKey)).toBe(false);
+  });
+
+  it("keeps deriving the same keys, so gifts already onchain stay openable", () => {
+    const seed = (text: string) => keccak256(stringToBytes(text));
+    const ephemeral = privateKeyToAccount(seed("hushare test sender")).publicKey;
+    const { privateKey, cardSecret } = openSealedGift(seed("hushare test recipient"), ephemeral);
+    expect({ claimKey: privateKeyToAccount(privateKey).address, cardSecret }).toMatchInlineSnapshot(`
+      {
+        "cardSecret": "0x34466836f2162e0e66cb4e37d6ee11d6c1b000a0cf9ea273dd6a532b061fe018",
+        "claimKey": "0x5D5b1828155c56c6c4355C276c8985e4933bf567",
+      }
+    `);
+  });
+
+  it("refuses a registered key that is not on the curve", () => {
+    const broken = xyToPublicKey(numberToHex(1, { size: 32 }), numberToHex(1, { size: 32 }));
+    expect(() => sealToHandle(broken)).toThrow();
   });
 
   it("round-trips a public key through its coordinates", () => {

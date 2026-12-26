@@ -1,6 +1,6 @@
 # Tech stack Hushare
 
-Isi dokumen ini mengikuti kode MVP per 26 Desember 2026. Versi persisnya ada di `package-lock.json` tiap folder.
+Isi dokumen ini mengikuti kode MVP per 26 Desember 2026. Versi persisnya ada di `package-lock.json` di folder utama.
 
 ## Kontrak
 

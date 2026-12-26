@@ -32,7 +32,7 @@ Ketiga tabel nggak saling terikat. Status kado selalu dibaca dari blockchain.
 
 - **`cards`:** kartu terenkripsi. `handle` dan `ephemeral` cuma terisi buat kado ke handle, dan tabel ini juga berfungsi sebagai kotak masuk.
 - **`claims`:** transaksi buka kado yang pertama, supaya penerima yang kehilangan koneksi bisa melihat isinya lagi.
-- **`usage`:** catatan saldo demo dan pendaftaran handle. Alamat IP disimpan sebagai hash.
+- **`usage`:** catatan saldo demo, pendaftaran handle, buka kado, dan refund. Alamat IP disimpan sebagai hash.
 
 Tabel dibuat otomatis saat server pertama kali tersambung ke database.
 
