@@ -178,7 +178,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Pilihan.** Daftar berkelompok seperti Pengaturan iOS: satu bidang, garis pemisah, dan centang di baris yang dipilih.
 
-**Tanda saham.** Huruf pertama nama perusahaan di ubin obsidian, sebagai pengganti logo.
+**Tanda saham.** Logo perusahaan dari `apps/web/public/stocks/`, memenuhi ubin. Kalau berkas logonya belum ada, huruf pertama nama perusahaan di ubin obsidian. Jangan memuat logo langsung dari situs lain.
 
 **Ubin tindakan.** Dua ubin di bawah saldo. Yang utama obsidian. Ubin handle hilang setelah orang punya handle.
 
@@ -221,6 +221,6 @@ Ukuran terkecil 16 px. Jangan diubah warnanya atau dipisah dari lubang kuncinya.
 - Jangan taruh dua pertanyaan di satu layar.
 - Tunjukkan yang tetap publik di tempat orang mengambil keputusan.
 - Jangan pakai grafik harga, warna hijau-merah naik turun, atau bahasa untung rugi.
-- Jangan pakai logo perusahaan asli.
+- Logo perusahaan asli cuma dipakai sebagai tanda saham. Jangan memberi kesan perusahaannya mendukung Hushare.
 - Jangan pakai emoji sebagai ikon.
 - Jangan buka tutup kotak sebelum kadonya benar-benar berpindah.
