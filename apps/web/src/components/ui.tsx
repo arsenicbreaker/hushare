@@ -100,17 +100,11 @@ export function CopyLink({ path, label, primary }: { path: string; label: string
 }
 
 /** Served from here, so that no other site learns who is looking at which stock. */
-const LOGOS: Record<string, string> = { Microsoft: "/stocks/microsoft.png" };
-
-/** The company logo, or its first letter while there is no logo file. */
-export function StockMark({ index }: { index: number }) {
-  const { company } = STOCKS[index];
-  return (
-    <span className="app-tile letter" aria-hidden>
-      {LOGOS[company] ? <img src={LOGOS[company]} alt="" width="192" height="192" /> : company[0]}
-    </span>
-  );
-}
+export const StockMark = ({ index }: { index: number }) => (
+  <span className="app-tile" aria-hidden>
+    <img src={`/stocks/${STOCKS[index].company.toLowerCase()}.png`} alt="" width="192" height="192" />
+  </span>
+);
 
 /** The wrapped box, in two pictures so the lid can lift. What is inside shows once it is open. */
 export function GiftBox({ open = false, children }: { open?: boolean; children?: ReactNode }) {

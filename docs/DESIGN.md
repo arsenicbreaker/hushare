@@ -178,7 +178,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Pilihan.** Daftar berkelompok seperti Pengaturan iOS: satu bidang, garis pemisah, dan centang di baris yang dipilih.
 
-**Tanda saham.** Logo perusahaan dari `apps/web/public/stocks/`, memenuhi ubin. Kalau berkas logonya belum ada, huruf pertama nama perusahaan di ubin obsidian. Jangan memuat logo langsung dari situs lain.
+**Tanda saham.** Logo perusahaan dari `apps/web/public/stocks/`, dengan warna aslinya dan memenuhi ubin, tanpa huruf. Nama berkasnya nama perusahaan dengan huruf kecil. Jangan memuat logo langsung dari situs lain.
 
 **Ubin tindakan.** Dua ubin di bawah saldo. Yang utama obsidian. Ubin handle hilang setelah orang punya handle.
 
