@@ -1,0 +1,31 @@
+import { giftAbi } from "@/lib/abi";
+import { deployment } from "@/lib/config";
+import { query } from "@/server/db";
+import { address, body, giftId, handle, hex } from "@/server/http";
+import { send } from "@/server/send";
+
+/**
+ * Pays gas for opening a gift. The signature already fixes who receives it. Asking again returns
+ * the first transaction, so a recipient who lost the connection still finds their gift.
+ */
+export const POST = (request: Request) =>
+  handle(async () => {
+    const input = await body(request);
+    const id = giftId(input.id);
+    const to = address(input.to);
+    const signature = hex(input.signature, 65);
+    const { gift } = deployment();
+
+    const [earlier] = await query(
+      "SELECT tx_hash FROM claims WHERE gift_contract = $1 AND gift_id = $2 AND recipient = $3",
+      [gift, String(id), to.toLowerCase()],
+    );
+    if (earlier) return { hash: earlier.tx_hash };
+
+    const hash = await send(gift, giftAbi, "claim", [id, to, signature]);
+    await query(
+      "INSERT INTO claims (gift_contract, gift_id, recipient, tx_hash) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING",
+      [gift, String(id), to.toLowerCase(), hash],
+    );
+    return { hash };
+  });

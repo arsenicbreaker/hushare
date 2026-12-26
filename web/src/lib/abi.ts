@@ -1,0 +1,51 @@
+import { parseAbi } from "viem";
+
+export const giftAbi = parseAbi([
+  "struct Gift { address creator; uint64 deadline; uint8 status; uint24 givers; address claimKey; bytes32 pick; bytes32 total; }",
+  "function create(address claimKey, uint64 deadline, bytes32 pick, bytes inputProof) returns (uint256 id)",
+  "function claim(uint256 id, address to, bytes signature)",
+  "function cancel(uint256 id)",
+  "function refund(uint256 id, address giver)",
+  "function gifts(uint256 id) view returns (Gift)",
+  "function paidBy(uint256 id, address giver) view returns (bytes32)",
+  "function giftCount() view returns (uint256)",
+  "event GiftCreated(uint256 indexed id, address indexed creator, address claimKey, uint64 deadline)",
+  "event GiftContributed(uint256 indexed id, address indexed giver)",
+  "error InvalidClaimKey()",
+  "error InvalidDeadline()",
+  "error InvalidRecipient()",
+  "error InvalidSignature()",
+  "error GiftNotOpen()",
+  "error GiftEmpty()",
+  "error NotCreator()",
+  "error NotRefundable()",
+  "error NothingToRefund()",
+]);
+
+export const registryAbi = parseAbi([
+  "function keyOf(bytes32 handleHash) view returns (bytes32 x, bytes32 y)",
+  "function register(bytes32 handleHash, bytes32 x, bytes32 y, bytes signature)",
+  "error HandleTaken()",
+  "error InvalidSignature()",
+]);
+
+export const confidentialAbi = parseAbi([
+  "function confidentialTransferAndCall(address to, bytes32 encryptedAmount, bytes inputProof, bytes data) returns (bytes32)",
+  "function confidentialBalanceOf(address account) view returns (bytes32)",
+  "function wrap(address to, uint256 amount) returns (bytes32)",
+  "event ConfidentialTransfer(address indexed from, address indexed to, bytes32 indexed amount)",
+]);
+
+export const erc20Abi = parseAbi([
+  "function mint(address to, uint256 amount)",
+  "function approve(address spender, uint256 amount) returns (bool)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function balanceOf(address account) view returns (uint256)",
+]);
+
+export enum GiftStatus {
+  None,
+  Open,
+  Claimed,
+  Cancelled,
+}

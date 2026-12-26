@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import {
+  decryptCard,
+  encryptCard,
+  isGiftFor,
+  linkGiftKey,
+  normalizeHandle,
+  openSealedGift,
+  publicKeyToXY,
+  sealToHandle,
+  xyToPublicKey,
+} from "./keys";
+
+describe("gifts to a handle", () => {
+  const maya = privateKeyToAccount(generatePrivateKey());
+  const mayaKey = generatePrivateKey();
+  const mayaPublic = privateKeyToAccount(mayaKey).publicKey;
+
+  it("only the recipient can derive the key behind the claim address", () => {
+    const sealed = sealToHandle(mayaPublic);
+    const opened = openSealedGift(mayaKey, sealed.ephemeral);
+    expect(privateKeyToAccount(opened.privateKey).address).toBe(sealed.claimKey);
+    expect(opened.cardSecret).toBe(sealed.cardSecret);
+
+    const stranger = openSealedGift(generatePrivateKey(), sealed.ephemeral);
+    expect(privateKeyToAccount(stranger.privateKey).address).not.toBe(sealed.claimKey);
+    // What the sender and friends hold is not the key.
+    expect(privateKeyToAccount(sealed.claimSecret).address).not.toBe(sealed.claimKey);
+  });
+
+  it("friends can check who a gift is for", () => {
+    const sealed = sealToHandle(mayaPublic);
+    expect(isGiftFor(mayaPublic, sealed.claimSecret, sealed.claimKey)).toBe(true);
+    expect(isGiftFor(maya.publicKey, sealed.claimSecret, sealed.claimKey)).toBe(false);
+    expect(isGiftFor(mayaPublic, "0x", sealed.claimKey)).toBe(false);
+  });
+
+  it("round-trips a public key through its coordinates", () => {
+    expect(xyToPublicKey(...publicKeyToXY(mayaPublic))).toBe(mayaPublic);
+  });
+});
+
+describe("cards", () => {
+  it("decrypts with the gift key and nothing else", async () => {
+    const { cardSecret } = linkGiftKey(generatePrivateKey());
+    const card = await encryptCard(cardSecret, "Happy birthday, Maya 🎂");
+    expect(await decryptCard(cardSecret, card)).toBe("Happy birthday, Maya 🎂");
+    await expect(decryptCard(linkGiftKey(generatePrivateKey()).cardSecret, card)).rejects.toThrow();
+  });
+});
+
+it("normalizes handles", () => {
+  expect(normalizeHandle(" @Maya_1 ")).toBe("maya_1");
+  expect(normalizeHandle("ma")).toBeNull();
+  expect(normalizeHandle("maya!")).toBeNull();
+});
