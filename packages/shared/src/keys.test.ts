@@ -4,6 +4,8 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import {
   decoyEphemeral,
   decryptCard,
+  EMAIL_ACCOUNT_MESSAGE,
+  emailAccountKeys,
   encryptCard,
   isGiftFor,
   joinEphemeral,
@@ -86,6 +88,21 @@ describe("cards", () => {
     expect(await decryptCard(cardSecret, "", longest)).toBe("é".repeat(1_279));
     await expect(encryptCard(cardSecret, "", "é".repeat(1_280))).rejects.toThrow("too long");
   });
+});
+
+it("keeps giving an email login the same account", async () => {
+  const wallet = privateKeyToAccount(keccak256(stringToBytes("hushare test email wallet")));
+  const { walletKey, handleKey } = emailAccountKeys(await wallet.signMessage({ message: EMAIL_ACCOUNT_MESSAGE }));
+  expect(walletKey).not.toBe(handleKey);
+  expect({
+    wallet: privateKeyToAccount(walletKey).address,
+    handle: privateKeyToAccount(handleKey).address,
+  }).toMatchInlineSnapshot(`
+    {
+      "handle": "0x5ada7175F90A3E2B5A4518dddA8A202Ee2f458E7",
+      "wallet": "0xfAde7F7e421642FF5c8a759EF01302C76eD59ebd",
+    }
+  `);
 });
 
 it("normalizes handles", () => {

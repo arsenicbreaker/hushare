@@ -137,6 +137,17 @@ export function signRotation(
   return privateKeyToAccount(key).signMessage({ message: { raw: digest } });
 }
 
+/** What the email wallet signs. Changing one letter gives everyone with an email login a new, empty account. */
+export const EMAIL_ACCOUNT_MESSAGE =
+  "Hushare account v1\n\nThis signature is the key to your Hushare account. Only sign it on Hushare, and never share it.";
+
+/** The two account keys of an email login. The same wallet always gives the same keys, in any browser. */
+export function emailAccountKeys(signature: Hex): { walletKey: Hex; handleKey: Hex } {
+  const derive = (label: string) =>
+    numberToHex(scalar(keccak256(concat([signature, toHex(stringToBytes(`hushare/v1/email/${label}`))]))), { size: 32 });
+  return { walletKey: derive("wallet"), handleKey: derive("handle") };
+}
+
 const HANDLE = /^[a-z0-9_]{3,20}$/;
 
 export function normalizeHandle(input: string): string | null {

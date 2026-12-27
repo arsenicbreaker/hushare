@@ -44,7 +44,7 @@ Akun dibuat otomatis di browser saat pertama dibuka. Nggak ada formulir. Ada dua
 
 Aturan handle: 3 sampai 20 huruf, angka, atau garis bawah. Diubah ke huruf kecil. Namanya nggak bisa diganti, tapi kuncinya bisa. Pendaftaran makan sekitar 10 detik.
 
-Akun hilang kalau data browser dihapus. **Rencana:** login email supaya akun bisa dibuka di perangkat lain.
+Akun hilang kalau data browser dihapus, kecuali pengguna masuk dengan email atau menyimpan kode pemulihan. Lihat "Simpan akun".
 
 ## 2. Beranda
 
@@ -157,6 +157,8 @@ Animasi tutup kotak jalan setelah isi kado terbaca. Tombol "Unwrap" ditutup 1 me
 Link "Save your account" di beranda membuka `/account`. Di situ ada "Copy my recovery code" "Use a recovery code", "Set a password", dan "Get a new key" buat yang punya handle.
 
 Setelah password dipasang, akun dan kodenya dienkripsi, dan tiap buka halaman tampil "Welcome back" dengan kolom password. Password nggak bisa di-reset. Tanpa password, pemegang kode menguasai akunnya, dan layar mengatakannya.
+
+**Login email:** tombol "Continue with email" ada di halaman depan, di `/account`, dan di layar "Welcome back". Pengguna mengisi email, lalu 6 angka yang dikirim ke sana. Kalau browser itu sudah punya akun yang terisi, layar memperingatkan bahwa akun itu diganti. Di perangkat baru, saldo langsung kembali dan handle kembali setelah diketik lagi di `/handle`. Link kado yang pernah dibuat cuma ada di kode pemulihan. Setelah kunci handle diganti, email saja nggak cukup buat mengembalikan handle.
 
 ## 7. Halaman bukti
 

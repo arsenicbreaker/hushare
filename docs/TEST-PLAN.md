@@ -69,6 +69,7 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | E10 | Password akun | Data di browser terenkripsi, password salah ditolak, kode butuh password | Ada |
 | E11 | Ganti kunci handle | Kode lama nggak bisa membuka kado baru, kado lama tetap terbuka | Ada |
 | E09 | Kode pemulihan | Saldo dan kado pindah ke browser lain, kode terpotong ditolak | Ada |
+| E12 | Login email di dua browser | Alamat dan saldo sama, handle kembali setelah diketik, sesi Privy tertutup | Manual, karena kodenya masuk ke email asli. Rumus kuncinya dites otomatis |
 | E06 | Halaman ditutup di tengah patungan | Hasil akhirnya benar saat dibuka lagi | Belum |
 | E07 | Relayer Zama atau dompet server nggak jalan | Pesan jelas, nggak ada layar macet | Belum |
 

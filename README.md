@@ -75,7 +75,7 @@ Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chr
 ## Status and limits
 
 - Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack. Every contract call was also run on a private fork of BSC testnet with real Zama encryption proofs.
-- Accounts live in the browser. A recovery code at `/account` moves one to another browser, and a password encrypts both. Without the code, clearing site data deletes the account. Email login is not built yet.
+- Accounts live in the browser. A recovery code at `/account` moves one to another browser, and a password encrypts both. Without the code, clearing site data deletes the account. Email login is optional: set `NEXT_PUBLIC_PRIVY_APP_ID` to an app from [Privy](https://dashboard.privy.io) and add the address of the site to its allowed origins. The account keys come from a signature of the embedded wallet, so the same email opens the same account anywhere.
 - One person can put at most $10,000 of demo dollars in a gift.
 - The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total. Opening and refunding also work without it: the contract lets any wallet pay the gas.
 - For mainnet, this needs an audit, real tokenized stocks from an issuer, a price feed, and a review of the rules for giving securities.

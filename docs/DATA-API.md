@@ -85,7 +85,7 @@ Bentuknya selalu `{ "error": "..." }` dengan teks yang bisa langsung ditampilkan
 
 `localStorage` menyimpan kunci dompet, kunci handle, daftar kado, dan kunci kado lewat link yang dibuat di browser itu. Halaman `/account` membuat kode pemulihan berisi semua data itu, buat dipakai di browser lain.
 
-Kalau pengguna memasang password, data dan kodenya dienkripsi dengan AES-GCM. Kuncinya dihitung dari password dengan scrypt dan cuma ada di memori. Tanpa password, keduanya terbaca apa adanya. Tanpa kode itu, menghapus data browser berarti menghapus akun.
+Kalau pengguna memasang password, data dan kodenya dienkripsi dengan AES-GCM. Kuncinya dihitung dari password dengan scrypt dan cuma ada di memori. Tanpa password, keduanya terbaca apa adanya. Tanpa kode itu, menghapus data browser berarti menghapus akun, kecuali akunnya dari login email: kuncinya dihitung ulang dari dompet Privy.
 
 ## Kartu di blockchain
 
