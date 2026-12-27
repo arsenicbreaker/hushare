@@ -4,6 +4,7 @@ import { STOCKS } from "@hushare/shared/deployment";
 import { ensureFunded, formatUnits6, readDollars, readShares } from "@/lib/actions";
 import { useAction } from "./hooks";
 import { Icon } from "./icons";
+import { Toy } from "./toy";
 import { Progress } from "./ui";
 
 interface Balances {
@@ -44,6 +45,7 @@ export function Balance() {
   const total = values && STOCKS.reduce((sum, { price }, i) => sum + values.shares[i] * BigInt(price), values.dollars);
   return (
     <section className="balance">
+      <Toy name={values ? "hush-hi" : "hush-shh"} />
       <h2 className="small">Your balance</h2>
       <p className="total">{total === null ? <span aria-label="Hidden">$•••</span> : `$${formatUnits6(total)}`}</p>
       {!values && <p className="small soft">Locked. Only you can open it.</p>}

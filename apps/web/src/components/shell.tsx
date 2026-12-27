@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { maybeDeployment } from "@/lib/config";
 import { useSession } from "./hooks";
 import { Icon, type IconName } from "./icons";
+import { Logo } from "./logo";
 import { Loading } from "./ui";
 import { Unlock } from "./unlock";
 import { Welcome } from "./welcome";
@@ -15,24 +16,32 @@ const TABS: { href: string; name: string; icon: IconName; also?: RegExp }[] = [
   { href: "/app/wallet", name: "Wallet", icon: "wallet" },
   { href: "/app/account", name: "Account", icon: "person", also: /^\/app\/(account\/|handle)/ },
 ];
+const MIDDLE = TABS.length / 2;
 
-/** The menu: a capsule at the bottom on phones, and at the top on wider screens. */
+/** The menu: a bar at the bottom on phones, and at the top on wider screens. The button for a new gift sits in the middle. */
 function Tabs({ path }: { path: string }) {
   const current = TABS.findIndex(({ href, also }) => href === path || also?.test(path));
+  const tab = ({ href, name, icon }: (typeof TABS)[number]) => (
+    <Link key={href} href={href} aria-current={TABS[current]?.href === href ? "page" : undefined}>
+      <Icon name={icon} size={24} />
+      {name}
+    </Link>
+  );
   return (
     <nav className="tabs" aria-label="Main menu">
       <div className="capsule">
-        <span className="bubble" aria-hidden hidden={current < 0} style={{ translate: `${Math.max(current, 0) * 100}%` }} />
-        {TABS.map(({ href, name, icon }, i) => (
-          <Link key={href} href={href} aria-current={i === current ? "page" : undefined}>
-            <Icon name={icon} size={22} />
-            {name}
-          </Link>
-        ))}
+        <span
+          className="bubble"
+          aria-hidden
+          hidden={current < 0}
+          style={{ translate: `${(Math.max(current, 0) + (current < MIDDLE ? 0 : 1)) * 100}%` }}
+        />
+        {TABS.slice(0, MIDDLE).map(tab)}
+        <Link href="/app/create" className="new-gift" aria-label="Wrap a new gift">
+          <Icon name="plus" size={26} />
+        </Link>
+        {TABS.slice(MIDDLE).map(tab)}
       </div>
-      <Link href="/app/create" className="new-gift" aria-label="Wrap a new gift">
-        <Icon name="plus" size={26} />
-      </Link>
     </nav>
   );
 }
@@ -44,10 +53,7 @@ export function Frame({ isFlow, tabs, help, children }: { isFlow?: boolean; tabs
   return (
     <div className={isFlow ? "app flow" : "app"}>
       <header className="top">
-        <Link href="/app" className="logo">
-          <img src="/icon.svg" alt="" width="34" height="34" />
-          Hushare
-        </Link>
+        <Logo href="/app" />
         {help && (
           <Link href="/app/help" className="back" aria-label="Help">
             <Icon name="help" size={24} />

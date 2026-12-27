@@ -18,6 +18,7 @@ import { PRIVY_APP_ID } from "@/lib/config";
 import { useAction } from "./hooks";
 import { isLoginReturn } from "./login";
 import { Screen } from "./screen";
+import { Door } from "./toy";
 import { Loading, Progress } from "./ui";
 
 const config: PrivyClientConfig = {
@@ -268,6 +269,8 @@ function OpenAccount({ user }: { user: User }) {
           )}
         </>
       }
-    />
+    >
+      <Door name="hush-hi" />
+    </Screen>
   );
 }

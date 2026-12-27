@@ -1,6 +1,7 @@
 "use client";
 import { formatUnits6, parseDollars } from "@/lib/actions";
 import { Icon } from "./icons";
+import { Toy } from "./toy";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 
 /** One question or answer, with one main button at the bottom. */
@@ -11,6 +12,7 @@ export function Screen({
   onSubmit,
   action,
   children,
+  isParty,
 }: {
   title: ReactNode;
   step?: { now: number; of: number };
@@ -18,7 +20,10 @@ export function Screen({
   onSubmit?: () => void;
   action: ReactNode;
   children?: ReactNode;
+  /** Turns the whole page violet, for the moments around opening a gift. */
+  isParty?: boolean;
 }) {
+  const className = isParty ? "screen party" : "screen";
   const body = (
     <>
       {(onBack || step) && (
@@ -42,13 +47,13 @@ export function Screen({
       <div className="screen-action">{action}</div>
     </>
   );
-  if (!onSubmit) return <section className="screen">{body}</section>;
+  if (!onSubmit) return <section className={className}>{body}</section>;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
   };
   return (
-    <form className="screen" onSubmit={submit}>
+    <form className={className} onSubmit={submit}>
       {body}
     </form>
   );
@@ -145,8 +150,7 @@ export function AmountField({
   );
 }
 
+/** It worked. */
 export const Tick = () => (
-  <span className="tick" aria-hidden>
-    <Icon name="check" size={44} />
-  </span>
+  <Toy name="hush-yay" className="tick" />
 );

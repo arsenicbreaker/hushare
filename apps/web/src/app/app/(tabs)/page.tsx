@@ -5,6 +5,7 @@ import { GiftList, Waiting } from "@/components/gifts";
 import { useProfile } from "@/components/hooks";
 import { Icon } from "@/components/icons";
 import { Menu, MenuRow } from "@/components/rows";
+import { Toy } from "@/components/toy";
 import { Loading } from "@/components/ui";
 import type { Profile } from "@/lib/account";
 
@@ -21,12 +22,14 @@ export default function Home() {
         <Balance />
         <div className="tiles">
           <Link href="/app/create" className="tile main">
-            <Icon name="gift" size={30} />
+            <Icon name="gift" size={34} />
             Wrap a gift
+            <Toy name="gift" />
           </Link>
           <Link href="/app/handle" className="tile">
-            <Icon name="at" size={30} />
+            <Icon name="at" size={34} />
             Receive a gift
+            <Toy name="jump" />
           </Link>
         </div>
       </div>

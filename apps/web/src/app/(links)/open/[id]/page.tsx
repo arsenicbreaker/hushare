@@ -8,6 +8,7 @@ import { CardView } from "@/components/card";
 import { LoginFirst, SaveReminder } from "@/components/saved";
 import { Screen, useStepFocus } from "@/components/screen";
 import { GiftBox, LoadFailed, Loading, Missing, Notice, Progress, StockMark } from "@/components/ui";
+import { Confetti, Door } from "@/components/toy";
 import { GiftStatus } from "@hushare/shared/abi";
 import { formatDeadline, formatUnits6, handleKeyFor, openGift, readCard, wasOpenedHere, type OpenedGift } from "@/lib/actions";
 import type { Card } from "@hushare/shared/card";
@@ -67,6 +68,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
     const stock = opened.stock === null ? null : STOCKS[opened.stock];
     return (
       <Screen
+        isParty
         title="It is yours"
         action={
           <>
@@ -79,6 +81,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
           </>
         }
       >
+        <Confetti />
         <GiftBox open>
           {opened.stock !== null && <StockMark index={opened.stock} />}
           <p className="shares">{stock ? formatUnits6(opened.shares, 4) : `$${formatUnits6(opened.dollars)}`}</p>
@@ -126,6 +129,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <Screen
+      isParty
       title="You got a gift"
       action={
         <>
@@ -140,7 +144,8 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
         {gift.givers === 1 ? "One person put this together." : `${gift.givers} people put this together.`}
         {!openedHere && ` Open it by ${formatDeadline(gift.deadline)}.`}
       </p>
-      {card ? <CardView card={card} /> : <GiftBox />}
+      {card && <CardView card={card} />}
+      <Door name="givers" />
       <p className="small soft">No wallet needed, and we pay the gas. Only you will see what is inside.</p>
       {!openedHere && <LoginFirst reason="so the gift lands in that account." />}
     </Screen>

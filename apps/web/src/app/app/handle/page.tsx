@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAction, useProfile } from "@/components/hooks";
 import { Screen, Tick, useStepFocus } from "@/components/screen";
+import { Door } from "@/components/toy";
 import { CopyButton, Loading, Progress } from "@/components/ui";
 import { registerHandle } from "@/lib/actions";
 import { normalizeHandle } from "@hushare/shared/keys";
@@ -67,6 +68,7 @@ export default function Handle() {
       <p>This is your name on Hushare. Friends type it to send you a gift that only you can open.</p>
       <p className="soft">Use 3 to 20 letters, numbers or underscores.</p>
       <p className="soft">Handles are public. Your wallet address is not linked to yours until you open a gift.</p>
+      <Door name="mail" />
     </Screen>
   );
 }

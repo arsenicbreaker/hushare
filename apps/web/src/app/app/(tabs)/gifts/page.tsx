@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { GiftList, Waiting } from "@/components/gifts";
 import { useFragment, useProfile } from "@/components/hooks";
+import { Toy } from "@/components/toy";
 import { Loading } from "@/components/ui";
 import type { MyGift } from "@/lib/account";
 
@@ -34,7 +35,8 @@ export default function Gifts() {
           <GiftList gifts={profile.gifts.filter((g) => ids.has(g.id))} />
         ) : (
           <>
-            <p className="soft">{filter.empty}</p>
+            <Toy name="hush-look" className="empty" />
+            <p className="soft centered">{filter.empty}</p>
             <Link className="button" href="/app/create">
               Wrap a gift
             </Link>

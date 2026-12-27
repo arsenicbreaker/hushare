@@ -5,6 +5,7 @@ import type { Hex } from "viem";
 import { useAction, useFragment, useGift, useProfile, useSpendable } from "@/components/hooks";
 import { LoginFirst, SaveReminder } from "@/components/saved";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
+import { Toy } from "@/components/toy";
 import { GiftBox, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import { contribute, formatDeadline, formatUnits6, lookupHandle, parseDollars, type GiftView } from "@/lib/actions";
@@ -95,7 +96,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
           </button>
         }
       >
-        <GiftBox />
+        <Toy name="givers" />
         <p>
           {givers} Open until {formatDeadline(gift.deadline)}.
         </p>

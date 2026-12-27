@@ -7,6 +7,7 @@ import { useAction, useFragment, useSpendable } from "@/components/hooks";
 import { Icon } from "@/components/icons";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
 import { Select } from "@/components/select";
+import { Door } from "@/components/toy";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { contribute, createGift, lookupHandle, parseDollars, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
@@ -100,6 +101,7 @@ export default function Create() {
             : "With a name, you hold the link that opens the gift, so friends have to trust you. With an @handle, only they can open it."}
         </p>
         <Progress step={progress} error={error} />
+        <Door name="hush-wrap" />
       </Screen>
     );
   }

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { STOCKS } from "@hushare/shared/deployment";
 import { Icon } from "./icons";
 import { Screen } from "./screen";
+import { Door } from "./toy";
 
 export function Progress({ step, error }: { step: string | null; error: string | null }) {
   return (
@@ -94,6 +95,7 @@ export function Notice({ title, children, onRetry }: { title: string; children: 
       }
     >
       <p>{children}</p>
+      <Door name="hush-look" />
     </Screen>
   );
 }

@@ -69,9 +69,9 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   );
 }
 
-/** An icon on a glossy obsidian tile, like an app icon. */
-export const IconTile = ({ name, big }: { name: IconName; big?: boolean }) => (
-  <span className={big ? "app-tile big" : "app-tile"} aria-hidden>
-    <Icon name={name} size={big ? 34 : 25} />
+/** An icon on a violet block, like an app icon. */
+export const IconTile = ({ name }: { name: IconName }) => (
+  <span className="app-tile" aria-hidden>
+    <Icon name={name} size={26} />
   </span>
 );
