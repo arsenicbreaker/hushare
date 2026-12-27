@@ -56,7 +56,8 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  const openedHere = wasOpenedHere(id);
+  // Asking for it is not enough: the server may have refused, and then the gift is still wrapped.
+  const openedHere = gift.status === GiftStatus.Claimed && wasOpenedHere(id);
   const canOpen = (gift.isOpenable && gift.givers > 0) || openedHere;
   const unwrap = () =>
     run(async (onStep) => {

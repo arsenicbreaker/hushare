@@ -27,6 +27,9 @@ const connect = [
 
 /** Google and email login: Privy keeps the login wallet in a frame of its own. */
 const privy = process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "https://auth.privy.io" : null;
+if (!privy) {
+  console.warn("Google and email login is OFF: NEXT_PUBLIC_PRIVY_APP_ID was not set in apps/web for this build. See docs/DEPLOY.md.");
+}
 if (privy) connect.push(privy, "https://*.rpc.privy.systems");
 
 const csp = [
@@ -50,6 +53,7 @@ const config: NextConfig = {
     NEXT_PUBLIC_CHAIN_ID: chainId,
     NEXT_PUBLIC_DEPLOYMENT: existsSync(file) ? JSON.stringify(JSON.parse(readFileSync(file, "utf8"))) : "",
   },
+  poweredByHeader: false,
   transpilePackages: ["@hushare/shared"],
   serverExternalPackages: ["@electric-sql/pglite"],
   turbopack: { root: path.join(process.cwd(), "../..") },
@@ -65,6 +69,8 @@ const config: NextConfig = {
       headers: [
         { key: "Content-Security-Policy", value: csp },
         { key: "Referrer-Policy", value: "no-referrer" },
+        // Browsers ignore this on http://localhost.
+        { key: "Strict-Transport-Security", value: "max-age=31536000" },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "X-Content-Type-Options", value: "nosniff" },
       ],

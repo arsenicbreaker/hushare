@@ -30,15 +30,19 @@ export function useFragment(): URLSearchParams | null {
   return useMemo(() => (hash === null ? null : new URLSearchParams(hash.slice(1))), [hash]);
 }
 
+/** `error` is only set while there is nothing to show. A later reload that fails keeps the gift on screen. */
 export function useGift(id: string) {
   const [gift, setGift] = useState<GiftView | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  const isLoaded = useRef(false);
   const reload = useCallback(async () => {
     try {
       setGift(await readGift(id));
+      isLoaded.current = true;
       setError(null);
     } catch (e) {
-      setError(friendlyError(e));
+      if (isLoaded.current) console.error(e);
+      else setError(friendlyError(e));
     }
   }, [id]);
   useEffect(() => void reload(), [reload]);

@@ -58,6 +58,7 @@ Testnet Zama [nggak butuh kunci API](https://docs.zama.org/protocol/sdk/api-refe
 | `DATABASE_URL` | Server | Ya | Postgres. Wajib di Vercel |
 | `CRON_SECRET` | Server | Ya | Membuka jadwal refund di hosting |
 | `DAILY_LIMIT_PER_IP` | Server | Nggak | Bawaannya 5. Buka kado dan refund memakai 4 kalinya |
+| `CLIENT_IP_HEADER` | Server | Nggak | Isi `cf-connecting-ip` kalau situsnya di belakang Cloudflare. Tanpa itu, semua pengunjung bisa berbagi satu batas harian |
 | `DEPLOYER_PRIVATE_KEY` | Komputer deploy | Ya | Jangan masukkan ke Vercel |
 | `BSC_TESTNET_RPC_URL` | Komputer deploy | Nggak | Dipakai Foundry |
 

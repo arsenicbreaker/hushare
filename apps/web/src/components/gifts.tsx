@@ -51,8 +51,9 @@ export function GiftList({ gifts }: { gifts: MyGift[] }) {
   );
 }
 
-function stateOf(gift: GiftView | null, received: boolean, gave: boolean): string {
-  if (!gift) return "Loading";
+function stateOf(gift: GiftView | null | undefined, received: boolean, gave: boolean): string {
+  if (gift === undefined) return "Loading";
+  if (gift === null) return "Could not load, open it to try again";
   if (gift.status === GiftStatus.Claimed) return received ? `From ${people(gift.givers)}` : "Opened";
   if (gift.isRefundable && gave) return gift.isOwed ? "Money to take back" : "Refunded";
   if (gift.status === GiftStatus.Cancelled) return "Cancelled";
@@ -60,7 +61,8 @@ function stateOf(gift: GiftView | null, received: boolean, gave: boolean): strin
 }
 
 function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
-  const [gift, setGift] = useState<GiftView | null>(null);
+  /** Undefined while it loads, null when that failed. */
+  const [gift, setGift] = useState<GiftView | null | undefined>(undefined);
   useEffect(() => void readGift(id).then(setGift, () => setGift(null)), [id]);
   const received = mine.some((g) => g.role === "recipient");
   const gave = mine.some((g) => g.role === "giver");

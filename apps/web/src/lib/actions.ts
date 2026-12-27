@@ -94,19 +94,28 @@ export async function readGift(id: string): Promise<GiftView | null> {
   };
 }
 
-/** Gas and demo dollars, once per account. */
+/** Public nodes can lag behind each other, so this reads again until the answer is there. */
+async function seen<T>(read: () => Promise<T>, isThere: (value: T) => boolean, late: string): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    const value = await read();
+    if (isThere(value)) return value;
+    if (attempt >= 20) throw new Error(late);
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+}
+
+const readGas = () => publicClient.getBalance({ address: walletAccount(loadProfile()).address });
+
+/**
+ * Gas and demo dollars, once per account. The gas arrives last, so an account that has some got both.
+ * The dollar balance cannot tell: opening a gift puts an encrypted zero in it.
+ */
 export async function ensureFunded(): Promise<void> {
-  const profile = loadProfile();
-  if (profile.funded) return;
-  const account = walletAccount(profile).address;
-  const wrapped = await publicClient.readContract({
-    address: deployment().cusdc,
-    abi: confidentialAbi,
-    functionName: "confidentialBalanceOf",
-    args: [account],
-  });
-  if (wrapped === zeroHash) await api("/api/faucet", { address: account });
-  updateProfile({ funded: true });
+  if ((await readGas()) === 0n) {
+    await api("/api/faucet", { address: walletAccount(loadProfile()).address });
+    await seen(readGas, (gas) => gas > 0n, "Your account is not ready yet. Try again in a moment.");
+  }
+  if (!loadProfile().funded) updateProfile({ funded: true });
 }
 
 export async function lookupHandle(handle: string): Promise<Hex | null> {
@@ -220,6 +229,8 @@ export async function createGift(
   const forName = recipient.kind === "handle" ? `@${recipient.handle}` : recipient.name;
   // Remember the keys before anything else can fail, or the gift could not be opened.
   rememberGift({ id, role: "creator", forName, linkSecret, claimSecret });
+  // A contribution to a gift that the next node does not know yet would be refused. The gift exists either way.
+  await seen(() => readGift(id), (found) => found !== null, "Not visible yet").catch(console.error);
   return { id, forName, ...giftPaths({ id, forName, linkSecret, claimSecret }) };
 }
 
@@ -244,15 +255,15 @@ export async function readDollars(): Promise<bigint> {
 }
 
 /** What this account has put in a gift so far. Nobody else can decrypt it. */
-export async function readMyContribution(id: string): Promise<bigint> {
-  const handle = await myContribution(id);
-  return handle === zeroHash ? 0n : (await decrypt([{ handle, contract: deployment().gift }]))[0];
-}
+export const readMyContribution = async (id: string): Promise<bigint> => decryptContribution(await myContribution(id));
 
-/** What this account can put in a gift. A new account gets its demo dollars with its first gift. */
+const decryptContribution = async (handle: Hex): Promise<bigint> =>
+  handle === zeroHash ? 0n : (await decrypt([{ handle, contract: deployment().gift }]))[0];
+
+/** What this account can put in a gift. A new account gets its demo dollars when it first needs them. */
 export async function readSpendable(): Promise<bigint> {
-  const dollars = await readDollars();
-  return dollars === 0n && !loadProfile().funded ? BigInt(DEMO_DOLLARS) * UNIT : dollars;
+  const [dollars, gas] = await Promise.all([readDollars(), readGas()]);
+  return gas === 0n ? dollars + BigInt(DEMO_DOLLARS) * UNIT : dollars;
 }
 
 /** Stops early when this account cannot pay `amount`, because a confidential transfer would silently move zero. */
@@ -271,7 +282,8 @@ export async function contribute(
 ): Promise<{ credited: bigint; hash: Hex }> {
   const { gift, cusdc } = deployment();
   const { account, wallet } = getSession();
-  const [before] = await Promise.all([readMyContribution(id), requireDollars(amount, onStep)]);
+  const handleBefore = await myContribution(id);
+  const [before] = await Promise.all([decryptContribution(handleBefore), requireDollars(amount, onStep)]);
 
   onStep("Encrypting your amount in this browser");
   const encrypted = await encrypt("euint64", amount, cusdc);
@@ -289,8 +301,15 @@ export async function contribute(
   rememberGift({ id, role: "giver", forName });
 
   // Confidential transfers move zero instead of failing, so check what really arrived.
+  // Every contribution gets a new encrypted value, so the old one means this node is behind. Taking it
+  // for an answer would say that nothing arrived, and invite people to pay twice.
   onStep("Checking what arrived");
-  return { credited: (await readMyContribution(id)) - before, hash };
+  const handle = await seen(
+    () => myContribution(id),
+    (now) => now !== handleBefore,
+    "Your part was sent, but the network does not show it yet. Look at your balance before you add more.",
+  );
+  return { credited: (await decryptContribution(handle)) - before, hash };
 }
 
 export interface OpenedGift {

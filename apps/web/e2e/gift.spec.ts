@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { toFunctionSelector, zeroHash } from "viem";
 
 /** Someone who has never been here. Every visitor gets their own browser profile. */
 async function visitor(browser: Browser): Promise<Page> {
@@ -107,6 +108,54 @@ test("three friends chip in, and the recipient opens the gift by link", async ({
 
   await eve.goto(gift);
   await expect(eve.getByText("already been opened")).toBeVisible();
+});
+
+test("someone who opened a gift first can still wrap one of their own", async ({ browser }) => {
+  const [ani, maya] = await people(browser, 2);
+  await wrap(ani, "Apple", "Maya", "50");
+  await ani.getByRole("link", { name: "Done" }).click();
+  await maya.goto(await copied(ani, "Copy the gift link"));
+  await maya.getByRole("button", { name: "Unwrap" }).click();
+  await expect(maya.getByRole("heading", { name: "It is yours" })).toBeVisible();
+  // Opening a gift leaves an encrypted zero in the dollar balance, which must not count as the demo dollars.
+  await wrap(maya, "Tesla", "Ani", "25");
+  await expect(maya.getByText("Your part is in.")).toBeVisible();
+  expect(await dollars(maya)).toBe("$475");
+});
+
+test("a refused opening leaves the gift wrapped", async ({ browser }) => {
+  const [ani] = await people(browser, 1);
+  const [maya] = await visitors(browser, 1);
+  await wrap(ani, "Apple", "Maya", "50");
+  await ani.getByRole("link", { name: "Done" }).click();
+  await maya.route("**/api/claim", (route) => route.fulfill({ status: 429, json: { error: "Daily limit reached here." } }));
+  await maya.goto(await copied(ani, "Copy the gift link"));
+  await maya.getByRole("button", { name: "Unwrap" }).click();
+  await expect(maya.getByText("Daily limit reached here.")).toBeVisible();
+  await maya.reload();
+  await expect(maya.getByRole("button", { name: "Unwrap" })).toBeVisible();
+  await maya.unroute("**/api/claim");
+  await maya.getByRole("button", { name: "Unwrap" }).click();
+  await expect(maya.getByRole("heading", { name: "It is yours" })).toBeVisible();
+});
+
+test("a node that lags behind never says that a contribution got lost", async ({ browser }) => {
+  const [ani] = await people(browser, 1);
+  const [budi] = await visitors(browser, 1);
+  await wrap(ani, "Apple", "Maya");
+  const link = await copied(ani, "Copy link for friends");
+  const paidBy = toFunctionSelector("paidBy(uint256,address)");
+  let [stale, served] = [0, 0];
+  await budi.route("http://127.0.0.1:8545/", async (route) => {
+    const call = route.request().postDataJSON();
+    if (call.method === "eth_sendRawTransaction") stale = 3;
+    const isLate = call.method === "eth_call" && call.params[0].data.startsWith(paidBy) && stale-- > 0;
+    if (isLate) served++;
+    if (isLate) await route.fulfill({ json: { jsonrpc: "2.0", id: call.id, result: zeroHash } });
+    else await route.continue();
+  });
+  await chipIn(budi, link, "30");
+  expect(served).toBe(3);
 });
 
 async function takeHandle(page: Page): Promise<string> {

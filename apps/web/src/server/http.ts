@@ -61,11 +61,14 @@ const DAILY_LIMIT_PER_IP = Number(process.env.DAILY_LIMIT_PER_IP || 5);
 export const LIGHT = 4;
 const DAILY_LIMIT_TOTAL = 300;
 
-/** The address the hosting proxy saw. Anything the visitor writes in the header themselves is ignored. */
+/**
+ * The address the hosting proxy saw. Anything the visitor writes in the header themselves is ignored.
+ * With more than one proxy in front, the last one only sees the one before it, and everybody would
+ * share one daily limit. CLIENT_IP_HEADER then names the header that holds the visitor's own address.
+ */
 function visitor(request: Request): string {
-  const forwarded = process.env.VERCEL
-    ? request.headers.get("x-vercel-forwarded-for")
-    : request.headers.get("x-forwarded-for")?.split(",").at(-1);
+  const header = process.env.CLIENT_IP_HEADER || (process.env.VERCEL ? "x-vercel-forwarded-for" : null);
+  const forwarded = header ? request.headers.get(header) : request.headers.get("x-forwarded-for")?.split(",").at(-1);
   return forwarded?.trim() || "local";
 }
 
