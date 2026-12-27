@@ -93,6 +93,9 @@ test("three friends chip in, and the recipient opens the gift by link", async ({
   const gift = await copied(ani, "Copy the gift link");
   await maya.goto(gift);
   await expect(maya.getByText("Congratulations!")).toBeVisible();
+  // The app turns violet here, but on a wide window what lies beside it does not.
+  const beside = (page: Page) => page.evaluate(() => (innerWidth > 520 ? getComputedStyle(document.documentElement).backgroundColor : ""));
+  expect(await beside(maya)).toBe(await beside(ani));
   await maya.getByRole("button", { name: "Unwrap" }).click();
   await expect(maya.getByRole("heading", { name: "It is yours" })).toBeVisible();
   await expect(maya.getByText("0.5025 mock shares of Nvidia, worth $100.5")).toBeVisible();

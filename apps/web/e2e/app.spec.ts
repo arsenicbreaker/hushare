@@ -56,6 +56,21 @@ test("the app keeps its phone layout on every screen", async ({ page }) => {
   }
 });
 
+test("what lies beside the app keeps one colour", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A phone shows nothing beside the app");
+  const beside = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  await page.goto("/app");
+  const colour = await beside();
+  for (let slide = 0; slide < 4; slide++) {
+    expect((await page.getByRole("region", { name: "How Hushare works" }).boundingBox())!.width).toBeLessThanOrEqual(520);
+    expect(await beside()).toBe(colour);
+    await page.getByRole("button", { name: slide < 3 ? "Next" : "Get started" }).click();
+  }
+  await page.getByRole("button", { name: "Try it without logging in" }).click();
+  await expect(page.getByRole("heading", { name: "Hi there" })).toBeVisible();
+  expect(await beside()).toBe(colour);
+});
+
 test("the tour leads to the welcome screen and shows once in a tab", async ({ page }) => {
   await page.goto("/app");
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
