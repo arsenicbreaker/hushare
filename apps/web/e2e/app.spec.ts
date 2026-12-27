@@ -38,6 +38,27 @@ test("the tour leads to the welcome screen and shows once in a tab", async ({ pa
   await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
 });
 
+test("pictures move in once and then stand still", async ({ page }) => {
+  await page.addInitScript(() => {
+    const starts: string[] = [];
+    Object.assign(window, { starts });
+    window.addEventListener("animationstart", (event) => starts.push(event.animationName), true);
+  });
+  const isStill = async () => {
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => ((window as unknown as { starts: string[] }).starts.length = 0));
+    await page.waitForTimeout(1800);
+    expect(await page.evaluate(() => (window as unknown as { starts: string[] }).starts)).toEqual([]);
+  };
+  await page.goto("/app");
+  await isStill();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await isStill();
+  await page.getByRole("button", { name: "Try it without logging in" }).click();
+  await page.goto("/app/create");
+  await isStill();
+});
+
 test("every page of the app asks for an account first, then shows itself", async ({ page }) => {
   for (const path of ["", "/gifts", "/wallet", "/account", "/account/recovery", "/account/logout", "/handle", "/gift/1", "/help"]) {
     await page.goto(`/app${path}`);

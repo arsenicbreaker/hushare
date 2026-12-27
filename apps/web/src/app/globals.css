@@ -387,11 +387,13 @@ textarea { min-height: 104px; resize: vertical; }
 @media (prefers-reduced-motion: no-preference) {
   .bit { animation: float 5s ease-in-out infinite; }
   .bit:nth-of-type(even) { animation-delay: -2.4s; }
-  .cast, .cast-small, .tick, .door .toy { animation: hop 0.7s var(--spring) backwards; }
+  /* Chrome restarts an animation that ends inside a size container, over and over. So the container itself moves. */
+  .cast, .cast-small, .tick, .door { animation: hop 0.7s var(--spring) backwards; }
   .screen-body, .screen h1 { animation: push 0.42s var(--ease); }
   .intro-words p { animation: push 0.42s 0.05s var(--ease) backwards; }
-  .intro-stage .toy { animation: hop 0.6s var(--spring) backwards; }
+  .intro-stage { animation: hop 0.6s var(--spring) backwards; }
   .splash .toy { animation: bounce 0.75s ease-in-out infinite; }
+  .splash.done .toy { animation-play-state: paused; }
 }
 
 @media (min-width: 760px) {
