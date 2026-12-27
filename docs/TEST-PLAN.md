@@ -7,7 +7,8 @@ Dilaporkan oleh pembuat MVP, 27 Desember 2026:
 - 38 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
 - 16 alur di browser lolos di jaringan lokal, masing-masing di layar HP dan desktop: 9 alur kado dan 7 alur masuk, menu, dan keluar (27 Desember 2026). Login Google dan email yang asli belum termasuk.
 - Deploy dan semua aksi kontrak lolos di salinan privat BSC testnet dengan bukti enkripsi asli.
-- **Belum dites:** transaksi asli, membaca angka lewat jaringan kunci Zama, dan pemakaian lewat Vercel.
+- Semua alur lolos dengan transaksi asli di BSC testnet, lihat [TESTNET.md](TESTNET.md).
+- **Belum dites:** pemakaian lewat Vercel.
 
 Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run test:e2e` buat alur di browser. Yang kedua butuh `npm run chain:local` jalan dulu.
 

@@ -4,7 +4,7 @@ import { Icon, IconTile, type IconName } from "./icons";
 
 /** A list of places to go, like the settings of a phone. */
 export const Menu = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="panel menu">
+  <section className="panel settings">
     <h2>{title}</h2>
     <ul className="rows links">{children}</ul>
   </section>

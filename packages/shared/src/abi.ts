@@ -33,6 +33,7 @@ export const registryAbi = parseAbi([
   "function keyOf(bytes32 handleHash) view returns (bytes32 x, bytes32 y)",
   "function rotations(bytes32 handleHash) view returns (uint256)",
   "function REVEAL_DELAY() view returns (uint256)",
+  "function committedAt(bytes32 commitment) view returns (uint256)",
   "function commit(bytes32 commitment)",
   "function register(bytes32 handleHash, bytes32 x, bytes32 y, bytes32 salt, bytes signature)",
   "function rotate(bytes32 handleHash, bytes32 x, bytes32 y, bytes signature, bytes newSignature)",

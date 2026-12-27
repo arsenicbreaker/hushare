@@ -6,6 +6,7 @@ import { CardArt, CardView } from "@/components/card";
 import { useAction, useFragment, useSpendable } from "@/components/hooks";
 import { Icon } from "@/components/icons";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
+import { Select } from "@/components/select";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { contribute, createGift, lookupHandle, parseDollars, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
@@ -13,11 +14,11 @@ import { STOCKS } from "@hushare/shared/deployment";
 import { normalizeHandle } from "@hushare/shared/keys";
 
 const DURATIONS = [
-  { label: "15 minutes, to try out refunds", days: 15 / 1440 },
-  { label: "1 day", days: 1 },
-  { label: "3 days", days: 3 },
-  { label: "1 week", days: 7 },
-  { label: "4 weeks", days: 28 },
+  { label: "15 minutes", hint: "To try out refunds", value: 15 / 1440 },
+  { label: "1 day", value: 1 },
+  { label: "3 days", value: 3 },
+  { label: "1 week", value: 7 },
+  { label: "4 weeks", value: 28 },
 ];
 
 const STEPS = 5;
@@ -239,17 +240,9 @@ export default function Create() {
           <dd>{part ? <>${amount.trim()} <span className="soft">only you see it</span></> : "Not yet"}</dd>
         </div>
         <div>
-          <dt>
-            <label htmlFor="days">Open within</label>
-          </dt>
+          <dt id="within">Open within</dt>
           <dd>
-            <select id="days" value={days} onChange={(e) => setDays(Number(e.target.value))} disabled={isBusy}>
-              {DURATIONS.map((d) => (
-                <option key={d.days} value={d.days}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
+            <Select labelId="within" options={DURATIONS} value={days} onChange={setDays} disabled={isBusy} />
           </dd>
         </div>
       </dl>

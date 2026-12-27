@@ -20,6 +20,8 @@ const connect = [
         // Where Zama publishes its encryption key, and the chain that proves the key is the right one.
         "https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com",
         "https://ethereum-sepolia-rpc.publicnode.com",
+        // Zama's SDK turns text into bytes with a data: address.
+        "data:",
       ]),
 ];
 

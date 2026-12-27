@@ -50,13 +50,12 @@ Pemilik sebaiknya multisig, terpisah dari dompet deploy dan dompet pembayar gas.
 - Buka kado memakai 10,1 juta HCU dari batas 20 juta, dengan rantai terdalam 4,2 juta dari batas 5 juta. HCU adalah satuan biaya hitung Zama. Kedua batas dibaca dari kontrak Zama di BSC testnet.
 - Pemindai Slither nggak menemukan masalah tingkat tinggi di kontrak kado. Peringatan sedang dan rendahnya soal pola pustaka dan pemakaian waktu blok, sudah ditinjau satu per satu.
 - 9 alur browser lolos dengan kontrak baru. Kado dengan stok habis juga dicoba di aplikasi, dan penerimanya mendapat $50 utuh.
-- Simulasi deploy di BSC testnet berhasil: 23.969.737 gas, sekitar 0,0024 tBNB.
+- Deploy dan semua alur berhasil dengan transaksi asli di BSC testnet, termasuk membaca angka lewat jaringan Zama. Lihat [TESTNET.md](TESTNET.md).
 
 ## Yang masih terbuka
 
 | No | Tingkat | Hal | Yang dibutuhkan |
 | --- | --- | --- | --- |
-| O1 | Tinggi | Belum pernah jalan dengan transaksi asli di BSC testnet | 0,1 tBNB |
 | O2 | Tinggi | Belum ada audit dari pihak luar | Auditor yang paham FHE, sebelum uang asli |
 | O3 | Tinggi | Saham asli dan sumber harganya belum ada. Feed di testnet masih tiruan | Kerja sama dengan penerbit token saham, dan izin hukumnya |
 | O4 | Sedang | Pemilik yang membuka 9 kado buatannya sendiri masih bisa menghitung total kado ke-10 | Diterima. Butuh rancangan lain untuk menutupnya |

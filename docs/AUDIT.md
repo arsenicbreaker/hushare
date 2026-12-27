@@ -31,7 +31,6 @@ Audit kode menyeluruh, 26 Desember 2026: kontrak, enkripsi, server, dompet gas, 
 
 | No | Tingkat | Temuan | Yang dibutuhkan |
 | --- | --- | --- | --- |
-| T1 | Tinggi | Belum ada transaksi asli di BSC testnet, jadi membaca angka lewat jaringan kunci Zama belum terbukti | Sekitar 0,1 tBNB di dompet deploy |
 | T2 | Rendah | Pembacaan alamat IP dan jadwal refund belum dicoba di Vercel. Jadwalnya sekali sehari | Website dipasang di hosting |
 | T3 | Rendah | Stok saham diisi di awal dan harganya tiruan | Versi asli butuh saham dan sumber harga sungguhan. Lihat [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md) |
 
