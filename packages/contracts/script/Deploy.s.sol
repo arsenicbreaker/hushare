@@ -2,6 +2,7 @@
 pragma solidity 0.8.27;
 
 import {Script, console} from "forge-std/Script.sol";
+import {VmSafe} from "forge-std/Vm.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {ConfidentialToken} from "../src/ConfidentialToken.sol";
 import {HandleRegistry} from "../src/HandleRegistry.sol";
@@ -61,7 +62,10 @@ contract Deploy is Script {
         vm.serializeAddress(json, "usdc", usdc);
         vm.serializeAddress(json, "cusdc", cusdc);
         json = vm.serializeAddress(json, "stocks", tokenAddresses);
-        vm.writeJson(json, string.concat("deployments/", vm.toString(block.chainid), ".json"));
+        // The web app treats this file as a live deployment, even after a dry run.
+        if (vm.isContext(VmSafe.ForgeContext.ScriptBroadcast)) {
+            vm.writeJson(json, string.concat("deployments/", vm.toString(block.chainid), ".json"));
+        }
         console.log("HushareGift", address(gift));
     }
 
