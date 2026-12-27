@@ -94,11 +94,25 @@ footer p { margin: 0 auto; text-align: center; }
 /* Fields and choices */
 fieldset { border: 0; margin: 0; padding: 0; }
 legend, .label { padding: 0; margin-bottom: 8px; display: block; }
-input:not([type="radio"], [type="checkbox"]), textarea, select { width: 100%; font: 17px/1.4 var(--text); color: var(--ink); background: rgb(255 255 255 / 0.8); border: 1px solid var(--control); border-radius: 18px; padding: 14px 18px; min-height: 54px; }
-input:focus, textarea:focus, select:focus { border-color: var(--ink); }
+input:not([type="radio"], [type="checkbox"]), textarea { width: 100%; font: 17px/1.4 var(--text); color: var(--ink); background: rgb(255 255 255 / 0.8); border: 1px solid var(--control); border-radius: 18px; padding: 14px 18px; min-height: 54px; }
+input:focus, textarea:focus { border-color: var(--ink); }
 input::placeholder, textarea::placeholder { color: #5f6b72; }
 textarea { min-height: 104px; resize: vertical; }
-select { appearance: none; padding-right: 42px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2349545b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4-4 4 4M6 12l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+/* The dropdown: a white pill, and a glass menu that grows out of it. */
+.select { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; min-width: 132px; margin-left: auto; padding: 9px 12px 9px 18px; border: 0; border-radius: 999px; font: 600 17px/1.2 var(--text); color: var(--ink); background: linear-gradient(#fff, #f3f6f7); box-shadow: inset 0 0 0 1px var(--control), 0 6px 14px -8px rgb(24 38 46 / 0.4); cursor: pointer; transition: box-shadow 0.2s; }
+.select svg { flex: none; color: var(--soft); }
+.select:hover:enabled, .select[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px var(--ink), 0 6px 14px -8px rgb(24 38 46 / 0.4); }
+.select:disabled { opacity: 0.5; cursor: default; }
+.menu { position: fixed; inset: auto; margin: 0; padding: 6px; border: 0; list-style: none; overflow-y: auto; text-align: left; color: var(--ink); border-radius: 26px; background: linear-gradient(rgb(255 255 255 / 0.97), rgb(246 249 250 / 0.93)); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 0 0 1px rgb(24 38 46 / 0.08), 0 28px 60px -18px rgb(12 17 20 / 0.5); backdrop-filter: blur(26px) saturate(1.6); opacity: 0; }
+.menu.is-placed { opacity: 1; animation: grow 0.3s var(--ease); }
+.menu li { display: flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 48px; padding: 9px 14px 9px 16px; border-radius: 20px; font-weight: 600; line-height: 1.25; cursor: pointer; }
+.menu li .soft { display: block; font-weight: 400; }
+.menu li.is-active { background: var(--fill-strong); }
+.menu li[aria-selected="true"] { color: #fff; background: var(--obsidian); box-shadow: var(--obsidian-edge); }
+.menu li[aria-selected="true"] .soft { color: #d3dce0; }
+.menu li[aria-selected="true"].is-active { filter: brightness(1.18); }
+.menu svg { flex: none; }
+@keyframes grow { from { opacity: 0; transform: scale(0.86); } }
 .choice { position: relative; cursor: pointer; transition: background 0.2s; }
 .choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .choice:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; }
@@ -128,7 +142,6 @@ select { appearance: none; padding-right: 42px; text-overflow: ellipsis; backgro
 .facts-list dt { color: var(--soft); flex: none; }
 .facts-list dd { margin: 0; text-align: right; font-weight: 600; }
 .facts-list dd .soft { display: block; font-weight: 400; font-size: 15px; }
-.facts-list select { min-height: 46px; padding-block: 9px; border-radius: 14px; background-color: #fff; }
 
 /* One step per screen: the main button always sits at the bottom. */
 .screen { width: 100%; max-width: 440px; min-height: min(780px, calc(100dvh - 190px)); margin: 8px auto 0; padding: 20px clamp(18px, 5vw, 24px); border-radius: 40px; display: flex; flex-direction: column; gap: 18px; }
@@ -312,4 +325,4 @@ select { appearance: none; padding-right: 42px; text-overflow: ellipsis; backgro
   .compare td:nth-child(2) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation-duration: 0.01ms !important; } .spinner { animation-duration: 3s !important; } }
-@media (prefers-reduced-transparency: reduce) { .panel, .screen, .steps > li, .giver, .inside, .tile, .who { background: #fff; } .capsule, .new-gift { background: #1c2428; } }
+@media (prefers-reduced-transparency: reduce) { .panel, .screen, .steps > li, .giver, .inside, .tile, .who, .menu { background: #fff; } .capsule, .new-gift { background: #1c2428; } }

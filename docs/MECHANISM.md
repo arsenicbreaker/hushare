@@ -1,6 +1,6 @@
 # Mekanisme Hushare
 
-Dokumen ini menjelaskan aturan kontrak dan kripto. Acuannya `packages/contracts/src/HushareGift.sol` dan `packages/shared/src/keys.ts` per 27 Desember 2026. Kontrak sudah [diaudit sendiri](CONTRACT-AUDIT.md), belum oleh pihak luar, dan belum di-deploy.
+Dokumen ini menjelaskan aturan kontrak dan kripto. Acuannya `packages/contracts/src/HushareGift.sol` dan `packages/shared/src/keys.ts` per 27 Desember 2026. Kontrak sudah [diaudit sendiri](CONTRACT-AUDIT.md), belum oleh pihak luar. Alamatnya di BSC testnet ada di [TESTNET.md](TESTNET.md).
 
 ## Umur sebuah kado
 

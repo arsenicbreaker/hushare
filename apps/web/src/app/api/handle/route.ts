@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { BaseError, ContractFunctionRevertedError, toHex } from "viem";
+import { BaseError, ContractFunctionRevertedError, toHex, type Address, type Hex } from "viem";
 import { registryAbi } from "@hushare/shared/abi";
 import { deployment } from "@/lib/config";
 import { handleCommitment, handleHash, normalizeHandle } from "@hushare/shared/keys";
@@ -43,14 +43,27 @@ export const POST = (request: Request) =>
       await publicClient.simulateContract(register).catch((error) => {
         if (!isWaiting(error)) throw error;
       });
-      await send(address, registryAbi, "commit", [handleCommitment(hash, x, y, register.args[3])]);
-      for (let attempt = 0; ; attempt++) {
-        try {
-          return { hash: await send(address, registryAbi, "register", [...register.args]) };
-        } catch (error) {
-          if (!isWaiting(error) || attempt >= 30) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 1_000));
-        }
-      }
+      const commitment = handleCommitment(hash, x, y, register.args[3]);
+      await send(address, registryAbi, "commit", [commitment]);
+      await revealable(address, commitment);
+      return { hash: await send(address, registryAbi, "register", [...register.args]) };
     });
   });
+
+/**
+ * Waits until a block is old enough for the second step. A node may estimate against a later time
+ * than the block that takes the transaction, so a passing estimate alone does not prove it.
+ */
+async function revealable(address: Address, commitment: Hex) {
+  const registry = { address, abi: registryAbi } as const;
+  const delay = await publicClient.readContract({ ...registry, functionName: "REVEAL_DELAY" });
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const [at, block] = await Promise.all([
+      publicClient.readContract({ ...registry, functionName: "committedAt", args: [commitment] }),
+      publicClient.getBlock(),
+    ]);
+    if (at > 0n && block.timestamp >= at + delay) return;
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  throw new HttpError(503, "Registering took too long. Try again.");
+}

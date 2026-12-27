@@ -174,6 +174,8 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Ikon.** Semua dari `components/icons.tsx`: bidang 32 px, lapis belakang tembus 40%, lapis depan padat, garis tebal berujung bulat. Jangan campur dengan paket ikon lain.
 
+**Dropdown.** Pil putih yang membuka menu kaca di dekatnya, di atas atau di bawah sesuai ruang. Baris terpilih berwarna obsidian dengan centang. Semua dropdown memakai `components/select.tsx`, bukan bawaan browser.
+
 **Pilihan.** Daftar berkelompok seperti Pengaturan iOS: satu bidang, garis pemisah, dan centang di baris yang dipilih.
 
 **Koin saham.** Koin obsidian 3D dengan logo perusahaan berwarna asli, tanpa tulisan. Kode saham dan kata "testnet mock" ada di teks sebelahnya. Semua koin ada di satu file `coins.webp`, supaya server nggak tahu saham mana yang dipilih. Setiap halaman menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).

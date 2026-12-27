@@ -256,6 +256,18 @@ test("wrapping stops at the amount when it is more than the balance", async ({ b
   await ani.getByRole("button", { name: "$100" }).click();
   await next(ani);
   await expect(ani.getByRole("heading", { name: "Ready to wrap?" })).toBeVisible();
+
+  // The dropdown works with a mouse and with a keyboard.
+  const within = ani.getByRole("combobox", { name: "Open within" });
+  await within.click();
+  await ani.getByRole("option", { name: "3 days" }).click();
+  await expect(within).toHaveText("3 days");
+  await within.press("ArrowDown");
+  await expect(ani.getByRole("option", { name: "3 days" })).toBeVisible();
+  await within.press("End");
+  await within.press("Enter");
+  await expect(within).toHaveText("4 weeks");
+  await expect(ani.getByRole("listbox")).toBeHidden();
 });
 
 test("the back button goes one step back, and a reload starts over", async ({ browser }) => {
