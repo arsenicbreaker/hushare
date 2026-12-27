@@ -18,7 +18,7 @@ const TABS: { href: string; name: string; icon: IconName; also?: RegExp }[] = [
   { href: "/app/account", name: "Account", icon: "person", also: /^\/app\/(account\/|handle)/ },
 ];
 
-/** The menu: a capsule with a round button beside it. At the bottom on phones, and at the top on wider screens. */
+/** The menu: a capsule with a round button beside it. At the bottom on every screen, as in a phone app. */
 function Tabs({ path }: { path: string }) {
   const current = TABS.findIndex(({ href, also }) => href === path || also?.test(path));
   return (
@@ -39,7 +39,7 @@ function Tabs({ path }: { path: string }) {
   );
 }
 
-/** Pages with their own button at the bottom keep the menu away on phones. */
+/** Pages with their own button at the bottom keep the menu away. */
 const hasMenu = (path: string) => path === "/app/help" || TABS.some(({ href }) => href === path);
 
 export function Frame({ isFlow, tabs, help, children }: { isFlow?: boolean; tabs?: ReactNode; help?: boolean; children: ReactNode }) {

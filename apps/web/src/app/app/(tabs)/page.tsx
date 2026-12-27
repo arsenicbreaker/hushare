@@ -15,7 +15,7 @@ export default function Home() {
   if (!profile) return <Loading>Loading</Loading>;
   const recent = [...new Set(profile.gifts.map((g) => g.id))].slice(0, 3);
   return (
-    <div className="tab two">
+    <div className="tab">
       <h1>{profile.handle ? `Hi, @${profile.handle}` : "Hi there"}</h1>
       <div className="column">
         {profile.handle && <Waiting />}

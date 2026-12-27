@@ -52,7 +52,6 @@ typography:
 rounded:
   button: 999px
   input: 20px
-  screen: 36px
   sheet: 36px
 spacing:
   sm: 8px
@@ -116,15 +115,13 @@ Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya 
 
 ## Layout
 
-Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
+Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadikan aplikasi mobile. Isinya satu kolom selebar maksimal 520 px di tengah, dengan jarak tepi 20 px. Di desktop cuma latarnya yang melebar. Halaman perkenalan (`/`) tetap halaman web biasa.
 
-**Menu.** Di ponsel berupa kapsul di bawah (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Di layar 760 px ke atas menunya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel. Halaman perkenalan (`/`) punya kepala sendiri: Developers, Resources, ikon X, "Log in", dan "Open the app". Di ponsel isinya masuk ke satu tombol menu.
+**Menu.** Berupa kapsul di bawah, di ponsel dan di desktop (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu. Halaman perkenalan (`/`) punya kepala sendiri: Developers, Resources, ikon X, "Log in", dan "Open the app". Di ponsel isinya masuk ke satu tombol menu.
 
 **Pembuka dan tur.** Membuka `/app` menampilkan Hush di layar violet sebentar. Orang yang belum punya akun lalu melihat empat slide (Next, Next, Next, Get started) dengan satu karakter tiap slide. Slide bisa digeser atau dilewati dengan "Skip", dan tampil sekali per tab.
 
-**Layar.** Semua langkah selebar maksimal 440 px, satu pertanyaan, dan tombol utama menempel di bawah. Di ponsel (sampai 520 px) layar mengisi halaman tanpa bingkai. Kemajuan ditunjukkan lima potongan kecil.
-
-**Home, Wallet, dan Account** jadi dua kolom di 980 px ke atas.
+**Layar.** Semua langkah berisi satu pertanyaan, mengisi kolom tanpa bingkai, dan tombol utamanya menempel di bawah. Kemajuan ditunjukkan lima potongan kecil.
 
 | Halaman | Yang pertama terlihat |
 | --- | --- |
@@ -136,7 +133,7 @@ Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
 | Patungan | "Chip in for Maya", nominal besar, hasil cek tujuan |
 | Buka kado | Kartu ucapan, lalu tombol "Unwrap" |
 | Halaman kado | Jumlah pemberi, lalu satu tindakan yang paling berguna |
-| Proof | Tabel tiga kolom |
+| Proof | Daftar nilai yang tersimpan di jaringan, dengan siapa yang bisa membacanya |
 
 ## Elevation & Depth
 
@@ -146,7 +143,7 @@ Kalau orang mengaktifkan kurangi transparansi, kacanya jadi putih penuh.
 
 ## Shapes
 
-Tombol, menu, dan pilihan kecil berbentuk pil. Kolom isian 20 px, kartu 26 sampai 32 px, layar 36 px. Karakternya tetap balok yang sudutnya tumpul.
+Tombol, menu, dan pilihan kecil berbentuk pil. Kolom isian 20 px, kartu 26 sampai 32 px, lembar tur pembuka 36 px. Karakternya tetap balok yang sudutnya tumpul.
 
 ## Motion & Micro-interaction
 

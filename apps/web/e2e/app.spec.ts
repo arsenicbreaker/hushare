@@ -42,6 +42,20 @@ test("the menu of the landing page opens its lists", async ({ page, isMobile }) 
   await expect(page).toHaveURL(/app\/help/);
 });
 
+test("the app keeps its phone layout on every screen", async ({ page }) => {
+  await enter(page);
+  for (const path of ["/app", "/app/gifts", "/app/wallet", "/app/account"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const main = (await page.getByRole("main").boundingBox())!;
+    const menu = (await page.getByRole("navigation", { name: "Main menu" }).boundingBox())!;
+    expect(main.width).toBeLessThanOrEqual(520);
+    // One above the other, and the menu within reach of a thumb.
+    expect(Math.abs(main.x + main.width / 2 - menu.x - menu.width / 2)).toBeLessThanOrEqual(1);
+    expect(menu.y).toBeGreaterThan(page.viewportSize()!.height - 100);
+  }
+});
+
 test("the tour leads to the welcome screen and shows once in a tab", async ({ page }) => {
   await page.goto("/app");
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();

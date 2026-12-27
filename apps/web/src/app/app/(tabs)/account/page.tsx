@@ -12,7 +12,7 @@ export default function Account() {
   if (!profile) return <Loading>Loading</Loading>;
   const { handle, isEmail, isBackedUp } = profile;
   return (
-    <div className="tab two">
+    <div className="tab">
       <h1>Account</h1>
       <div className="column">
         <Menu title="You">
