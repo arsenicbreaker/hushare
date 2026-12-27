@@ -1,18 +1,18 @@
-import { encodeAbiParameters, isAddressEqual, parseEventLogs, type Address, type Hex } from "viem";
+import { encodeAbiParameters, isAddressEqual, parseEventLogs, zeroHash, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { confidentialAbi, giftAbi, GiftStatus, registryAbi } from "@hushare/shared/abi";
 import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
 import { unpackCard, type Card } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
-import { CHAIN_ID, deployment, withRoom } from "./config";
+import { CHAIN_ID, DEMO_DOLLARS, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import {
-  cardMessage,
   cardContext,
+  decoyEphemeral,
   decryptCard,
   encryptCard,
   handleHash,
-  inboxMessage,
+  joinEphemeral,
   linkGiftKey,
   normalizeHandle,
   openSealedGift,
@@ -20,12 +20,13 @@ import {
   sealToHandle,
   signClaim,
   signHandle,
+  signRotation,
+  splitEphemeral,
   xyToPublicKey,
   type GiftKey,
 } from "@hushare/shared/keys";
 
 export const UNIT = 1_000_000n;
-const ZERO = `0x${"0".repeat(64)}`;
 
 async function api<T>(path: string, payload?: object): Promise<T> {
   const response = await fetch(path, payload ? { method: "POST", body: JSON.stringify(payload) } : { cache: "no-store" });
@@ -40,6 +41,14 @@ async function confirmed(hash: Hex) {
   return receipt;
 }
 
+const myContribution = (id: string) =>
+  publicClient.readContract({
+    address: deployment().gift,
+    abi: giftAbi,
+    functionName: "paidBy",
+    args: [BigInt(id), getSession().account.address],
+  });
+
 export interface GiftView {
   id: string;
   creator: Address;
@@ -47,11 +56,19 @@ export interface GiftView {
   status: GiftStatus;
   givers: number;
   claimKey: Address;
+  ephemeral: Hex;
+  card: Hex;
   pick: Hex;
   total: Hex;
   isOpen: boolean;
+  /** Open with enough time left for the opening transaction to land. */
+  isOpenable: boolean;
   isRefundable: boolean;
+  /** This account put money in and has not got it back. Only checked once refunds are open. */
+  isOwed: boolean;
 }
+
+const OPENING_TIME = 60_000;
 
 export async function readGift(id: string): Promise<GiftView | null> {
   if (!/^[1-9]\d{0,17}$/.test(id)) return null;
@@ -63,13 +80,17 @@ export async function readGift(id: string): Promise<GiftView | null> {
   });
   if (gift.status === GiftStatus.None) return null;
   const deadline = new Date(Number(gift.deadline) * 1000);
-  const expired = deadline.getTime() <= Date.now();
+  const timeLeft = deadline.getTime() - Date.now();
+  const isRefundable = gift.status === GiftStatus.Cancelled || (gift.status === GiftStatus.Open && timeLeft <= 0);
   return {
     ...gift,
     id,
     deadline,
-    isOpen: gift.status === GiftStatus.Open && !expired,
-    isRefundable: gift.status === GiftStatus.Cancelled || (gift.status === GiftStatus.Open && expired),
+    ephemeral: joinEphemeral(gift.ephemeralPrefix, gift.ephemeralX),
+    isOpen: gift.status === GiftStatus.Open && timeLeft > 0,
+    isOpenable: gift.status === GiftStatus.Open && timeLeft > OPENING_TIME,
+    isRefundable,
+    isOwed: isRefundable && (await myContribution(id)) !== zeroHash,
   };
 }
 
@@ -84,7 +105,7 @@ export async function ensureFunded(): Promise<void> {
     functionName: "confidentialBalanceOf",
     args: [account],
   });
-  if (wrapped === ZERO) await api("/api/faucet", { address: account });
+  if (wrapped === zeroHash) await api("/api/faucet", { address: account });
   updateProfile({ funded: true });
 }
 
@@ -95,7 +116,7 @@ export async function lookupHandle(handle: string): Promise<Hex | null> {
     functionName: "keyOf",
     args: [handleHash(handle)],
   });
-  return x === ZERO && y === ZERO ? null : xyToPublicKey(x, y);
+  return x === zeroHash && y === zeroHash ? null : xyToPublicKey(x, y);
 }
 
 export async function registerHandle(input: string): Promise<string> {
@@ -114,6 +135,29 @@ export async function registerHandle(input: string): Promise<string> {
   return handle;
 }
 
+/** Gives the handle a new key, so an old recovery code cannot open gifts that are sent from now on. */
+export async function rotateHandleKey(): Promise<void> {
+  const { handle, handleKey, pastHandleKeys = [] } = loadProfile();
+  if (!handle) throw new Error("Pick a handle first.");
+  const { registry } = deployment();
+  const hash = handleHash(handle);
+  // An answer can get lost after the change went through, so see which key the handle has now.
+  const known = await lookupHandle(handle);
+  const current = [handleKey, ...pastHandleKeys].find((key) => privateKeyToAccount(key).publicKey === known);
+  if (!current) throw new Error("This browser does not hold the key of your handle anymore.");
+  const next = generatePrivateKey();
+  const [x, y] = publicKeyToXY(privateKeyToAccount(next).publicKey);
+  const turn = await publicClient.readContract({ address: registry, abi: registryAbi, functionName: "rotations", args: [hash] });
+  const [signature, newSignature] = await Promise.all(
+    [current, next].map((key) => signRotation(key, CHAIN_ID, registry, hash, [x, y], turn)),
+  );
+  // Kept before it is used, so a lost answer cannot lose the new key.
+  const others = pastHandleKeys.filter((key) => key !== handleKey);
+  updateProfile({ pastHandleKeys: [next, ...others] });
+  await api("/api/handle", { handle, x, y, signature, newSignature });
+  updateProfile({ handleKey: next, pastHandleKeys: [handleKey, ...others] });
+}
+
 export type Recipient = { kind: "handle"; handle: string } | { kind: "link"; name: string };
 
 export interface CreatedGift {
@@ -122,7 +166,6 @@ export interface CreatedGift {
   contributePath: string;
   /** Only for gifts by link. Whoever holds it can open the gift. */
   openPath: string | null;
-  cardSaved: boolean;
 }
 
 export async function createGift(
@@ -135,7 +178,7 @@ export async function createGift(
 
   let claimKey: Address;
   let cardSecret: Hex;
-  let ephemeral: Hex | null = null;
+  let ephemeral: Hex;
   let claimSecret: Hex | undefined;
   let linkSecret: Hex | undefined;
   if (recipient.kind === "handle") {
@@ -146,11 +189,13 @@ export async function createGift(
     linkSecret = generatePrivateKey();
     claimKey = privateKeyToAccount(linkSecret).address;
     cardSecret = linkGiftKey(linkSecret).cardSecret;
+    ephemeral = decoyEphemeral();
   }
 
   onStep("Getting your account ready");
   await ensureFunded();
-  onStep("Encrypting your stock pick in this browser");
+  onStep("Sealing your card and stock pick in this browser");
+  const card = await encryptCard(cardSecret, cardContext(CHAIN_ID, gift, claimKey), input.card);
   const pick = await encrypt("euint8", BigInt(input.stock), gift);
   onStep("Putting the gift onchain");
   const call = {
@@ -158,7 +203,14 @@ export async function createGift(
     address: gift,
     abi: giftAbi,
     functionName: "create",
-    args: [claimKey, BigInt(Math.floor(input.deadline.getTime() / 1000)), pick.handle, pick.inputProof],
+    args: [
+      claimKey,
+      BigInt(Math.floor(input.deadline.getTime() / 1000)),
+      ...splitEphemeral(ephemeral),
+      card,
+      pick.handle,
+      pick.inputProof,
+    ],
   } as const;
   const gas = withRoom(await publicClient.estimateContractGas(call));
   const receipt = await confirmed(await wallet.writeContract({ ...call, gas }));
@@ -168,19 +220,7 @@ export async function createGift(
   const forName = recipient.kind === "handle" ? `@${recipient.handle}` : recipient.name;
   // Remember the keys before anything else can fail, or the gift could not be opened.
   rememberGift({ id, role: "creator", forName, linkSecret, claimSecret });
-
-  onStep("Sealing the card");
-  const handle = recipient.kind === "handle" ? recipient.handle : null;
-  const payload = { card: await encryptCard(cardSecret, cardContext(CHAIN_ID, gift, id), input.card), handle, ephemeral };
-  const signature = await account.signMessage({ message: cardMessage(CHAIN_ID, gift, id, payload) });
-  let cardSaved = false;
-  for (let attempt = 0; attempt < 3 && !cardSaved; attempt++) {
-    cardSaved = await api("/api/card", { id, ...payload, signature }).then(
-      () => true,
-      () => false,
-    );
-  }
-  return { id, forName, ...giftPaths({ id, forName, linkSecret, claimSecret }), cardSaved };
+  return { id, forName, ...giftPaths({ id, forName, linkSecret, claimSecret }) };
 }
 
 export function giftPaths(gift: { id: string; forName: string; linkSecret?: Hex; claimSecret?: Hex }) {
@@ -200,19 +240,19 @@ export async function readDollars(): Promise<bigint> {
     functionName: "confidentialBalanceOf",
     args: [getSession().account.address],
   });
-  return handle === ZERO ? 0n : (await decrypt([{ handle, contract: cusdc }]))[0];
+  return handle === zeroHash ? 0n : (await decrypt([{ handle, contract: cusdc }]))[0];
 }
 
 /** What this account has put in a gift so far. Nobody else can decrypt it. */
 export async function readMyContribution(id: string): Promise<bigint> {
-  const { gift } = deployment();
-  const handle = await publicClient.readContract({
-    address: gift,
-    abi: giftAbi,
-    functionName: "paidBy",
-    args: [BigInt(id), getSession().account.address],
-  });
-  return handle === ZERO ? 0n : (await decrypt([{ handle, contract: gift }]))[0];
+  const handle = await myContribution(id);
+  return handle === zeroHash ? 0n : (await decrypt([{ handle, contract: deployment().gift }]))[0];
+}
+
+/** What this account can put in a gift. A new account gets its demo dollars with its first gift. */
+export async function readSpendable(): Promise<bigint> {
+  const dollars = await readDollars();
+  return dollars === 0n && !loadProfile().funded ? BigInt(DEMO_DOLLARS) * UNIT : dollars;
 }
 
 /** Stops early when this account cannot pay `amount`, because a confidential transfer would silently move zero. */
@@ -254,25 +294,28 @@ export async function contribute(
 }
 
 export interface OpenedGift {
-  stock: number;
+  /** Null when the gift paid out dollars, because there was not enough of the stock left. */
+  stock: number | null;
   shares: bigint;
+  dollars: bigint;
   hash: Hex;
 }
 
 /** Reads the gift from the opening transaction. Only the recipient can decrypt these amounts. */
 async function readOpened(hash: Hex): Promise<OpenedGift> {
-  const { stocks } = deployment();
+  const { stocks, cusdc } = deployment();
   const me = getSession().account.address;
   const receipt = await confirmed(hash);
   const transfers = parseEventLogs({ abi: confidentialAbi, eventName: "ConfidentialTransfer", logs: receipt.logs });
-  const mine = stocks.map((contract) => {
+  const mine = [...stocks, cusdc].map((contract) => {
     const log = transfers.find((t) => isAddressEqual(t.address, contract) && isAddressEqual(t.args.to, me));
     if (!log) throw new Error("This gift was opened by a different account.");
     return { handle: log.args.amount, contract };
   });
   const amounts = await decrypt(mine);
+  const dollars = amounts.pop()!;
   const stock = amounts.findIndex((amount) => amount > 0n);
-  return { stock: Math.max(stock, 0), shares: stock < 0 ? 0n : amounts[stock], hash };
+  return { stock: stock < 0 ? null : stock, shares: amounts[stock] ?? 0n, dollars, hash };
 }
 
 /** Stored while a claim is on its way, so a lost answer can be asked for again. */
@@ -302,33 +345,50 @@ export async function openGift(
 
 export const wasOpenedHere = (id: string) => localStorage.getItem(openedKey(id)) !== null;
 
-export async function readCard(id: string, cardSecret: Hex): Promise<Card | null> {
-  const { card } = await api<{ card: Hex | null }>(`/api/card?id=${id}`);
-  return card ? decryptCard(cardSecret, cardContext(CHAIN_ID, deployment().gift, id), card).then(unpackCard, () => null) : null;
+export const readCard = (gift: GiftView, cardSecret: Hex): Promise<Card | null> =>
+  decryptCard(cardSecret, cardContext(CHAIN_ID, deployment().gift, gift.claimKey), gift.card).then(unpackCard, () => null);
+
+/** The key to a gift, when it was sent to this browser's handle. */
+export function handleKeyFor(gift: Pick<GiftView, "ephemeral" | "claimKey">): GiftKey | null {
+  const { handle, handleKey, pastHandleKeys = [] } = loadProfile();
+  if (!handle) return null;
+  try {
+    for (const mine of [handleKey, ...pastHandleKeys]) {
+      const key = openSealedGift(mine, gift.ephemeral);
+      if (isAddressEqual(gift.claimKey, privateKeyToAccount(key.privateKey).address)) return key;
+    }
+  } catch {} // Anyone can put a broken key in their own gift.
+  return null;
 }
 
-export interface InboxGift {
-  id: string;
-  key: GiftKey;
-}
+const PAGE = 100;
 
-/** Gifts sent to this handle, keeping only those our key can really open. */
-export async function readInbox(): Promise<InboxGift[]> {
-  const { handle, handleKey } = loadProfile();
-  if (!handle) return [];
-  const issuedAt = Date.now();
-  const signature = await privateKeyToAccount(handleKey).signMessage({
-    message: inboxMessage(CHAIN_ID, deployment().registry, handle, issuedAt),
-  });
-  const { gifts } = await api<{ gifts: { id: string; ephemeral: Hex }[] }>("/api/inbox", { handle, issuedAt, signature });
-  const checked = await Promise.all(
-    gifts.map(async ({ id, ephemeral }) => {
-      const key = openSealedGift(handleKey, ephemeral);
-      const gift = await readGift(id);
-      return gift && isAddressEqual(gift.claimKey, privateKeyToAccount(key.privateKey).address) ? { id, key } : null;
-    }),
-  );
-  return checked.filter((g) => g !== null);
+/**
+ * Finds gifts sent to this handle by trying its key on every new gift onchain. No server learns
+ * which gifts belong to whom. Each gift is only tried once per browser.
+ */
+export async function findMyGifts(): Promise<string[]> {
+  const address = deployment().gift;
+  if (!loadProfile().handle) return [];
+  const count = Number(await publicClient.readContract({ address, abi: giftAbi, functionName: "giftCount" }));
+  while (loadProfile().inbox.next <= count) {
+    const { next, found } = loadProfile().inbox;
+    const page = await publicClient.readContract({
+      address,
+      abi: giftAbi,
+      functionName: "giftsFrom",
+      args: [BigInt(next), BigInt(PAGE)],
+    });
+    if (page.length === 0) break; // This node has not seen the newest gifts yet.
+    const mine = page.flatMap((gift, i) => {
+      if (gift.status !== GiftStatus.Open) return [];
+      return handleKeyFor({ claimKey: gift.claimKey, ephemeral: joinEphemeral(gift.ephemeralPrefix, gift.ephemeralX) })
+        ? [String(next + i)]
+        : [];
+    });
+    updateProfile({ inbox: { next: next + page.length, found: [...new Set([...found, ...mine])] } });
+  }
+  return loadProfile().inbox.found;
 }
 
 export async function cancelGift(id: string): Promise<void> {
@@ -342,17 +402,18 @@ export async function cancelGift(id: string): Promise<void> {
   } as const;
   const gas = withRoom(await publicClient.estimateContractGas(call));
   await confirmed(await wallet.writeContract({ ...call, gas }));
+  // Everyone gets their money back right away. If this fails, each giver can still ask for theirs.
+  await api("/api/refund", { id }).catch(console.error);
 }
 
 /** Takes this account's part back and returns how much it was. Zero means it was already refunded. */
-export async function refundMe(id: string, forName: string, onStep: (step: string) => void): Promise<bigint> {
+export async function refundMe(id: string, onStep: (step: string) => void): Promise<bigint> {
   onStep("Checking your part");
   const amount = await readMyContribution(id);
   if (amount > 0n) {
     onStep("Sending your money back");
     await api("/api/refund", { id, giver: getSession().account.address });
   }
-  rememberGift({ id, role: "giver", forName, refunded: true });
   return amount;
 }
 
@@ -364,10 +425,10 @@ export async function readShares(): Promise<bigint[]> {
       publicClient.readContract({ address: contract, abi: confidentialAbi, functionName: "confidentialBalanceOf", args: [me] }),
     ),
   );
-  const known = handles.flatMap((handle, i) => (handle === ZERO ? [] : [{ handle, contract: stocks[i] }]));
+  const known = handles.flatMap((handle, i) => (handle === zeroHash ? [] : [{ handle, contract: stocks[i] }]));
   if (known.length === 0) return STOCKS.map(() => 0n);
   const values = await decrypt(known);
-  return handles.map((handle) => (handle === ZERO ? 0n : values[known.findIndex((k) => k.handle === handle)]));
+  return handles.map((handle) => (handle === zeroHash ? 0n : values[known.findIndex((k) => k.handle === handle)]));
 }
 
 export function formatUnits6(value: bigint, digits = 2): string {
@@ -389,5 +450,6 @@ export function friendlyError(error: unknown): string {
   const message = error instanceof Error ? ((error as { shortMessage?: string }).shortMessage ?? error.message) : String(error);
   if (/insufficient funds|exceeds the balance/i.test(message)) return "This account is out of test gas.";
   if (/GiftNotOpen/.test(message)) return "This gift is no longer open.";
+  if (/EnforcedPause/.test(message)) return "New gifts are paused for now. Gifts that exist can still be opened or refunded.";
   return message.split("\n")[0].slice(0, 200);
 }

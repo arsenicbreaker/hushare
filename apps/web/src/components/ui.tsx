@@ -1,71 +1,10 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { STOCKS } from "@hushare/shared/deployment";
-import { maybeDeployment } from "@/lib/config";
-import { useProfile } from "./hooks";
-import { Icon, type IconName } from "./icons";
-
-const TABS: { href: string; name: string; icon: IconName }[] = [
-  { href: "/", name: "Home", icon: "home" },
-  { href: "/handle", name: "My handle", icon: "at" },
-];
-
-/** The menu: a capsule at the bottom on phones, and at the top on wider screens. */
-function Tabs({ path }: { path: string }) {
-  const current = TABS.findIndex(({ href }) => href === (path === "/me" ? "/" : path));
-  return (
-    <div className="tabs">
-      <nav className="capsule" aria-label="Main menu">
-        <span className="bubble" aria-hidden hidden={current < 0} style={{ translate: `${Math.max(current, 0) * 100}%` }} />
-        {TABS.map(({ href, name, icon }, i) => (
-          <Link key={href} href={href} aria-current={i === current ? "page" : undefined}>
-            <Icon name={icon} size={22} />
-            {name}
-          </Link>
-        ))}
-      </nav>
-      <Link href="/create" className="new-gift" aria-label="New gift">
-        <Icon name="plus" size={26} />
-      </Link>
-    </div>
-  );
-}
-
-/** Pages with their own button at the bottom keep the menu away on phones. */
-const isFlow = (path: string) => /^\/(create|g|gift|open)(\/|$)/.test(path);
-
-export function Shell({ children }: { children: ReactNode }) {
-  const profile = useProfile();
-  const path = usePathname();
-  return (
-    <div className={isFlow(path) ? "app flow" : "app"}>
-      <header className="top">
-        <Link href="/" className="logo">
-          <img src="/icon.svg" alt="" width="34" height="34" />
-          Hushare
-        </Link>
-        <Link href="/me" className="who">
-          {profile?.handle ? `@${profile.handle}` : "My gifts"}
-        </Link>
-      </header>
-      <Tabs path={path} />
-      {!maybeDeployment && (
-        <p className="notice" role="status">
-          Hushare is not deployed on this network yet, so gifts cannot be created.
-        </p>
-      )}
-      <main>{children}</main>
-      <footer>
-        <p>
-          BSC testnet demo. The stocks are mock tokens at fixed mock prices, not real shares, and nothing here has value.
-          Contracts are unaudited.
-        </p>
-      </footer>
-    </div>
-  );
-}
+import { Icon } from "./icons";
+import { Screen } from "./screen";
+import { Door } from "./toy";
 
 export function Progress({ step, error }: { step: string | null; error: string | null }) {
   return (
@@ -80,12 +19,28 @@ export function Progress({ step, error }: { step: string | null; error: string |
   );
 }
 
-export function CopyLink({ path, label, primary }: { path: string; label: string; primary?: boolean }) {
+export function CopyLink({ path, ...rest }: { path: string; label: string; primary?: boolean }) {
+  return <CopyButton text={typeof window === "undefined" ? path : window.location.origin + path} {...rest} />;
+}
+
+export function CopyButton({
+  text,
+  label,
+  primary,
+  onCopy,
+}: {
+  text: string;
+  label: string;
+  primary?: boolean;
+  onCopy?: () => void;
+}) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
-  const url = typeof window === "undefined" ? path : window.location.origin + path;
   const copy = () =>
-    navigator.clipboard.writeText(url).then(
-      () => setState("copied"),
+    navigator.clipboard.writeText(text).then(
+      () => {
+        setState("copied");
+        onCopy?.();
+      },
       () => setState("manual"),
     );
   return (
@@ -94,16 +49,14 @@ export function CopyLink({ path, label, primary }: { path: string; label: string
         <Icon name={state === "copied" ? "check" : "link"} size={21} />
         {state === "copied" ? "Copied" : label}
       </button>
-      {state === "manual" && <input readOnly value={url} aria-label={label} onFocus={(e) => e.target.select()} />}
+      {state === "manual" && <input readOnly value={text} aria-label={label} onFocus={(e) => e.target.select()} />}
     </div>
   );
 }
 
-/** Served from here, so that no other site learns who is looking at which stock. */
+/** A coin per stock. They share one file, so loading it does not tell the host which stock was picked. */
 export const StockMark = ({ index }: { index: number }) => (
-  <span className="app-tile" aria-hidden>
-    <img src={`/stocks/${STOCKS[index].company.toLowerCase()}.png`} alt="" width="192" height="192" />
-  </span>
+  <span className="coin" style={{ backgroundPositionX: `${(index / (STOCKS.length - 1)) * 100}%` }} aria-hidden />
 );
 
 /** The wrapped box, in two pictures so the lid can lift. What is inside shows once it is open. */
@@ -117,11 +70,40 @@ export function GiftBox({ open = false, children }: { open?: boolean; children?:
   );
 }
 
-export function Missing() {
+export const Loading = ({ children }: { children: ReactNode }) => (
+  <p className="loading" role="status">
+    <span className="spinner" aria-hidden /> {children}…
+  </p>
+);
+
+/** A page that has nothing to show, with a way on. */
+export function Notice({ title, children, onRetry }: { title: string; children: ReactNode; onRetry?: () => void }) {
   return (
-    <div className="narrow">
-      <h1>No gift here</h1>
-      <p>Check that you copied the whole link.</p>
-    </div>
+    <Screen
+      title={title}
+      action={
+        <>
+          {onRetry && (
+            <button type="button" className="button" onClick={onRetry}>
+              Try again
+            </button>
+          )}
+          <Link className={onRetry ? "button quiet" : "button"} href="/app">
+            Go to the app
+          </Link>
+        </>
+      }
+    >
+      <p>{children}</p>
+      <Door name="hush-look" />
+    </Screen>
   );
 }
+
+export const Missing = () => <Notice title="No gift here">Check that you copied the whole link.</Notice>;
+
+export const LoadFailed = ({ error, onRetry }: { error: string; onRetry: () => void }) => (
+  <Notice title="Could not load this gift" onRetry={onRetry}>
+    {error}
+  </Notice>
+);

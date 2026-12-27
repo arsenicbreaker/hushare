@@ -22,12 +22,12 @@ Built with [Zama FHEVM](https://docs.zama.org) for BSC testnet (chain 97). The s
 | Card design and note | People with the gift key. The server stores it encrypted |
 | Givers' wallet addresses, their number and the time | **Public** |
 | Recipient's wallet address | **Public** once they open the gift |
-| Which `@handle` a gift is for | The people with the friends link, and the server |
+| Which `@handle` a gift is for | The people with the friends link |
 | Amounts wrapped into or unwrapped from encrypted tokens | **Public** |
 
 With fewer than three givers, someone who learns the total can work out the other amounts. The recipient learns the total when they open the gift. The app says so on the chip-in page.
 
-In a link gift, the creator holds the key and could open it. The app warns givers about this. A handle gift is locked to a one-time key that only the owner of the handle can derive.
+In a link gift, the creator holds the key and could open it. Givers have to agree to that before they chip in. A handle gift is locked to a one-time key that only the owner of the handle can derive.
 
 ## Layout
 
@@ -61,21 +61,21 @@ Open http://localhost:3000. The local stack does not really encrypt. It is only 
 | --- | --- |
 | `npm test` | Contract tests, then gift key and card tests |
 | `npm run typecheck` | Type checks the app and the shared package |
-| `npm run test:e2e` | Full gift flows in Chrome. Needs `chain:local` and a build |
+| `npm run test:e2e` | Gift and app flows in Chrome, on phone and desktop sizes. Needs `chain:local` and a build |
 
 Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chromium` once.
 
 ## Deploy to BSC testnet
 
 1. Create a new wallet for testing only and get tBNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet).
-2. Copy `packages/contracts/.env.example` to `packages/contracts/.env`, add the key, and run `npm run deploy:testnet`. A simulation estimated about 0.0016 tBNB.
+2. Copy `packages/contracts/.env.example` to `packages/contracts/.env`, add the key, and run `npm run deploy:testnet`. A simulation estimated about 0.0022 tBNB.
 3. Commit the new `packages/contracts/deployments/97.json`. The app reads its addresses from there.
 4. Host `apps/web` with the variables in `apps/web/.env.example`. On Vercel, set the root directory to `apps/web`. `DATABASE_URL` (Postgres) is required there.
 
 ## Status and limits
 
-- Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack.
-- Accounts live in the browser. Clearing site data deletes the account and what it holds. Email login is not built yet.
-- A gift holds at most $10,000 of demo dollars.
+- Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack. Every contract call was also run on a private fork of BSC testnet with real Zama encryption proofs.
+- Accounts live in the browser. A recovery code at `/account` moves one to another browser, and a password encrypts both. Without the code, clearing site data deletes the account. Login with Google or email is optional: set `NEXT_PUBLIC_PRIVY_APP_ID` to an app from [Privy](https://dashboard.privy.io) and add the address of the site to its allowed origins. The account keys come from a signature of the embedded wallet, so the same login opens the same account anywhere.
+- One person can put at most $10,000 of demo dollars in a gift.
 - The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total. Opening and refunding also work without it: the contract lets any wallet pay the gas.
 - For mainnet, this needs an audit, real tokenized stocks from an issuer, a price feed, and a review of the rules for giving securities.

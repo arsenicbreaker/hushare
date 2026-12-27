@@ -1,6 +1,6 @@
 # Keamanan dan privasi Hushare
 
-Kontrak belum diaudit dan cuma boleh dipakai dengan token tiruan di testnet.
+Kontrak baru [diaudit sendiri](CONTRACT-AUDIT.md), belum oleh pihak luar, dan cuma boleh dipakai dengan token tiruan di testnet.
 
 ## Yang dijanjikan
 
@@ -15,7 +15,7 @@ Nominal tiap pemberi, total, dan jenis saham nggak bisa dibaca publik dari block
 | Total | Nggak | Nggak | Nggak | Bisa dihitung setelah buka | Nggak |
 | Jenis saham | Nggak | Ya | Nggak | Setelah buka | Nggak |
 | Kartu | Nggak | Ya | Nggak | Ya | Nggak |
-| Handle penerima sebelum buka | Nggak | Ya | Ya | Ya | Ya |
+| Handle penerima sebelum buka | Nggak | Ya | Ya | Ya | Nggak |
 | Alamat dompet yang membuka | Ya | Ya | Ya | Ya | Ya |
 | Jumlah saat wrap dan unwrap | Ya | Ya | Ya | Ya | Ya |
 
@@ -33,17 +33,23 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 
 | Ancaman | Penahan | Sisa risiko |
 | --- | --- | --- |
-| Pembuat mengambil isi kado | Kunci sekali pakai buat @handle | Masih bisa di kado lewat link |
+| Pembuat mengambil isi kado | Kunci sekali pakai buat @handle. Pemberi kado lewat link harus menyetujui risikonya | Masih bisa di kado lewat link |
 | Orang menyalin transaksi buka kado | Tanda tangan mengikat alamat penerima | Nggak ada yang diketahui |
 | Server mengganti kunci handle | Registry di blockchain | Kode website yang diubah |
 | Kado palsu ditukar di halaman | Pemberi mencocokkan kunci dengan registry | Handle mirip, misalnya `maya_` |
-| Stok saham dikuras | Batas per kado dan stok besar | Banyak akun membuat banyak kado |
+| Stok saham dikuras | Batas per pemberi dan stok satu miliar lembar | Butuh puluhan juta transaksi |
+| Orang luar menebak total | Batas dihitung dari catatan pemberi sendiri | Nggak ada yang diketahui |
+| Panjang catatan ketahuan dari kartu | Kartu diisi sampai ukuran tetap | Cuma kelihatan salah satu dari tiga ukuran |
 | Nominal raksasa merusak hitungan | Perbandingan dengan sisa batas | Nggak ada yang diketahui |
 | Saldo demo dikuras bot | 5 per alamat IP dan 300 total per hari | Banyak alamat IP |
 | Gas server dihabiskan lewat claim dan refund | Simulasi dulu, lalu 20 per alamat IP dan 300 total per hari | Banyak alamat IP bisa menghabiskan jatah gratis hari itu |
-| Data browser dicuri atau dihapus | Nggak ada di MVP | Kunci tersimpan tanpa enkripsi |
+| Data browser dihapus | Kode pemulihan di `/account` | Orang yang nggak menyimpan kodenya |
+| Data browser atau kode pemulihan dicuri | Password dan ganti kunci handle | Pengguna yang nggak memasang password, atau password yang gampang ditebak |
+| Email atau akun Google pengguna diambil alih, atau Privy disusupi | Sesi Privy langsung ditutup setelah akun terbuka, dan login diulang dari awal tiap kali | Siapa pun yang menguasai login itu bisa membuka akunnya. Password di browser nggak mencegahnya |
+| Privy tahu siapa yang memakai Hushare | Privy baru dimuat setelah orang memilih login | Privy tahu email dan alamat dompet embedded. Alamat dompet Hushare nggak dikirim ke sana |
+| Handle didahului orang lain | Daftar dua langkah | Orang bisa mendaftarkan nama orang lain lebih dulu |
 | Dompet server dicuri | Isinya sedikit, cuma tBNB dan token tiruan | Layanan gas berhenti |
-| Pencurian kunci lewat skrip jahat | Sedikit paket dan nggak ada analitik. Content Security Policy belum dipasang | Paket npm yang disusupi |
+| Pencurian kunci lewat skrip jahat | Sedikit paket, nggak ada analitik, dan Content Security Policy membatasi tujuan koneksi | Paket npm yang disusupi |
 | Layanan Zama mati | Uang tetap di kontrak | Angka nggak bisa dibaca, patungan berhenti |
 
 ## Aturan buat kode

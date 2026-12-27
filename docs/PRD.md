@@ -40,7 +40,7 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 
 | ID | Prioritas | Fitur | Dianggap selesai kalau | MVP |
 | --- | --- | --- | --- | --- |
-| F01 | P0 | Login | Email atau Google menghasilkan dompet, tanpa frasa pemulihan | Belum. Akun otomatis di browser |
+| F01 | P0 | Login | Email atau Google menghasilkan dompet, tanpa frasa pemulihan | Email dan Google lewat Privy. Akun otomatis di browser tetap ada, dengan password dan kode pemulihan |
 | F02 | P0 | Saldo demo | Akun baru dapat $500 terenkripsi dan sedikit tBNB dari satu klik, sekali per akun | Ada, otomatis saat pertama dipakai |
 | F03 | P0 | Bikin kado | Pilihan saham dienkripsi di browser; batas waktu bisa dipilih | Ada, 15 menit sampai 4 minggu |
 | F04 | P0 | Link patungan | Orang yang membuka link melihat nama penerima, batas waktu, jumlah pemberi, dan hasil cek tujuan | Ada |
@@ -55,8 +55,8 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 | F13 | P0 | Kartu ucapan | Empat gambar dan catatan maksimal 500 karakter, cuma terbaca pembuka kado | Ada |
 | F14 | P1 | Kado contoh buat juri | Kado siap dibuka yang dibuat otomatis per pengunjung | Belum |
 | F15 | P1 | Target patungan | Publik cuma tahu "sudah tercapai" atau belum | Belum |
-| F16 | P1 | Data pembuka di blockchain | Kado @handle tetap bisa dibuka walau server hilang | Belum |
-| F18 | P1 | Refund otomatis | Pemberi menerima uang tanpa klik apa pun setelah batas waktu | Belum |
+| F16 | P1 | Data pembuka di blockchain | Kado @handle tetap bisa dibuka walau server hilang | Ada |
+| F18 | P1 | Refund otomatis | Pemberi menerima uang tanpa klik apa pun setelah batas waktu | Ada. Maksimal 20 pemberi per kado, sisanya satu klik |
 | F19 | P1 | Kado 15 menit | Juri bisa mencoba refund karena lewat waktu dalam satu sesi | Ada |
 | F17 | P2 | Beberapa saham per kado | Bobot tiap saham juga terenkripsi | Belum |
 
@@ -73,7 +73,7 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 
 ## Aturan bisnis
 
-- Satu kado berisi satu dari empat saham tiruan. Total maksimal $10.000 per kado.
+- Satu kado berisi satu dari empat saham tiruan. Satu orang maksimal $10.000 per kado.
 - Uang tetap dalam dolar sampai kado dibuka. Harga saham mengikuti harga saat dibuka. Di demo harganya tetap.
 - Refund selalu dalam dolar, sebesar nominal masing-masing.
 - Kado yang sudah dibuka nggak bisa dibatalkan atau di-refund.

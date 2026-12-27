@@ -2,12 +2,13 @@
 
 ## Hasil sekarang
 
-Dilaporkan oleh pembuat MVP, 26 Desember 2026:
+Dilaporkan oleh pembuat MVP, 27 Desember 2026:
 
-- 17 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
-- 5 alur di browser lolos di jaringan lokal, setelah layar diubah jadi satu langkah per layar.
-- Deploy lolos simulasi di BSC testnet.
-- **Belum dites:** transaksi asli, enkripsi asli dari browser, dan pemakaian lewat Vercel.
+- 38 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
+- 16 alur di browser lolos di jaringan lokal, masing-masing di layar HP dan desktop: 9 alur kado dan 7 alur masuk, menu, dan keluar (27 Desember 2026). Login Google dan email yang asli belum termasuk.
+- Deploy dan semua aksi kontrak lolos di salinan privat BSC testnet dengan bukti enkripsi asli.
+- Semua alur lolos dengan transaksi asli di BSC testnet, lihat [TESTNET.md](TESTNET.md).
+- **Belum dites:** pemakaian lewat Vercel.
 
 Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run test:e2e` buat alur di browser. Yang kedua butuh `npm run chain:local` jalan dulu.
 
@@ -24,7 +25,7 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | K07 | Buka setelah batas waktu ditolak | Ada |
 | K08 | Refund dua kali atau setelah dibuka ditolak | Ada |
 | K09 | Refund dipicu orang lain, uang tetap ke pemberi, nominal persis | Ada |
-| K10 | Lewat batas $10.000 tercatat nol dan uang balik | Ada |
+| K10 | Satu pemberi melewati $10.000 di satu kado tercatat nol dan uang balik | Ada |
 | K11 | Nominal melebihi saldo tercatat nol | Ada |
 | K12 | Batal cuma oleh pembuat, lalu refund | Ada |
 | K13 | Batas waktu terlalu pendek atau panjang ditolak | Ada |
@@ -33,7 +34,17 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | K16 | Handle nggak bisa direbut atau ditimpa | Ada |
 | K17 | Cuma token dolar yang bisa melaporkan patungan | Ada |
 | K18 | Tanda tangan dari kontrak atau chain lain ditolak | Ada |
-| K19 | Urutan acak patungan, batal, buka, dan refund tetap menjaga jumlah uang | Ada, 64 urutan acak di dua kado |
+| K19 | Urutan acak patungan, batal, buka, dan refund tetap menjaga jumlah uang | Ada, 64 urutan acak di dua kado, termasuk stok habis |
+| K20 | Orang luar nggak bisa menebak total lewat patungan yang ditolak | Ada |
+| K21 | Refund sekaligus membayar semua orang satu kali, dan lima orang muat di batas hitungan Zama | Ada |
+| K23 | Handle nggak bisa didahului, dan cuma kunci yang berlaku yang bisa menggantinya | Ada |
+| K22 | Data pembuka yang salah dan kartu kepanjangan ditolak, daftar kado terbaca per halaman | Ada |
+| K24 | Stok habis atau nominal terlalu kecil: penerima mendapat dolar penuh | Ada |
+| K25 | Harga basi, nol, negatif, atau nggak masuk akal menutup kado, refund tetap jalan | Ada |
+| K26 | Jeda cuma menghentikan uang masuk | Ada |
+| K27 | Pemilik cuma bisa menarik hasil kado yang sudah dibuka, tiap minimal 10 kado | Ada |
+| K28 | Ganti kunci handle butuh tanda tangan kunci baru, dan komitmen lama hangus | Ada |
+| K29 | Konfigurasi salah dan token tiruan di mainnet ditolak saat deploy | Ada |
 
 ## Tes kunci kado
 
@@ -48,7 +59,7 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 
 - Klaim yang sama dikirim dua kali cuma menghasilkan satu transaksi.
 - Tanda tangan salah ditolak sebelum memakai gas.
-- Handle lain nggak bisa membaca kotak masuk, dan tanda tangan lebih dari 5 menit ditolak.
+- Permintaan bersamaan nggak bisa menembus batas harian, dan satu alamat cuma dapat saldo demo sekali.
 - Dua klaim bersamaan nggak bentrok nomor transaksi.
 - Log diperiksa: nggak ada nominal, kunci, atau isi `#`.
 
@@ -59,9 +70,13 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | E01 | Tiga akun patungan, lalu dibuka lewat link | Saham benar, orang kedua ditolak, bisa dibuka lagi setelah koneksi putus | Ada |
 | E02 | Kado ke handle | Tujuan tercek, pembuat nggak bisa membuka | Ada |
 | E03 | Kado dibatalkan | Semua uang kembali persis | Ada |
-| E04 | Patungan melebihi saldo | Ditolak sebelum dikirim | Ada |
+| E04 | Nominal melebihi saldo, saat bikin kado dan patungan | Peringatan langsung tampil dan tombol mati | Ada |
 | E08 | Tombol kembali dan muat ulang saat bikin kado | Mundur satu layar, isian tetap ada; muat ulang mulai dari awal | Ada |
-| E05 | Kado lewat waktu | Semua uang kembali persis | Belum |
+| E05 | Kado lewat waktu | Semua uang kembali persis, termasuk pemberi yang nggak klik | Dicoba manual 26 Desember |
+| E10 | Password akun | Data di browser terenkripsi, password salah ditolak, kode butuh password | Ada |
+| E11 | Ganti kunci handle | Kode lama nggak bisa membuka kado baru, kado lama tetap terbuka | Ada |
+| E09 | Kode pemulihan | Saldo dan kado pindah ke browser lain, kode terpotong ditolak | Ada |
+| E12 | Login Google dan email, masing-masing di dua browser | Alamat dan saldo sama, handle kembali setelah diketik, sesi Privy tertutup | Manual, karena butuh akun Google dan email asli. Rumus kuncinya dites otomatis |
 | E06 | Halaman ditutup di tengah patungan | Hasil akhirnya benar saat dibuka lagi | Belum |
 | E07 | Relayer Zama atau dompet server nggak jalan | Pesan jelas, nggak ada layar macet | Belum |
 

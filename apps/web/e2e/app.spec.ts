@@ -1,0 +1,153 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const stored = (page: Page) => page.evaluate(() => Object.keys(localStorage));
+
+const enter = async (page: Page) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Try it without logging in" }).click();
+};
+
+test("the landing page is separate and leaves nothing behind", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gift stocks together");
+  await expect(page.getByRole("link", { name: "Wallet", exact: true })).toHaveCount(0);
+  expect(await stored(page)).toEqual([]);
+  await page.getByRole("link", { name: "Open the app" }).first().click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  expect(await stored(page)).toEqual([]);
+  // Someone with an account still gets the landing page here, not the app.
+  await page.getByRole("button", { name: "Try it without logging in" }).click();
+  await expect(page.getByRole("heading", { name: "Hi there" })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gift stocks together");
+});
+
+test("the menu of the landing page opens its lists", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const contract = page.getByRole("link", { name: "Gift contract Read it on BscScan" });
+  await expect(contract).toBeHidden();
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  else await page.getByRole("button", { name: "Developers" }).hover();
+  await expect(contract).toBeVisible();
+  await expect(page.getByRole("link", { name: "Share Hushare on X" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(contract).toBeHidden();
+  if (isMobile) return;
+  await page.mouse.move(0, 0);
+  await page.getByRole("button", { name: "Resources" }).press("Enter");
+  await page.getByRole("link", { name: "Help Every question answered" }).click();
+  await expect(page).toHaveURL(/app\/help/);
+});
+
+test("the tour leads to the welcome screen and shows once in a tab", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
+  for (const step of [1, 2, 3]) {
+    await expect(page.getByRole("img", { name: `Step ${step} of 4` })).toBeVisible();
+    await page.getByRole("button", { name: "Next" }).click();
+  }
+  await page.getByRole("button", { name: "Get started" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+});
+
+test("pictures move in once and then stand still", async ({ page }) => {
+  await page.addInitScript(() => {
+    const starts: string[] = [];
+    Object.assign(window, { starts });
+    window.addEventListener("animationstart", (event) => starts.push(event.animationName), true);
+  });
+  const isStill = async () => {
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => ((window as unknown as { starts: string[] }).starts.length = 0));
+    await page.waitForTimeout(1800);
+    expect(await page.evaluate(() => (window as unknown as { starts: string[] }).starts)).toEqual([]);
+  };
+  await page.goto("/app");
+  await isStill();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await isStill();
+  await page.getByRole("button", { name: "Try it without logging in" }).click();
+  await page.goto("/app/create");
+  await isStill();
+});
+
+test("every page of the app asks for an account first, then shows itself", async ({ page }) => {
+  for (const path of ["", "/gifts", "/wallet", "/account", "/account/recovery", "/account/logout", "/handle", "/gift/1", "/help"]) {
+    await page.goto(`/app${path}`);
+    if (!path) await page.getByRole("button", { name: "Skip" }).click();
+    await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+  }
+  await page.goto("/app/create");
+  await page.getByRole("button", { name: "Try it without logging in" }).click();
+  await expect(page.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
+});
+
+test("the menu leads to every part of the app", async ({ page }) => {
+  await enter(page);
+  const menu = page.getByRole("navigation", { name: "Main menu" });
+  for (const name of ["Gifts", "Wallet", "Account"]) {
+    await menu.getByRole("link", { name, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(menu.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+  }
+  await menu.getByRole("link", { name: "Home" }).click();
+  await expect(page.getByRole("heading", { name: "Hi there" })).toBeVisible();
+  await menu.getByRole("link", { name: "Wrap a new gift" }).click();
+  await expect(page.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("link", { name: "Help" }).click();
+  await page.getByText("Do I need a crypto wallet?").click();
+  await expect(page.getByText("Hushare makes one for you")).toBeVisible();
+});
+
+test("the gift list keeps its filter in the address", async ({ page }) => {
+  await enter(page);
+  await page.goto("/app/gifts");
+  await page.getByRole("link", { name: "Opened" }).click();
+  await expect(page.getByText("You have not opened a gift yet.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("You have not opened a gift yet.")).toBeVisible();
+});
+
+test("logging out removes the account and asks first", async ({ page }) => {
+  await enter(page);
+  await page.goto("/app/account");
+  await page.getByRole("link", { name: /^Log out/ }).click();
+  const button = page.getByRole("button", { name: "Log out" });
+  await expect(button).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await button.click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gift stocks together");
+  expect(await stored(page)).toEqual([]);
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+});
+
+test("a login started from a gift never has the gift key in its address", async ({ page }) => {
+  test.skip(!process.env.NEXT_PUBLIC_PRIVY_APP_ID, "The login is turned off in this build.");
+  await enter(page);
+  await page.goto("/app/account/password");
+  await page.getByLabel("New password").fill("correct horse");
+  await page.getByLabel("Type it again").fill("correct horse");
+  await page.getByRole("button", { name: "Save the password" }).click();
+  await expect(page.getByRole("link", { name: /^Password/ })).toContainText("On");
+  await page.goto("/open/1#k=0xsecret");
+  await page.getByRole("button", { name: "Continue with Google or email" }).click();
+  await page.waitForURL("**/app/login");
+  expect(page.url()).not.toContain("secret");
+});
+
+test("old addresses lead to their new place", async ({ page }) => {
+  await enter(page);
+  for (const [from, to] of [["/me", "/app"], ["/create", "/app/create"], ["/handle", "/app/handle"], ["/account", "/app/account"], ["/gift/7", "/app/gift/7"]]) {
+    await page.goto(from);
+    expect(new URL(page.url()).pathname).toBe(to);
+  }
+  const back = await page.request.get("/account?privy_oauth_code=x&privy_oauth_state=y", { maxRedirects: 0 });
+  expect(back.headers().location).toContain("/app/login?privy_oauth_code=x&privy_oauth_state=y");
+});

@@ -1,5 +1,5 @@
 import type { Deployment } from "@hushare/shared/deployment";
-import { defineChain } from "viem";
+import { defineChain, fallback, http } from "viem";
 import { bscTestnet as viemBscTestnet } from "viem/chains";
 
 export const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? "97");
@@ -15,6 +15,10 @@ export const chain = IS_LOCAL
       rpcUrls: { default: { http: [RPC_URL] } },
     })
   : viemBscTestnet;
+
+/** A second public node takes over when the first one fails. */
+export const NODES = IS_LOCAL ? [RPC_URL] : [RPC_URL, "https://bsc-testnet.drpc.org"];
+export const transport = fallback(NODES.map((node) => http(node)));
 
 const raw = process.env.NEXT_PUBLIC_DEPLOYMENT;
 export const maybeDeployment: Deployment | null = raw ? JSON.parse(raw) : null;
@@ -32,3 +36,6 @@ export const explorer = (kind: "tx" | "address", value: string) =>
 
 /** Extra gas on top of an estimate, because someone else's transaction can land first and change the cost. */
 export const withRoom = (gas: bigint) => (gas * 13n) / 10n;
+
+/** Public by design. Without it the app works as before, only without Google and email login. */
+export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || null;

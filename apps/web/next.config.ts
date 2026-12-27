@@ -6,6 +6,45 @@ import type { NextConfig } from "next";
 const chainId = process.env.NEXT_PUBLIC_CHAIN_ID ?? "97";
 const file = path.join(process.cwd(), "../../packages/contracts", "deployments", `${chainId}.json`);
 
+const rpc = process.env.NEXT_PUBLIC_RPC_URL || (chainId === "31337" ? "http://127.0.0.1:8545" : "https://bsc-testnet-rpc.publicnode.com");
+
+/** Even a compromised package could only talk to these, so it cannot easily send keys elsewhere. */
+const connect = [
+  "'self'",
+  new URL(rpc).origin,
+  ...(chainId === "31337"
+    ? []
+    : [
+        "https://bsc-testnet.drpc.org",
+        "https://relayer.testnet.zama.org",
+        // Where Zama publishes its encryption key, and the chain that proves the key is the right one.
+        "https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com",
+        "https://ethereum-sepolia-rpc.publicnode.com",
+        // Zama's SDK turns text into bytes with a data: address.
+        "data:",
+      ]),
+];
+
+/** Google and email login: Privy keeps the login wallet in a frame of its own. */
+const privy = process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "https://auth.privy.io" : null;
+if (privy) connect.push(privy, "https://*.rpc.privy.systems");
+
+const csp = [
+  "default-src 'self'",
+  `connect-src ${connect.join(" ")}`,
+  // Next.js writes small inline scripts, and Zama's encryption runs as WebAssembly in a worker.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "worker-src 'self' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "manifest-src 'self'",
+  `frame-src ${privy ?? "'none'"}`,
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const config: NextConfig = {
   env: {
     NEXT_PUBLIC_CHAIN_ID: chainId,
@@ -14,10 +53,17 @@ const config: NextConfig = {
   transpilePackages: ["@hushare/shared"],
   serverExternalPackages: ["@electric-sql/pglite"],
   turbopack: { root: path.join(process.cwd(), "../..") },
+  // Addresses from before the landing page and the app were split. Browsers keep the part after #.
+  redirects: async () => [
+    { source: "/account", has: [{ type: "query", key: "privy_oauth_code" }], destination: "/app/login", permanent: false },
+    { source: "/me", destination: "/app", permanent: false },
+    ...["/create", "/handle", "/account", "/gift/:id"].map((source) => ({ source, destination: `/app${source}`, permanent: false })),
+  ],
   headers: async () => [
     {
       source: "/:path*",
       headers: [
+        { key: "Content-Security-Policy", value: csp },
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "X-Content-Type-Options", value: "nosniff" },

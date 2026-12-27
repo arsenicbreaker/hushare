@@ -31,7 +31,8 @@ flowchart TB
   UI --> KEY
   UI --> SDK
   UI --> WAL
-  KEY -->|izin buka, kartu tersegel| API
+  KEY -->|izin buka| API
+  KEY -->|kartu tersegel| GIFT
   API --> DB
   API --> HOT
   HOT -->|claim, refund| GIFT
@@ -53,8 +54,9 @@ flowchart TB
 | Halaman Next.js | Tampilan dan alur | Kontrak tetap bisa dipanggil langsung |
 | Modul kunci kado | Bikin, cek, dan hitung kunci sekali pakai; enkripsi kartu | Kado nggak bisa dibuka dari perangkat itu |
 | Zama SDK | Enkripsi input dan baca data milik pengguna | Uang aman, tapi angka nggak bisa dibaca sementara |
-| Akun di browser | Kunci dompet dan kunci handle, disimpan di `localStorage` | Akun hilang kalau data browser dihapus |
-| API | Handle, kotak masuk, saldo demo, bayar gas | Kado ke handle menunggu server hidup lagi; refund bisa dipanggil langsung di kontrak |
+| Akun di browser | Kunci dompet dan kunci handle, disimpan di `localStorage`, terenkripsi kalau ada password | Akun hilang kalau data browser dihapus tanpa kode pemulihan |
+| Privy | Login Google, login email, dan dompet embedded yang jadi asal kunci akun | Orang nggak bisa login. Akun yang sudah terbuka, password, dan kode pemulihan tetap jalan |
+| API | Saldo demo dan bayar gas | Kado tetap ada di blockchain; buka dan refund bisa dipanggil langsung di kontrak |
 | HandleRegistry | Kunci publik tiap handle | Ikut hidup selama BSC testnet hidup |
 | HushareGift | Pegang uang, aturan kado, bagi saham | Ikut hidup selama BSC testnet hidup |
 
@@ -63,7 +65,7 @@ flowchart TB
 ```mermaid
 flowchart LR
   A[Browser pengguna<br/>tahu nominal dan kunci] -->|data terenkripsi| B[BSC testnet<br/>tahu alamat dan waktu]
-  A -->|data tersegel| C[Server<br/>tahu handle dan alamat IP]
+  A -->|tanda tangan buka kado| C[Server<br/>tahu alamat dompet dan alamat IP]
   A -->|permintaan bertanda tangan| D[Jaringan kunci Zama<br/>buka cuma kalau diizinkan]
 ```
 
@@ -79,7 +81,9 @@ flowchart LR
 | Kirim empat saham sekaligus | Jenis saham nggak kelihatan | Gas buka kado sekitar empat kali transfer |
 | Kunci sekali pakai buat @handle | Pembuat nggak bisa mencuri, penerima nggak terlihat sebelum buka | Penerima harus daftar dulu |
 | Kunci handle di blockchain | Server nggak bisa menggantinya | Handle nggak bisa dipulihkan kalau kuncinya hilang |
-| Kontrak tanpa admin | Nggak ada yang bisa mengambil uang kado | Salah harga atau bug berarti deploy ulang |
+| Kartu dan data pembuka di blockchain | Kado selamat walau server hilang, dan server nggak tahu kado siapa buat siapa | Bikin kado jadi sekitar 730 ribu gas |
+| Batas per pemberi, bukan per kado | Batas per kado bisa dipakai menebak total | Total kado nggak dibatasi |
+| Hak pemilik kontrak dibatasi | Bisa menjeda uang masuk dan menarik hasil kado yang sudah dibuka, nggak bisa menyentuh uang kado lain | Salah token atau feed berarti deploy ulang |
 | Gas buka dan refund dari server | Penerima nggak butuh tBNB | Dompet server harus diisi dan dijaga |
 
 ## Lingkungan

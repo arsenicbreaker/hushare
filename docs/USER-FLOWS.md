@@ -1,12 +1,12 @@
 # User flow Hushare
 
-Alur ini mengikuti kode MVP per 26 Desember 2026. Teks layar berbahasa Inggris karena itu bahasa antarmukanya. Bagian bertanda **Rencana** belum ada di kode.
+Alur ini mengikuti kode per 27 Desember 2026. Teks layar berbahasa Inggris karena itu bahasa antarmukanya. Bagian bertanda **Rencana** belum ada di kode.
 
 ## Peta alur
 
 ```mermaid
 flowchart TD
-  A[Home] --> B[1 Who is it for?]
+  A[Home aplikasi] --> B[1 Who is it for?]
   B --> C[2 What goes inside?]
   C --> D[3 Add a card]
   D --> E[4 Your part, or skip]
@@ -33,27 +33,50 @@ Alurnya meniru kesederhanaan video promo Holdsake: satu pertanyaan per layar, sa
 
 **Belum diambil dari Holdsake:** satu kado berisi beberapa saham (F17 di [PRD.md](PRD.md)) dan dana yang terkunci sampai tanggal tertentu. Keduanya butuh perubahan kontrak.
 
-## 1. Akun baru
+## Peta halaman
 
-Akun dibuat otomatis di browser saat pertama dibuka. Nggak ada formulir. Ada dua kunci: satu buat dompet, satu buat handle, supaya handle nggak membocorkan alamat dompet.
+| Alamat | Isi | Harus masuk? |
+| --- | --- | --- |
+| `/` | Halaman perkenalan. Nggak membuat akun atau dompet | Nggak |
+| `/app` | Home: kado yang menunggu, saldo, "Wrap a gift", "Receive a gift", langkah awal, 3 kado terakhir | Ya |
+| `/app/gifts` | Semua kado, dengan saringan All, Made by me, Chipped in, Opened | Ya |
+| `/app/wallet` | Saldo per aset, alamat dompet, siapa bisa melihat apa | Ya |
+| `/app/account` | Handle, kode pemulihan, password, bantuan, keluar | Ya |
+| `/app/help` | Tanya jawab | Ya |
+| `/app/create`, `/app/gift/<nomor>`, `/app/handle` | Bikin kado, satu kado, pilih handle | Ya |
+| `/app/login`, `/app/restore` | Masuk dengan Google atau email, atau dengan kode pemulihan | Nggak |
+| `/g/<nomor>`, `/open/<nomor>`, `/proof/<nomor>` | Link yang dibagikan: patungan, buka kado, bukti | Nggak |
+
+Alamat lama (`/me`, `/create`, `/handle`, `/account`, `/gift/<nomor>`) dialihkan ke alamat barunya.
+
+**Kenapa satu domain:** akun tersimpan di browser per domain. Kalau aplikasi pindah ke subdomain sendiri, akun yang sudah ada nggak ikut.
+
+**Kenapa link kado nggak minta masuk:** penerima yang disuruh daftar dulu gampang menyerah. Halaman patungan dan buka kado menawarkan "Log in first" sebelum uang atau saham bergerak, karena akun tanpa login nggak bisa digabung ke akun login setelahnya.
+
+## 1. Masuk dan akun baru
+
+`/app` membuka dengan layar pembuka singkat. Orang tanpa akun melihat tur empat slide dulu ("Next" tiga kali lalu "Get started", atau "Skip"), sekali per tab. Halaman link kado nggak punya tur, supaya penerima langsung ke kadonya.
+
+Setelah itu tampil "Welcome to Hushare" sampai orang memilih satu: "Continue with Google or email", "Try it without logging in", atau "I have a recovery code". Setelah masuk, orang kembali ke halaman yang tadi dituju. Bagian alamat setelah `#`, yang bisa berisi kunci kado, cuma disimpan di tab itu. Tombol Google cuma ada di `/app/login`, karena Privy menerima alamat lengkap halaman tempat tombolnya diklik.
+
+Akun tanpa login dibuat di browser. Ada dua kunci: satu buat dompet, satu buat handle, supaya handle nggak membocorkan alamat dompet.
 
 | Kejadian | Sistem | Kalau gagal |
 | --- | --- | --- |
 | Pertama kali bikin kado atau patungan | Server kirim sedikit tBNB dan $500 terenkripsi | "Daily limit reached here. Try again tomorrow." |
-| Pilih handle di `/handle`, dari tombol "Get gifts by name" di beranda | Kunci handle menandatangani, server mendaftarkannya di blockchain | "That handle is taken." |
+| Pilih handle di `/app/handle`, dari "Receive a gift" atau "Pick your @handle" di Home | Kunci handle menandatangani, server mendaftarkannya di blockchain | "That handle is taken." |
 
-Aturan handle: 3 sampai 20 huruf, angka, atau garis bawah. Diubah ke huruf kecil. Nggak bisa diganti.
+Aturan handle: 3 sampai 20 huruf, angka, atau garis bawah. Diubah ke huruf kecil. Namanya nggak bisa diganti, tapi kuncinya bisa. Pendaftaran makan sekitar 10 detik.
 
-Akun hilang kalau data browser dihapus. **Rencana:** login email supaya akun bisa dibuka di perangkat lain.
+Akun hilang kalau data browser dihapus, kecuali pengguna masuk dengan Google atau email, atau menyimpan kode pemulihan. Lihat "Simpan akun".
 
-## 2. Beranda
-
-Pengunjung baru melihat halaman perkenalan. Setelah punya handle atau kado, beranda berubah jadi halaman akun:
+## 2. Home
 
 1. **Kado yang menunggu**, dengan tombol "Open". Kalau nggak ada, bagian ini nggak tampil.
-2. **Saldo**, tertutup sampai diklik. Setelah dibuka: total, dolar, dan nilai tiap saham.
-3. **Tombol utama "Wrap a gift".**
-4. **Daftar kado.** Satu baris membuka satu halaman kado (`/gift/<nomor>`).
+2. **Saldo**, tertutup sampai diklik. Rinciannya di Wallet.
+3. **Dua tombol besar:** "Wrap a gift" dan "Receive a gift".
+4. **"Start here":** pilih handle, bikin kado pertama, simpan akun. Tiap baris hilang setelah dikerjakan.
+5. **Tiga kado terakhir.** Satu baris membuka satu halaman kado.
 
 ## 3. Bikin kado
 
@@ -67,10 +90,11 @@ Pengunjung baru melihat halaman perkenalan. Setelah punya handle atau kado, bera
 
 - Tombol kembali di HP mundur satu layar. Kalau halaman dimuat ulang, isian mulai dari awal.
 - Gambar kartu dienkripsi bersama catatannya.
-- Saldo dicek sebelum kado dibuat. Kalau kado sudah jadi tapi patungan pertama gagal, layar mengatakan keduanya dengan jelas.
+- Layar nominal menampilkan saldo. Nominal yang lebih besar dari saldo langsung ditandai merah dan tombolnya mati.
+- Saldo dicek lagi sebelum kado dibuat. Kalau kado sudah jadi tapi patungan pertama gagal, layar mengatakan keduanya dengan jelas.
 - Halaman hasil cuma memberi "Copy link for friends". Link pembuka kado ada di halaman kado, supaya nggak tertukar.
 
-Kalau handle nggak ada: "Nobody uses @maya yet. Type their name without the @ to send a link instead." Kalau kartu gagal disimpan, kadonya tetap jadi dan layar mengatakannya.
+Kalau handle nggak ada: "Nobody uses @maya yet. Type their name without the @ to send a link instead." Kartu ikut tersimpan di transaksi yang sama dengan kadonya.
 
 ### Halaman kado
 
@@ -103,10 +127,10 @@ sequenceDiagram
 | Keadaan | Yang tampil |
 | --- | --- |
 | Tujuan cocok | "Checked: only @maya can open this gift." |
-| Kado lewat link | "This gift opens with a link that its creator holds, so chip in only if you trust them." |
+| Kado lewat link | Ada layar peringatan dulu dengan tombol "I trust them, chip in", kecuali untuk pembuatnya sendiri |
 | Tujuan nggak cocok | "This gift is not locked to @maya. Ask whoever sent you the link for the right one." Tombol patungan mati |
-| Saldo kurang | Dicek sebelum kirim: "You have $20 of demo dollars left." |
-| Tercatat nol setelah dikirim | "Nothing was added. The gift may be full, and your money is still yours." |
+| Saldo kurang | Langsung saat mengetik: "Too much, you have $20" Tombolnya mati |
+| Tercatat nol setelah dikirim | "Nothing was added, and your money is still yours. One person can put at most $10,000 in a gift." |
 | Kurang dari 3 pemberi | "With fewer than three givers, someone who learns the total could work out the other amounts." |
 | Sudah dibuka, batal, atau lewat waktu | Kolom nominal hilang, alasannya tampil |
 
@@ -120,7 +144,7 @@ sequenceDiagram
   participant H as HushareGift
   participant Z as Layanan Zama
   Maya->>Web: klik Open di beranda, atau buka link
-  Web->>S: ambil data kado tersegel
+  Web->>H: ambil data kado tersegel
   Web->>Web: hitung kunci kado, buka kartu
   Maya->>Web: klik Unwrap
   Web->>Web: tanda tangan izin ke dompet Maya
@@ -142,14 +166,24 @@ sequenceDiagram
 | Sudah dibuka di browser lain | "This gift has already been opened. If that was you, use the same browser as before." |
 | Lewat waktu | "It was cancelled or not opened in time, so everyone can take their money back." |
 
-Animasi tutup kotak jalan setelah isi kado terbaca. **Rencana:** tutup tombol "Unwrap" 5 menit sebelum batas supaya transaksi nggak telat.
+Animasi tutup kotak jalan setelah isi kado terbaca. Tombol "Unwrap" ditutup 1 menit sebelum batas supaya transaksi nggak telat.
 
 ## 6. Refund dan batal
 
-- **Lewat waktu atau batal:** beranda menandai kado "Money to take back". Pemberi membuka halaman kado dan klik "Take my money back". Server membayar gas. Setelah selesai tampil "$12.34 is back in your balance."
-- **Batal:** pembuat klik "Cancel gift" di halaman kado, lalu "Yes, cancel it". Link kado langsung nggak berlaku.
+- **Lewat waktu:** beranda menandai kado "Money to take back". Pemberi membuka halaman kado dan klik "Take my money back". Server membayar gas. Setelah selesai tampil "$12.34 is back in your balance." Pemberi lain di kado itu otomatis ikut di-refund.
+- **Batal:** pembuat klik "Cancel gift" di halaman kado, lalu "Yes, cancel it". Link kado langsung nggak berlaku dan uang semua pemberi langsung dikirim balik.
 - **Website mati:** siapa pun bisa memanggil `refund(id, giver)` langsung di kontrak.
-- **Rencana:** refund otomatis tanpa klik.
+- **Tanpa klik:** server mengecek kado yang lewat waktu tiap menit dan mengirim uangnya balik. Di Vercel, jadwalnya sekali sehari.
+
+## Simpan akun
+
+Semuanya ada di `/app/account`: "Recovery code", "Password", "Use another account", "Log out", dan "New handle key" buat yang punya handle.
+
+"Log out" menghapus akun dari browser itu dan minta dicentang dulu. Akun login kembali dengan login yang sama. Akun tanpa login cuma kembali dengan kode pemulihan.
+
+Setelah password dipasang, akun dan kodenya dienkripsi, dan tiap buka halaman tampil "Welcome back" dengan kolom password. Password nggak bisa di-reset. Tanpa password, pemegang kode menguasai akunnya, dan layar mengatakannya.
+
+**Login Google dan email:** tombol "Continue with Google or email" ada di layar "Welcome to Hushare" dan "Welcome back". Pengguna memilih "Continue with Google", atau mengisi email lalu 6 angka yang dikirim ke sana. Google dan kode email bisa membuka akun yang berbeda walau alamatnya sama, dan layar mengatakannya. Kalau browser itu sudah punya akun yang terisi, layar memperingatkan bahwa akun itu diganti. Di perangkat baru, saldo langsung kembali dan handle kembali setelah diketik lagi di `/app/handle`. Daftar kado dan link-nya cuma ada di kode pemulihan. Setelah kunci handle diganti, login saja nggak cukup buat mengembalikan handle.
 
 ## 7. Halaman bukti
 
@@ -163,4 +197,4 @@ Animasi tutup kotak jalan setelah isi kado terbaca. **Rencana:** tutup tombol "U
 
 ## 8. Lihat saldo
 
-"Show my balance" di beranda membuka saldo dolar dan saham milik akun itu, dan "Hide" menutupnya lagi. **Rencana:** mengeluarkan saham dari token terenkripsi, dengan peringatan bahwa jenis dan jumlahnya jadi publik.
+"Show my balance" di Home dan Wallet membuka saldo dolar dan saham milik akun itu, dan "Hide" menutupnya lagi. **Rencana:** mengeluarkan saham dari token terenkripsi, dengan peringatan bahwa jenis dan jumlahnya jadi publik.

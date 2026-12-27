@@ -1,10 +1,20 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { loadProfile, subscribe, type Profile } from "@/lib/account";
-import { friendlyError, readGift, type GiftView } from "@/lib/actions";
+import { hasPassword, isLocked, isUsed, loadProfile, session, subscribe, type Profile, type Session } from "@/lib/account";
+import { friendlyError, readGift, readSpendable, type GiftView } from "@/lib/actions";
+
+/** Null while rendering on the server, during hydration, and while the account is locked. */
+export const useProfile = (): Profile | null =>
+  useSyncExternalStore(subscribe, () => (isLocked() ? null : loadProfile()), () => null);
 
 /** Null while rendering on the server and during hydration. */
-export const useProfile = (): Profile | null => useSyncExternalStore(subscribe, loadProfile, () => null);
+export const useSession = (): Session | null => useSyncExternalStore(subscribe, session, () => null);
+
+/** True when this browser has an account that holds something, which another account would replace. */
+export const useReplaces = (): boolean =>
+  useSyncExternalStore(subscribe, () => session() === "locked" || (session() === "in" && isUsed(loadProfile())), () => false);
+
+export const useHasPassword = (): boolean => useSyncExternalStore(subscribe, hasPassword, () => false);
 
 /** Reads the part of the URL after #, which browsers never send to a server. */
 export function useFragment(): URLSearchParams | null {
@@ -33,6 +43,22 @@ export function useGift(id: string) {
   }, [id]);
   useEffect(() => void reload(), [reload]);
   return { gift, error, reload };
+}
+
+/** What this account can spend: undefined while it is being read, null when it could not be read. */
+export function useSpendable(): bigint | null | undefined {
+  const [spendable, setSpendable] = useState<bigint | null | undefined>(undefined);
+  useEffect(() => {
+    let current = true;
+    readSpendable().then(
+      (value) => current && setSpendable(value),
+      () => current && setSpendable(null), // The amount is checked again before anything is sent.
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+  return spendable;
 }
 
 /** Runs one slow action at a time and tracks what it is doing. */

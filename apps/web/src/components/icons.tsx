@@ -28,6 +28,11 @@ const ICONS = {
     ),
   },
   at: { back: dot(16, 16, 5.2), front: line("M21.200 16a5.200 5.200 0 1 1-10.400 0 5.200 5.200 0 0 1 10.400 0Zm0-5.200v6.700a3.500 3.500 0 0 0 7 0V16a12.200 12.200 0 1 0-4.800 9.700", 2.9) },
+  wallet: { back: box(3.5, 8, 25, 19.5, 5.5), front: <>{line("M8 7.200 20.500 4.600", 3.4)}{box(16.5, 13.8, 13, 8, 3.4)}</>, cut: dot(21.4, 17.8, 1.6) },
+  person: { back: <path d="M16 18.500c6.200 0 10.500 2.900 10.500 6.900 0 2.200-1.700 3.600-4.200 3.600H9.700c-2.500 0-4.200-1.400-4.200-3.600 0-4 4.300-6.900 10.500-6.900Z" />, front: dot(16, 9.8, 6.3) },
+  key: { back: dot(10.5, 21.5, 7.5), front: <>{dot(10.5, 21.5, 3)}{line("M16 16 26.500 5.500M21.500 10.500l4 4", 3.4)}</> },
+  help: { back: dot(16, 16, 13), front: <>{line("M12.200 12.400a3.900 3.900 0 1 1 5.900 3.400c-1.400.8-2.100 1.500-2.100 2.900", 3)}{dot(16, 23, 1.9)}</> },
+  exit: { back: box(4, 4.5, 15, 23, 5), front: line("M13 16h14.500M22 10l6 6-6 6", 3.4) },
   eye: { back: <path d="M16 6.500c7 0 11.500 5.200 13 8.200a3 3 0 0 1 0 2.600c-1.500 3-6 8.200-13 8.200s-11.500-5.200-13-8.200a3 3 0 0 1 0-2.600c1.500-3 6-8.200 13-8.200Z" />, front: dot(16, 16, 5.6), cut: dot(17.8, 14.2, 1.6) },
   hide: { back: <path d="M16 6.500c7 0 11.500 5.200 13 8.200a3 3 0 0 1 0 2.600c-1.500 3-6 8.200-13 8.200s-11.500-5.200-13-8.200a3 3 0 0 1 0-2.600c1.500-3 6-8.200 13-8.200Z" />, front: line("M6 26 26 6", 3.4) },
   lock: { back: line("M10.200 15v-4.200a5.800 5.800 0 0 1 11.600 0V15", 3.4), front: box(5.5, 13, 21, 16, 5.6), cut: slit("M16 19.600v3", 3) },
@@ -38,6 +43,8 @@ const ICONS = {
   globe: { back: dot(16, 16, 13), front: line("M3.800 16h24.400M16 3.500c3.500 3.500 5 7.700 5 12.500s-1.500 9-5 12.500c-3.500-3.500-5-7.700-5-12.500s1.500-9 5-12.500Z", 2.4) },
   check: { front: line("m6.800 16.800 6.200 6 12.200-13", 3.8) },
   plus: { front: line("M16 6.500v19M6.500 16h19", 3.8) },
+  updown: { front: line("m9.600 12.400 6.400-6.400 6.400 6.400M9.600 19.600l6.400 6.400 6.400-6.400", 3.2) },
+  down: { front: line("m8.400 12.400 7.600 7.600 7.600-7.600", 3.6) },
   back: { front: line("M19.600 6.800 10.800 16l8.800 9.200", 3.6) },
   next: { front: line("M12.400 6.800 21.200 16l-8.800 9.200", 3.6) },
   arrow: { front: line("M6 16h19.400M17.600 7.800l8 8.200-8 8.200", 3.4) },
@@ -63,9 +70,9 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   );
 }
 
-/** An icon on a glossy obsidian tile, like an app icon. */
-export const IconTile = ({ name, big }: { name: IconName; big?: boolean }) => (
-  <span className={big ? "app-tile big" : "app-tile"} aria-hidden>
-    <Icon name={name} size={big ? 34 : 25} />
+/** An icon on a violet block, like an app icon. */
+export const IconTile = ({ name }: { name: IconName }) => (
+  <span className="app-tile" aria-hidden>
+    <Icon name={name} size={26} />
   </span>
 );
