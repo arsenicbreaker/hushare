@@ -16,6 +16,10 @@ Dipasang dan dites 27 Desember 2026, chain ID 97. Semua saham dan harganya tirua
 
 Pemilik kontrak sekarang dompet deploy, `0x9aE4c18A5b8325F3027226B89dba209c6e10a4bC`. Gas pengguna dibayar dompet terpisah, `0x0Fc268e4E93EB2d03F6E46712610FEFB6a12c61e`.
 
+## Kode sumber
+
+Kode keempat belas kontrak yang dipasang dipublikasikan di Sourcify, dan semuanya cocok persis dengan yang ada di jaringan: [HushareGift](https://repo.sourcify.dev/97/0x98443A5BC04517edDcE9535761395F1CD2a3Ad34), [HandleRegistry](https://repo.sourcify.dev/97/0x838ec2facC5658eC372855fD7fcAC1FF2Bb149a7). BscScan sendiri belum menampilkan kodenya, karena verifikasi di sana butuh kunci API.
+
 ## Tes penuh
 
 Dijalankan lewat aplikasi yang sama dengan yang dipakai pengguna, dengan empat browser terpisah. Enkripsi dan pembacaan angka memakai jaringan Zama asli.
@@ -52,5 +56,4 @@ Satu patungan makan waktu sekitar 45 detik, sebagian besar buat bukti enkripsi d
 
 ## Belum dites
 
-- Kode kontrak belum dipublikasikan di penjelajah blok, jadi BscScan cuma menampilkan bytecode.
 - Hosting publik dan login email di testnet.
