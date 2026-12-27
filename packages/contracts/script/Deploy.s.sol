@@ -3,6 +3,7 @@ pragma solidity 0.8.27;
 
 import {Script, console} from "forge-std/Script.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
+import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
 import {ConfidentialToken} from "../src/ConfidentialToken.sol";
 import {HandleRegistry} from "../src/HandleRegistry.sol";
 import {HushareGift} from "../src/HushareGift.sol";
@@ -73,10 +74,17 @@ contract Deploy is Script {
 
     /// Zama's local test stack meters HCU with cheatcodes, which scripts must allow explicitly.
     function _allowLocalStackCheatcodes() private {
-        vm.allowCheatcodes(0x50157CFfD6bBFA2DECe204a89ec419c23ef5755D); // ACL
-        vm.allowCheatcodes(0xe3a9105a3a932253A70F126eb1E3b589C643dD24); // executor
-        vm.allowCheatcodes(0x901F8942346f7AB3a01F6D7613119Bca447Bb030); // KMS verifier
-        vm.allowCheatcodes(0x36772142b74871f255CbD7A3e89B401d3e45825f); // input verifier
-        vm.allowCheatcodes(0x233ff88A48c172d29F675403e6A8e302b0F032D9); // HCU limit
+        _allowProxy(0x50157CFfD6bBFA2DECe204a89ec419c23ef5755D); // ACL
+        _allowProxy(0xe3a9105a3a932253A70F126eb1E3b589C643dD24); // executor
+        _allowProxy(0x901F8942346f7AB3a01F6D7613119Bca447Bb030); // KMS verifier
+        _allowProxy(0x36772142b74871f255CbD7A3e89B401d3e45825f); // input verifier
+        _allowProxy(0x233ff88A48c172d29F675403e6A8e302b0F032D9); // HCU limit
+    }
+
+    /// Newer Foundry versions check the implementation behind a proxy as well.
+    function _allowProxy(address proxy) private {
+        vm.allowCheatcodes(proxy);
+        address implementation = address(uint160(uint256(vm.load(proxy, ERC1967Utils.IMPLEMENTATION_SLOT))));
+        if (implementation != address(0)) vm.allowCheatcodes(implementation);
     }
 }
