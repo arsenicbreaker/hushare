@@ -48,7 +48,8 @@ export function Select<T extends string | number>({
     const above = box.top - GAP * 2;
     const isBelow = below >= list.current!.scrollHeight || below >= above;
     setPlace({
-      right: document.documentElement.clientWidth - box.right,
+      // The body leaves out the space for a scrollbar, and so does the place of the menu.
+      right: document.body.getBoundingClientRect().right - box.right,
       minWidth: box.width,
       maxHeight: isBelow ? below : above,
       transformOrigin: isBelow ? "top right" : "bottom right",

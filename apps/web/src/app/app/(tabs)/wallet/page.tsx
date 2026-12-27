@@ -21,7 +21,7 @@ export default function Wallet() {
   const { address } = walletAccount(profile);
   const link = explorer("address", address);
   return (
-    <div className="tab two">
+    <div className="tab">
       <h1>Wallet</h1>
       <div className="column">
         <Balance />

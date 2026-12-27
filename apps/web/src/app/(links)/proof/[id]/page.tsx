@@ -57,7 +57,7 @@ export default function Proof({ params }: { params: Promise<{ id: string }> }) {
   ];
 
   return (
-    <div className="narrow wide">
+    <div className="narrow">
       <h1>What the public sees</h1>
       <p>
         This is what the chain stores for gift {id}. The long codes stand for encrypted values. In bold is what your own
