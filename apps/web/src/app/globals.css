@@ -10,7 +10,7 @@
 :root {
   color-scheme: light;
   --ground: #f6f5f1;
-  --backdrop: #dcd7ca;
+  --backdrop: #edeae3;
   --ink: #17141f;
   --soft: #5a5663;
   --control: #878390;
@@ -46,7 +46,7 @@ body { color: var(--ink); font: 17px/1.47 var(--text); -webkit-font-smoothing: a
 @media (min-width: 521px) {
   /* The gutter keeps the column in place between a short page and one with a scrollbar. */
   html:has(.app, .intro) { background: var(--backdrop); scrollbar-gutter: stable; }
-  .app, .screen.intro, .splash { box-shadow: 0 0 0 1px rgb(23 20 31 / 0.06), 0 0 48px -12px rgb(23 20 31 / 0.28); }
+  .app, .screen.intro, .splash { box-shadow: 0 0 0 1px rgb(23 20 31 / 0.06), 0 0 48px -12px rgb(23 20 31 / 0.2); }
 }
 
 main { flex: 1; width: 100%; max-width: var(--app); margin: 0 auto; padding: 16px var(--edge) 48px; overflow-x: clip; }
