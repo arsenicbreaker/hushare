@@ -1,10 +1,16 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useReplaces } from "@/components/hooks";
-import { Login } from "@/components/login";
-import { Notice } from "@/components/ui";
+import { Loading, Notice } from "@/components/ui";
 import { rememberedPage } from "@/lib/account";
 import { PRIVY_APP_ID } from "@/lib/config";
+
+// Keep Privy out of shared navigation. OAuth redirects must never include a gift URL.
+const Login = dynamic(() => import("@/components/login-flow"), {
+  ssr: false,
+  loading: () => <Loading>Loading</Loading>,
+});
 
 export default function LoginPage() {
   const router = useRouter();
