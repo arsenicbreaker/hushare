@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CardView } from "@/components/card";
 import { HomeOr } from "@/components/home";
 import { Icon, IconTile } from "@/components/icons";
+import { PRIVY_APP_ID } from "@/lib/config";
 import { GiftBox, StockMark } from "@/components/ui";
 
 const SEALED = [
@@ -22,6 +23,11 @@ export default function Home() {
           <Link href="/create" className="button">
             Wrap a gift <Icon name="arrow" size={20} />
           </Link>
+          {PRIVY_APP_ID && (
+            <Link href="/account#login" className="button quiet">
+              Continue with Google or email
+            </Link>
+          )}
           <p className="small soft">Free to try. New accounts get $500 of demo dollars, and we pay the test gas.</p>
         </div>
         <div className="stage" aria-hidden>

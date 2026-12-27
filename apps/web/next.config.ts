@@ -23,6 +23,10 @@ const connect = [
       ]),
 ];
 
+/** Google and email login: Privy keeps the login wallet in a frame of its own. */
+const privy = process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "https://auth.privy.io" : null;
+if (privy) connect.push(privy, "https://*.rpc.privy.systems");
+
 const csp = [
   "default-src 'self'",
   `connect-src ${connect.join(" ")}`,
@@ -31,6 +35,7 @@ const csp = [
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
+  `frame-src ${privy ?? "'none'"}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",

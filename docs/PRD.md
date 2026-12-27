@@ -40,7 +40,7 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 
 | ID | Prioritas | Fitur | Dianggap selesai kalau | MVP |
 | --- | --- | --- | --- | --- |
-| F01 | P0 | Login | Email atau Google menghasilkan dompet, tanpa frasa pemulihan | Belum. Akun otomatis di browser, dengan password dan kode pemulihan |
+| F01 | P0 | Login | Email atau Google menghasilkan dompet, tanpa frasa pemulihan | Email dan Google lewat Privy. Akun otomatis di browser tetap ada, dengan password dan kode pemulihan |
 | F02 | P0 | Saldo demo | Akun baru dapat $500 terenkripsi dan sedikit tBNB dari satu klik, sekali per akun | Ada, otomatis saat pertama dipakai |
 | F03 | P0 | Bikin kado | Pilihan saham dienkripsi di browser; batas waktu bisa dipilih | Ada, 15 menit sampai 4 minggu |
 | F04 | P0 | Link patungan | Orang yang membuka link melihat nama penerima, batas waktu, jumlah pemberi, dan hasil cek tujuan | Ada |
