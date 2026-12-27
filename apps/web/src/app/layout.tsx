@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Hushare", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#f3efff", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#e2d9ff", viewportFit: "cover" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

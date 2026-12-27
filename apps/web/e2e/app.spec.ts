@@ -4,6 +4,7 @@ const stored = (page: Page) => page.evaluate(() => Object.keys(localStorage));
 
 const enter = async (page: Page) => {
   await page.goto("/app");
+  await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("button", { name: "Try it without logging in" }).click();
 };
 
@@ -13,6 +14,7 @@ test("the landing page is separate and leaves nothing behind", async ({ page }) 
   await expect(page.getByRole("link", { name: "Wallet" })).toHaveCount(0);
   expect(await stored(page)).toEqual([]);
   await page.getByRole("link", { name: "Open the app" }).first().click();
+  await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
   expect(await stored(page)).toEqual([]);
@@ -23,9 +25,23 @@ test("the landing page is separate and leaves nothing behind", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Gift stocks together");
 });
 
+test("the tour leads to the welcome screen and shows once in a tab", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
+  for (const step of [1, 2, 3]) {
+    await expect(page.getByRole("img", { name: `Step ${step} of 4` })).toBeVisible();
+    await page.getByRole("button", { name: "Next" }).click();
+  }
+  await page.getByRole("button", { name: "Get started" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+});
+
 test("every page of the app asks for an account first, then shows itself", async ({ page }) => {
   for (const path of ["", "/gifts", "/wallet", "/account", "/account/recovery", "/account/logout", "/handle", "/gift/1", "/help"]) {
     await page.goto(`/app${path}`);
+    if (!path) await page.getByRole("button", { name: "Skip" }).click();
     await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
   }
   await page.goto("/app/create");

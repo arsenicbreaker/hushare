@@ -10,6 +10,7 @@ async function visitor(browser: Browser): Promise<Page> {
 async function person(browser: Browser): Promise<Page> {
   const page = await visitor(browser);
   await page.goto("/app");
+  await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("button", { name: "Try it without logging in" }).click();
   await expect(page.getByRole("heading", { name: "Hi there" })).toBeVisible();
   return page;
@@ -173,6 +174,7 @@ test("a recovery code brings the account and its gifts to another browser", asyn
   const code = await copied(ani, "Copy my recovery code");
 
   await laptop.goto("/app");
+  await laptop.getByRole("button", { name: "Skip" }).click();
   await laptop.getByRole("button", { name: "I have a recovery code" }).click();
   await laptop.getByLabel("Recovery code").fill(code.slice(0, -40));
   await laptop.getByRole("button", { name: "Restore this account" }).click();
@@ -209,6 +211,7 @@ test("a password locks the account and its recovery code", async ({ browser }) =
   await expect(ani.getByRole("listitem").filter({ hasText: "Demo dollars" }).locator("b").last()).toHaveText("$480");
 
   await laptop.goto("/app");
+  await laptop.getByRole("button", { name: "Skip" }).click();
   await laptop.getByRole("button", { name: "I have a recovery code" }).click();
   await laptop.getByLabel("Recovery code").fill(code);
   await laptop.getByLabel("Password of that account").fill("correct horse");

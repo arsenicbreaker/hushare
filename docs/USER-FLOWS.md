@@ -55,7 +55,9 @@ Alamat lama (`/me`, `/create`, `/handle`, `/account`, `/gift/<nomor>`) dialihkan
 
 ## 1. Masuk dan akun baru
 
-`/app` menampilkan "Welcome to Hushare" sampai orang memilih satu: "Continue with Google or email", "Try it without logging in", atau "I have a recovery code". Setelah masuk, orang kembali ke halaman yang tadi dituju. Bagian alamat setelah `#`, yang bisa berisi kunci kado, cuma disimpan di tab itu. Tombol Google cuma ada di `/app/login`, karena Privy menerima alamat lengkap halaman tempat tombolnya diklik.
+`/app` membuka dengan layar pembuka singkat. Orang tanpa akun melihat tur empat slide dulu ("Next" tiga kali lalu "Get started", atau "Skip"), sekali per tab. Halaman link kado nggak punya tur, supaya penerima langsung ke kadonya.
+
+Setelah itu tampil "Welcome to Hushare" sampai orang memilih satu: "Continue with Google or email", "Try it without logging in", atau "I have a recovery code". Setelah masuk, orang kembali ke halaman yang tadi dituju. Bagian alamat setelah `#`, yang bisa berisi kunci kado, cuma disimpan di tab itu. Tombol Google cuma ada di `/app/login`, karena Privy menerima alamat lengkap halaman tempat tombolnya diklik.
 
 Akun tanpa login dibuat di browser. Ada dua kunci: satu buat dompet, satu buat handle, supaya handle nggak membocorkan alamat dompet.
 

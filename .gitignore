@@ -16,3 +16,7 @@ packages/contracts/out/
 packages/contracts/cache/
 packages/contracts/broadcast/
 packages/contracts/deployments/31337.json
+
+# design/toys (a link to the packages, and the renders)
+design/toys/node_modules
+design/toys/out/

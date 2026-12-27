@@ -9,6 +9,6 @@ Hushare tidak berafiliasi dengan, disponsori, atau didukung oleh perusahaan di b
 | Microsoft Corporation | mMSFT | https://uhf.microsoft.com/images/microsoft/RE1Mu3b.png | 26 Desember 2026 |
 | Tesla, Inc. | mTSLA | Ikon situs `favicon-196x196.png` dari https://www.tesla.com/, filenya dikirim pemilik proyek | 26 Desember 2026 |
 
-Logo memakai warna aslinya dan ditimbulkan di koin. Logo Apple putih, sesuai versi satu warnanya.
+Logo memakai warna aslinya dan ditimbulkan di koin. Logo Apple hitam, sesuai versi satu warnanya.
 
 **Belum ada izin.** Panduan merek [Apple](https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html), [NVIDIA](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/), dan [Microsoft](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks) mensyaratkan izin buat memakai logonya. Minta izin atau ganti logonya dengan huruf sebelum aplikasi dipakai di luar demo.
