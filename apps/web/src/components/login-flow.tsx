@@ -6,11 +6,12 @@ import {
   useLoginWithOAuth,
   usePrivy,
   useSignMessage,
+  useWallets,
   type PrivyClientConfig,
   type User,
 } from "@privy-io/react-auth";
 import { useEffect, useRef, useState } from "react";
-import { isAddressEqual, isHex, recoverMessageAddress, type Address } from "viem";
+import { isAddress, isAddressEqual, isHex, recoverMessageAddress, type Address } from "viem";
 import { EMAIL_ACCOUNT_MESSAGE, emailAccountKeys } from "@hushare/shared/keys";
 import { openEmailAccount } from "@/lib/account";
 import { PRIVY_APP_ID } from "@/lib/config";
@@ -208,19 +209,33 @@ const GoogleMark = () => (
   </svg>
 );
 
+const WALLET_TIME = 30_000;
+
 /** Turns the wallet behind the login into the keys of this app. The person never sees a wallet. */
 function OpenAccount({ user }: { user: User }) {
   const { logout } = usePrivy();
   const { createWallet } = useCreateWallet();
   const { signMessage } = useSignMessage();
+  const { wallets } = useWallets();
+  // Privy's functions only know what was there when they were made, so always take the newest ones.
+  const privy = useRef({ signMessage, wallets });
+  useEffect(() => {
+    privy.current = { signMessage, wallets };
+  });
   const { step, error, run, isBusy } = useAction();
 
   const open = () =>
     run(async (onStep) => {
       onStep("Opening your account");
       const address = (emailWallet(user) ?? (await createWallet()).address) as Address;
+      // Privy lists the wallet once its frame has loaded. Signing any earlier fails, mostly right after Google.
+      const isReady = () =>
+        privy.current.wallets.some((w) => w.walletClientType === "privy" && isAddress(w.address) && isAddressEqual(w.address, address));
+      for (const start = Date.now(); !isReady(); await new Promise((resolve) => setTimeout(resolve, 200))) {
+        if (Date.now() - start > WALLET_TIME) throw new Error("The login wallet did not answer. Try again.");
+      }
       const sign = async () => {
-        const { signature } = await signMessage(
+        const { signature } = await privy.current.signMessage(
           { message: EMAIL_ACCOUNT_MESSAGE },
           { address, uiOptions: { showWalletUIs: false } },
         );
