@@ -56,7 +56,7 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 | F14 | P1 | Kado contoh buat juri | Kado siap dibuka yang dibuat otomatis per pengunjung | Belum |
 | F15 | P1 | Target patungan | Publik cuma tahu "sudah tercapai" atau belum | Belum |
 | F16 | P1 | Data pembuka di blockchain | Kado @handle tetap bisa dibuka walau server hilang | Ada |
-| F18 | P1 | Refund otomatis | Pemberi menerima uang tanpa klik apa pun setelah batas waktu | Ada. Maksimal 20 pemberi per kado, sisanya satu klik |
+| F18 | P1 | Refund otomatis | Pemberi menerima uang tanpa klik apa pun setelah batas waktu | Ada untuk 20 pemberi pertama tiap kado, sisanya satu klik |
 | F19 | P1 | Kado 15 menit | Juri bisa mencoba refund karena lewat waktu dalam satu sesi | Ada |
 | F17 | P2 | Beberapa saham per kado | Bobot tiap saham juga terenkripsi | Belum |
 

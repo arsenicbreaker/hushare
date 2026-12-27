@@ -61,6 +61,9 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     uint256 public constant MIN_BATCH = 10;
     /// @notice Most stocks a deployment can offer. More would not fit Zama's compute limit in `claim`.
     uint256 public constant MAX_STOCKS = 4;
+    /// @notice Once any price is this old, its feed counts as shut down and gifts pay out dollars.
+    /// @dev Longer than any holiday of a stock exchange, shorter than the longest gift.
+    uint256 public constant FEED_STOPPED_AFTER = 7 days;
     /// @dev One whole share or dollar; every token here has 6 confidential decimals.
     uint64 private constant UNIT = 1e6;
 
@@ -70,7 +73,8 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     IERC7984[] private _stocks;
     IPriceFeed[] private _feeds;
 
-    /// @notice How many gifts were opened.
+    /// @notice How many gifts were opened at a price. Gifts opened after a feed shut down do not count,
+    ///         because nothing of theirs stays here.
     uint256 public claimCount;
     /// @dev Dollars of opened gifts that the owner has not collected.
     euint64 private _proceeds;
@@ -80,8 +84,9 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     uint256 public giftCount;
     mapping(uint256 id => Gift) private _gifts;
     mapping(uint256 id => mapping(address giver => euint64)) private _paid;
-    /// @dev Givers that `refundMany` has not reached yet.
-    mapping(uint256 id => address[]) private _unrefunded;
+    /// @dev Everyone who put money in a gift, in order, and how many of them `refundMany` has passed.
+    mapping(uint256 id => address[]) private _givers;
+    mapping(uint256 id => uint256) private _refundsPassed;
 
     event GiftCreated(uint256 indexed id, address indexed creator, address claimKey, uint64 deadline);
     event GiftContributed(uint256 indexed id, address indexed giver);
@@ -120,6 +125,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
                 stocks_.length <= MAX_STOCKS &&
                 stocks_.length == feeds_.length &&
                 maxPriceAge_ > 0 &&
+                maxPriceAge_ < FEED_STOPPED_AFTER &&
                 usd_.decimals() == 6,
             InvalidConfig()
         );
@@ -204,7 +210,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         if (isNew) {
             paid = credit;
             ++gift.givers;
-            _unrefunded[id].push(from);
+            _givers[id].push(from);
         } else {
             paid = FHE.add(paid, credit);
         }
@@ -222,8 +228,8 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     /// @notice Open the gift. Anyone can pay the gas; the claim key's signature fixes the recipient.
     /// @dev Every stock and the dollars are transferred. All but one carry an encrypted zero, so the
     ///      transfers look alike from outside. For the same reason every price has to be fresh, not
-    ///      just the one of the picked stock. While a price is missing the gift stays closed, and
-    ///      after the deadline everyone can still get their dollars back.
+    ///      just the one of the picked stock. While a price is missing the gift stays closed. If a
+    ///      feed has shut down for good, every gift pays out its dollars, whatever stock was picked.
     function claim(uint256 id, address to, bytes calldata signature) external {
         Gift storage gift = _gifts[id];
         require(_isLive(gift), GiftNotOpen());
@@ -231,8 +237,17 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         require(to != address(0) && to != address(this), InvalidRecipient());
         require(ECDSA.recover(claimDigest(id, to), signature) == gift.claimKey, InvalidSignature());
         gift.status = Status.Claimed;
-        ++claimCount;
 
+        euint64 dollars = _anyFeedStopped() ? gift.total : _payInStock(gift, to);
+        FHE.allowTransient(dollars, address(usd));
+        usd.confidentialTransfer(to, dollars);
+        emit GiftClaimed(id, to);
+    }
+
+    /// @dev Sends the picked stock and returns the dollars still owed: zero, or everything when the
+    ///      stock could not be delivered.
+    function _payInStock(Gift storage gift, address to) private returns (euint64 dollars) {
+        ++claimCount;
         euint64 total = gift.total;
         euint128 scaled = FHE.mul(FHE.asEuint128(total), uint128(UNIT));
         euint64 zero = FHE.asEuint64(0);
@@ -246,12 +261,9 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
             delivered = FHE.add(delivered, _stocks[i].confidentialTransfer(to, amount));
         }
 
-        euint64 dollars = FHE.select(FHE.eq(delivered, 0), total, zero);
+        dollars = FHE.select(FHE.eq(delivered, 0), total, zero);
         _proceeds = FHE.add(_proceeds, FHE.sub(total, dollars));
         FHE.allowThis(_proceeds);
-        FHE.allowTransient(dollars, address(usd));
-        usd.confidentialTransfer(to, dollars);
-        emit GiftClaimed(id, to);
     }
 
     /// @notice The creator can close an unopened gift, which opens refunds at once.
@@ -271,19 +283,20 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         _refund(id, giver);
     }
 
-    /// @notice Refund up to `max` givers at once. Call again until `refundsLeft` is zero.
-    /// @dev Keep `max` around five, because every transfer adds to Zama's compute limit.
+    /// @notice Go through the next `max` givers and refund them. Call again until `refundsLeft` is zero.
+    /// @dev Keep `max` around five, because every transfer adds to Zama's compute limit. Whoever gave
+    ///      first is paid first, so a stranger who adds many empty contributions ends up last.
     function refundMany(uint256 id, uint256 max) external {
         require(_isRefundable(_gifts[id]), NotRefundable());
-        address[] storage queue = _unrefunded[id];
-        require(queue.length > 0, NothingToRefund());
-        while (max > 0 && queue.length > 0) {
-            address giver = queue[queue.length - 1];
-            queue.pop();
+        uint256 left = refundsLeft(id);
+        require(left > 0, NothingToRefund());
+        uint256 next = _refundsPassed[id];
+        uint256 end = next + (max < left ? max : left);
+        _refundsPassed[id] = end;
+        for (; next < end; ++next) {
+            address giver = _givers[id][next];
             // Someone may have called `refund` for this giver already.
-            if (!FHE.isInitialized(_paid[id][giver])) continue;
-            _refund(id, giver);
-            --max;
+            if (FHE.isInitialized(_paid[id][giver])) _refund(id, giver);
         }
     }
 
@@ -329,8 +342,8 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     }
 
     /// @notice How many givers `refundMany` still has to look at.
-    function refundsLeft(uint256 id) external view returns (uint256) {
-        return _unrefunded[id].length;
+    function refundsLeft(uint256 id) public view returns (uint256) {
+        return _givers[id].length - _refundsPassed[id];
     }
 
     /// @notice Gifts `first` to `first + count - 1`, without the ones that do not exist yet.
@@ -389,6 +402,15 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         uint256 price = (uint256(answer) * UNIT) / 10 ** feedDecimals;
         require(price >= UNIT && price <= type(uint64).max, PriceUnavailable(index));
         return uint64(price);
+    }
+
+    /// @dev Looks at every feed, so the outcome says nothing about the picked stock.
+    function _anyFeedStopped() private view returns (bool) {
+        for (uint256 i; i < _feeds.length; ++i) {
+            (, , , uint256 updatedAt, ) = _feeds[i].latestRoundData();
+            if (updatedAt < block.timestamp && block.timestamp - updatedAt > FEED_STOPPED_AFTER) return true;
+        }
+        return false;
     }
 
     function _isRefundable(Gift storage gift) private view returns (bool) {

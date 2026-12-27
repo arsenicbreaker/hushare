@@ -38,7 +38,7 @@ Risiko yang diterima: siapa pun bisa patungan nol supaya jumlah pemberi naik. Ko
 
 ## Cara mengeceknya
 
-- **Kontrak:** 38 tes lolos, termasuk urutan acak yang memastikan uang masuk sama dengan uang keluar.
+- **Kontrak:** 40 tes lolos, termasuk urutan acak yang memastikan uang masuk sama dengan uang keluar.
 - **Browser:** 9 alur lolos di jaringan lokal dengan database Postgres. Refund karena lewat waktu dicoba terpisah dengan memajukan jam.
 - **Zama asli:** kontrak dipasang di salinan privat BSC testnet. Bikin kado lewat browser, 5 patungan, buka kado, batal, dan refund 5 orang berhasil dengan bukti enkripsi asli dan batas hitungan asli. Yang belum bisa dicoba di sana cuma membaca angka.
 

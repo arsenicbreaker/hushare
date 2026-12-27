@@ -213,14 +213,14 @@ contract HushareGiftTest is TestFhevm {
         gift.cancel(id);
 
         gift.refund(id, citra);
-        gift.refundMany(id, 1); // skips citra and pays budi
-        assertEq(gift.refundsLeft(id), 1);
-        assertEq(_balance(usd, budi), START);
-        assertEq(_balance(usd, ani), START - 50e6);
+        gift.refundMany(id, 1); // ani gave first
+        assertEq(gift.refundsLeft(id), 2);
+        assertEq(_balance(usd, ani), START);
+        assertEq(_balance(usd, budi), START - 30e6);
         gift.refundMany(id, 5);
         assertEq(gift.refundsLeft(id), 0);
-        assertEq(_balance(usd, ani), START);
-        assertEq(_balance(usd, citra), START);
+        assertEq(_balance(usd, budi), START);
+        assertEq(_balance(usd, citra), START); // already paid, and not paid twice
         vm.expectRevert(HushareGift.NothingToRefund.selector);
         gift.refundMany(id, 5);
     }
@@ -346,6 +346,43 @@ contract HushareGiftTest is TestFhevm {
         assertEq(_balance(usd, ani), START);
     }
 
+    /// A feed that is never updated again must not lock gifts, whichever stock it belongs to.
+    function test_whenAFeedShutsDown_giftsPayOutDollars() public {
+        vm.warp(30 days);
+        uint256 id = _create(1, 1 days);
+        _give(ani, id, 50e6);
+        bytes memory signature = _sign(id, maya);
+        _setPrice(2, 400e8, block.timestamp - 7 days);
+        _expectNoPrice(id, signature); // could still be a long holiday
+
+        _setPrice(2, 400e8, block.timestamp - 7 days - 1);
+        gift.claim(id, maya, signature);
+        assertEq(_balance(usd, maya), 50e6);
+        assertFalse(FHE.isInitialized(stock[1].confidentialBalanceOf(maya)));
+        assertEq(gift.claimCount(), 0); // none of it is the owner's to collect
+        vm.expectRevert(HushareGift.GiftNotOpen.selector);
+        gift.claim(id, maya, signature);
+    }
+
+    /// Empty contributions cost a stranger gas, but must not push real givers out of the queue.
+    function test_spamCannotDelayTheRefundOfRealGivers() public {
+        disableHCULimits();
+        uint256 id = _create(1, 1 days);
+        _give(ani, id, 50e6);
+        _give(budi, id, 30e6);
+        for (uint256 i; i < 8; ++i) {
+            address spammer = _user(string.concat("spam", vm.toString(i)));
+            usd.wrap(spammer, 1);
+            _give(spammer, id, 0);
+        }
+        vm.prank(ani);
+        gift.cancel(id);
+        gift.refundMany(id, 2);
+        assertEq(_balance(usd, ani), START);
+        assertEq(_balance(usd, budi), START);
+        assertEq(gift.refundsLeft(id), 8);
+    }
+
     function test_pauseStopsNewMoney_butNeverTheWayOut() public {
         uint256 opened = _create(1, 1 days);
         uint256 cancelled = _create(1, 1 days);
@@ -457,6 +494,7 @@ contract HushareGiftTest is TestFhevm {
         _expectBadConfig(new IERC7984[](0), new IPriceFeed[](0), 1 hours);
         _expectBadConfig(new IERC7984[](5), new IPriceFeed[](5), 1 hours);
         _expectBadConfig(one, feed, 0);
+        _expectBadConfig(one, feed, 7 days);
         one[0] = usd;
         _expectBadConfig(one, feed, 1 hours);
         one[0] = new ConfidentialToken(new MockERC20("Two decimals", "T", 2), "T", "T");
