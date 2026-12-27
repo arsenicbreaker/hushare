@@ -5,6 +5,7 @@ Patungan kado saham dengan nominal, total, dan jenis saham yang terenkripsi. Tra
 | Dokumen | Isi |
 | --- | --- |
 | [AUDIT.md](AUDIT.md) | Celah di blueprint awal, perbaikan, dan yang masih terbuka |
+| [DEPLOY.md](DEPLOY.md) | Cara memasang situs di server, termasuk login Google |
 | [TESTNET.md](TESTNET.md) | Alamat kontrak di BSC testnet dan bukti tes tiap transaksi |
 | [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md) | Audit smart contract: temuan, perbaikan, hak pemilik, dan yang masih terbuka |
 | [UIUX-AUDIT.md](UIUX-AUDIT.md) | Temuan UI/UX per layar, perbaikan, dan yang masih terbuka |

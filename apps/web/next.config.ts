@@ -27,6 +27,9 @@ const connect = [
 
 /** Google and email login: Privy keeps the login wallet in a frame of its own. */
 const privy = process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "https://auth.privy.io" : null;
+if (!privy) {
+  console.warn("Google and email login is OFF: NEXT_PUBLIC_PRIVY_APP_ID was not set in apps/web for this build. See docs/DEPLOY.md.");
+}
 if (privy) connect.push(privy, "https://*.rpc.privy.systems");
 
 const csp = [

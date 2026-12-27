@@ -70,7 +70,7 @@ Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chr
 1. Create a new wallet for testing only and get tBNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet).
 2. Copy `packages/contracts/.env.example` to `packages/contracts/.env`, add the key, and run `npm run deploy:testnet`. A simulation estimated about 0.0022 tBNB.
 3. Commit the new `packages/contracts/deployments/97.json`. The app reads its addresses from there.
-4. Host `apps/web` with the variables in `apps/web/.env.example`. On Vercel, set the root directory to `apps/web`. `DATABASE_URL` (Postgres) is required there. Behind Cloudflare, set `CLIENT_IP_HEADER=cf-connecting-ip`, or all visitors can end up sharing one daily limit.
+4. Host `apps/web` with the variables in `apps/web/.env.example`. Set them before the build, because `NEXT_PUBLIC_*` values are written into the site. Step by step in [docs/DEPLOY.md](docs/DEPLOY.md) (Indonesian). On Vercel, set the root directory to `apps/web`. `DATABASE_URL` (Postgres) is required there. Behind Cloudflare, set `CLIENT_IP_HEADER=cf-connecting-ip`, or all visitors can end up sharing one daily limit.
 5. Keep more than 0.02 tBNB (at 0.1 gwei) in the sponsor wallet. Below that the app takes no new accounts, so existing gifts can still be opened.
 
 ## Status and limits
