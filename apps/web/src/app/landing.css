@@ -13,7 +13,7 @@
 
 .site-top { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid transparent; }
 .site-top > .wide { display: flex; align-items: center; gap: 10px; min-height: 76px; padding-top: env(safe-area-inset-top); }
-.site-top .button { min-height: 40px; padding: 8px 17px; font-size: 15px; }
+.site-top .button { min-height: 40px; padding: 8px 17px; font-size: 15px; white-space: nowrap; }
 .site-nav { margin: 0 auto 0 26px; }
 .nav-all { display: none; }
 .nav-items { display: flex; align-items: center; gap: 4px; }

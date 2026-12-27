@@ -10,7 +10,7 @@ import { Questions, TOPICS } from "@/components/questions";
 import { SiteNav } from "@/components/site-nav";
 import { Toy, type ToyName } from "@/components/toy";
 import { StockMark } from "@/components/ui";
-import { PRIVY_APP_ID } from "@/lib/config";
+import { PRIVY_APP_ID, SITE_URL } from "@/lib/config";
 import testnet from "../../../../packages/contracts/deployments/97.json";
 import { DESIGNS } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
@@ -31,7 +31,7 @@ const Phone = ({ shots, end }: { shots: Shot[]; end?: boolean }) => (
 
 const SCAN = "https://testnet.bscscan.com/address/";
 const CODE = "https://github.com/arsenicbreaker/hushare";
-const SHARE = `https://x.com/intent/post?text=${encodeURIComponent("Gift stocks together, quietly. Hushare is a private group gift on BNB Chain.")}`;
+const SHARE = `https://x.com/intent/post?text=${encodeURIComponent("Gift stocks together, quietly. Hushare is a private group gift on BNB Chain.")}&url=${encodeURIComponent(SITE_URL)}`;
 
 const MENUS = [
   {
@@ -140,9 +140,11 @@ export default function Landing() {
         <div className="wide">
           <Logo href="/" />
           <SiteNav menus={MENUS} share={SHARE} />
-          <Link href="/app/login" className="button small cream">
-            Log in
-          </Link>
+          {PRIVY_APP_ID && (
+            <Link href="/app/login" className="button small cream">
+              Log in
+            </Link>
+          )}
           <Link href="/app" className="button small dark">
             Open the app
           </Link>

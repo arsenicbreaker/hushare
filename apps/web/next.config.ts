@@ -50,6 +50,7 @@ const config: NextConfig = {
     NEXT_PUBLIC_CHAIN_ID: chainId,
     NEXT_PUBLIC_DEPLOYMENT: existsSync(file) ? JSON.stringify(JSON.parse(readFileSync(file, "utf8"))) : "",
   },
+  poweredByHeader: false,
   transpilePackages: ["@hushare/shared"],
   serverExternalPackages: ["@electric-sql/pglite"],
   turbopack: { root: path.join(process.cwd(), "../..") },
@@ -65,6 +66,8 @@ const config: NextConfig = {
       headers: [
         { key: "Content-Security-Policy", value: csp },
         { key: "Referrer-Policy", value: "no-referrer" },
+        // Browsers ignore this on http://localhost.
+        { key: "Strict-Transport-Security", value: "max-age=31536000" },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "X-Content-Type-Options", value: "nosniff" },
       ],

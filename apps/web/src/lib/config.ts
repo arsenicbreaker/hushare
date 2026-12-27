@@ -37,5 +37,8 @@ export const explorer = (kind: "tx" | "address", value: string) =>
 /** Extra gas on top of an estimate, because someone else's transaction can land first and change the cost. */
 export const withRoom = (gas: bigint) => (gas * 13n) / 10n;
 
+/** The public address, for links that leave the site. */
+export const SITE_URL = "https://hushare.web.id";
+
 /** Public by design. Without it the app works as before, only without Google and email login. */
 export const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || null;
