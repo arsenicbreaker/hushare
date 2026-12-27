@@ -282,7 +282,6 @@ test("wrapping stops at the amount when it is more than the balance", async ({ b
   await ani.getByRole("option", { name: "3 days" }).click();
   await expect(within).toHaveText("3 days");
   await within.press("ArrowDown");
-  await expect(ani.getByRole("option", { name: "3 days" })).toBeVisible();
   await within.press("End");
   await within.press("Enter");
   await expect(within).toHaveText("4 weeks");

@@ -118,7 +118,7 @@ Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya 
 
 Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
 
-**Menu.** Di ponsel berupa kapsul di bawah: Home, Gifts, tombol tambah buat bikin kado, Wallet, Account. Di layar 760 px ke atas menunya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel. Halaman perkenalan (`/`) punya kepala sendiri tanpa menu aplikasi.
+**Menu.** Di ponsel berupa kapsul di bawah (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Di layar 760 px ke atas menunya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel. Halaman perkenalan (`/`) punya kepala sendiri tanpa menu aplikasi.
 
 **Pembuka dan tur.** Membuka `/app` menampilkan Hush di layar violet sebentar. Orang yang belum punya akun lalu melihat empat slide (Next, Next, Next, Get started) dengan satu karakter tiap slide. Slide bisa digeser atau dilewati dengan "Skip", dan tampil sekali per tab.
 
@@ -128,7 +128,7 @@ Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
 
 | Halaman | Yang pertama terlihat |
 | --- | --- |
-| Perkenalan (`/`) | "Gift stocks together, quietly", tombol "Wrap a gift", Hush dan teman-temannya |
+| Perkenalan (`/`) | "Gift stocks together, quietly", tombol "Wrap a gift", Hush dan teman-temannya. Di bawahnya: ubin fitur, layar aplikasi asli, cara kerja, cerita, detail, ide ucapan, tanya jawab. Gayanya di `landing.css`, layarnya di `public/screens` |
 | Tur pembuka | "Wrap a stock" dan tombol "Next" |
 | Pintu masuk aplikasi | "Welcome to Hushare", tiga cara masuk |
 | Home | Kado yang menunggu, saldo tertutup, ubin "Wrap a gift" |

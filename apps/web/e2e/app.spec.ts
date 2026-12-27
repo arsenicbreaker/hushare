@@ -11,7 +11,7 @@ const enter = async (page: Page) => {
 test("the landing page is separate and leaves nothing behind", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Gift stocks together");
-  await expect(page.getByRole("link", { name: "Wallet" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Wallet", exact: true })).toHaveCount(0);
   expect(await stored(page)).toEqual([]);
   await page.getByRole("link", { name: "Open the app" }).first().click();
   await page.getByRole("button", { name: "Skip" }).click();

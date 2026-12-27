@@ -135,11 +135,13 @@ export function Select<T extends string | number>({
         aria-labelledby={labelId}
         className={`menu${isOpen ? " is-placed" : ""}`}
         style={place ?? undefined}
+        // Before it opens, because the toggle event comes later and would undo a quick key press.
+        onBeforeToggle={(event) => {
+          if (event.newState === "open") setActive(chosen);
+        }}
         onToggle={(event) => {
-          if (event.newState === "open") {
-            setActive(chosen);
-            open();
-          } else setPlace(null);
+          if (event.newState === "open") open();
+          else setPlace(null);
         }}
       >
         {options.map((option, i) => (
