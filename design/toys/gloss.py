@@ -56,7 +56,7 @@ def shoot(name, draft):
     far = 24; a = v["tiltDown"]
     c.location = (x, -math.cos(a) * far, y + math.sin(a) * far); t = c.constraints.new("TRACK_TO"); t.target = AIM; t.track_axis = "TRACK_NEGATIVE_Z"; t.up_axis = "UP_Y"
     cam.sensor_fit = "VERTICAL"; cam.angle = 2 * math.atan(v["h"] / 2 / far)
-    s.render.engine = "CYCLES"; s.cycles.samples = 24 if draft else 72; s.cycles.use_denoising = True; s.cycles.max_bounces = 6; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = 0.03
+    s.render.engine = "CYCLES"; s.cycles.samples = 24 if draft else 20 if name.startswith("live-") else 72; s.cycles.use_denoising = True; s.cycles.max_bounces = 6; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = 0.03
     s.render.film_transparent = True; s.view_settings.view_transform = "Standard"; s.view_settings.look = "None"
     s.render.resolution_x = v["px"]; s.render.resolution_y = round(v["px"] * v["h"] / v["w"]); s.render.resolution_percentage = 60 if draft else 100
     s.render.image_settings.file_format = "PNG"; s.render.image_settings.color_mode = "RGBA"; s.render.filepath = HERE + name + ".png"

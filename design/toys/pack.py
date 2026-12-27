@@ -2,12 +2,12 @@
 import json, sys
 from PIL import Image, ImageChops
 P = sys.argv[1] + "/public/"
-SHADOW = (51, 25, 159)
+SHADOW = (58, 52, 70)
 
 def put(im, name, q=88): im.save(P + name, quality=q, method=6)
 
 def o(n):
-    """The render, with its grey floor shadow made violet, lighter, and gone before the edge of the picture."""
+    """The render, with its floor shadow made lighter and gone before the edge of the picture."""
     im = Image.open(f"out/{n}.png").convert("RGBA")
     alpha = im.getchannel("A")
     solid = alpha.point(lambda a: 255 if a > 235 else 0)
@@ -30,6 +30,15 @@ def card(n):
     return flat.convert("RGB").resize((960, 496), Image.LANCZOS)
 
 for n in ["cast", "trio", "hush-hi", "hush-shh", "hush-yay", "hush-look", "hush-wrap", "givers", "opens", "jump", "mail", "gift", "star", "heart", "coin", "coin-mint"]: put(o(n), f"toys/{n}.webp")
+def strip(n, frames=7):
+    """The frames of a moving toy beside each other."""
+    ims = [o(f"live-{n}-{i}") for i in range(frames)]
+    w, h = ims[0].size
+    whole = Image.new("RGBA", (w * frames, h))
+    for i, im in enumerate(ims): whole.paste(im, (w * i, 0))
+    put(whole, f"toys/live-{n}.webp", 82)
+
+for n in ["cast", "trio", "hush-hi", "hush-shh", "hush-yay", "hush-look", "hush-wrap", "jump", "mail"]: strip(n)
 for n in ["gift-base", "gift-lid"]: put(o(n), f"{n}.webp")
 c = Image.new("RGBA", (1600, 400))
 for i, n in enumerate(["apple", "nvidia", "tesla", "microsoft"]): c.paste(o("stock-" + n), (400 * i, 0))

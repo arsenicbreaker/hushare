@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 import { CardArt } from "@/components/card";
 import { Disclaimer } from "@/components/disclaimer";
 import { Icon, IconTile, type IconName } from "@/components/icons";
+import { Live, type LiveName } from "@/components/live";
 import { Logo } from "@/components/logo";
 import { Questions, TOPICS } from "@/components/questions";
+import { SiteNav } from "@/components/site-nav";
 import { Toy, type ToyName } from "@/components/toy";
 import { StockMark } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
@@ -19,14 +21,74 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 /** Pictures of the app itself. The words beside them say what matters, so screen readers skip them. */
 type Shot = "stock" | "chip" | "yours" | "card" | "handle" | "proof" | "welcome" | "home" | "gifts";
 
-const Phone = ({ shot, end }: { shot: Shot; end?: boolean }) => (
+const Phone = ({ shots, end }: { shots: Shot[]; end?: boolean }) => (
   <div className={end ? "phone end" : "phone"} aria-hidden>
-    <img src={`/screens/${shot}.webp`} alt="" width="640" height="1313" loading="lazy" />
+    {shots.map((shot) => (
+      <img key={shot} src={`/screens/${shot}.webp`} alt="" width="640" height="1313" loading="lazy" />
+    ))}
   </div>
 );
 
-const LEFT: ToyName[] = ["star", "coin", "heart", "coin-mint", "star"];
-const RIGHT: ToyName[] = ["coin-mint", "star", "heart", "coin", "star"];
+const SCAN = "https://testnet.bscscan.com/address/";
+const CODE = "https://github.com/arsenicbreaker/hushare";
+const SHARE = `https://x.com/intent/post?text=${encodeURIComponent("Gift stocks together, quietly. Hushare is a private group gift on BNB Chain.")}`;
+
+const MENUS = [
+  {
+    name: "Developers",
+    items: [
+      { name: "Gift contract", text: "Read it on BscScan", href: SCAN + testnet.gift },
+      { name: "Handle registry", text: "Names that receive gifts", href: SCAN + testnet.registry },
+      { name: "Source code", text: "The project on GitHub", href: CODE },
+    ],
+  },
+  {
+    name: "Resources",
+    items: [
+      { name: "How it works", text: "Wrap, chip in, unwrap", href: "#how" },
+      { name: "Privacy", text: "What stays hidden", href: "#privacy" },
+      { name: "Help", text: "Every question answered", href: "/app/help" },
+    ],
+  },
+];
+
+type Shape = `${"spark" | "dot"} ${"sun" | "clay" | "mint" | "sky" | "coral"}`;
+/** What floats beside the words: a picture or a flat shape, how far it is from the words and from the top, its size and its lean. */
+type Bit = [what: ToyName | Shape | `stock-${number}`, x: number, y: number, size: number, lean?: number];
+
+const LEFT: Bit[] = [
+  ["spark sun", 128, 38, 26, 10],
+  ["coin", 256, 42, 76, -14],
+  ["star", 54, 76, 62, 12],
+  ["dot mint", 330, 98, 30],
+  ["spark clay", 196, 98, 20],
+  ["stock-1", 24, 176, 66, 10],
+  ["spark clay", 118, 168, 18, 20],
+  ["heart", 66, 268, 74, -10],
+  ["dot clay", 40, 372, 20],
+  ["coin-mint", 88, 396, 64, 12],
+  ["spark sun", 24, 440, 24, -8],
+  ["dot sky", 156, 478, 26],
+  ["stock-2", 62, 506, 60, -8],
+  ["star", 204, 536, 46, -16],
+  ["dot coral", 288, 520, 40],
+  ["spark clay", 148, 560, 26, 14],
+];
+const RIGHT: Bit[] = [
+  ["spark sun", 170, 28, 24],
+  ["stock-0", 44, 74, 64, -10],
+  ["spark clay", 30, 176, 22, 14],
+  ["heart", 304, 276, 48, 12],
+  ["dot mint", 112, 40, 20],
+  ["dot sky", 20, 246, 24],
+  ["coin", 40, 320, 70, 14],
+  ["star", 316, 206, 52, 16],
+  ["dot clay", 128, 330, 18],
+  ["stock-3", 48, 448, 66, 8],
+  ["spark clay", 134, 536, 24],
+  ["dot coral", 24, 546, 22],
+  ["spark sun", 330, 560, 22, 10],
+];
 
 const MENU: { icon: IconName; name: string; text: string }[] = [
   { icon: "gift", name: "Wrap", text: "Pick a stock and write a card for someone." },
@@ -35,16 +97,16 @@ const MENU: { icon: IconName; name: string; text: string }[] = [
   { icon: "wallet", name: "Keep", text: "What you open stays in your own account." },
 ];
 
-const THREE_WAYS: { shot: Shot; icon: IconName; name: string }[] = [
-  { shot: "stock", icon: "gift", name: "Wrap" },
-  { shot: "chip", icon: "people", name: "Chip in" },
-  { shot: "yours", icon: "check", name: "Unwrap" },
+const THREE_WAYS: { shots: Shot[]; icon: IconName; name: string }[] = [
+  { shots: ["stock", "card"], icon: "gift", name: "Wrap" },
+  { shots: ["chip"], icon: "people", name: "Chip in" },
+  { shots: ["yours"], icon: "check", name: "Unwrap" },
 ];
 
-const CONTROL: { shot: Shot; icon: IconName; name: string }[] = [
-  { shot: "welcome", icon: "person", name: "Easy start" },
-  { shot: "home", icon: "home", name: "Everything at hand" },
-  { shot: "gifts", icon: "gift", name: "All your gifts" },
+const CONTROL: { shots: Shot[]; icon: IconName; name: string }[] = [
+  { shots: ["welcome"], icon: "person", name: "Easy start" },
+  { shots: ["home"], icon: "home", name: "Everything at hand" },
+  { shots: ["gifts"], icon: "gift", name: "All your gifts" },
 ];
 
 const ABLE = [
@@ -77,32 +139,26 @@ export default function Landing() {
       <header className="site-top">
         <div className="wide">
           <Logo href="/" />
-          <nav aria-label="Main menu">
-            <a href="#how">How it works</a>
-            <a href="#privacy">Privacy</a>
-            <a href="#questions">Questions</a>
-          </nav>
-          <Link href="/app" className="button small">
+          <SiteNav menus={MENUS} share={SHARE} />
+          <Link href="/app/login" className="button small cream">
+            Log in
+          </Link>
+          <Link href="/app" className="button small dark">
             Open the app
           </Link>
         </div>
       </header>
       <main>
         <section className="hero">
-          <div className="side left" aria-hidden>
-            <Toy name="hush-hi" className="who" />
-            {LEFT.map((name, i) => (
-              <Toy key={i} name={name} className="bit" />
-            ))}
-          </div>
+          <Side className="left" bits={LEFT} live={["hush-hi"]} />
           <div className="hero-words">
             <h1>Gift stocks together, quietly.</h1>
             <p>Friends chip in for one stock gift. Nobody sees who gave how much, or what is inside, until it is opened.</p>
             <div className="hero-buttons">
-              <Link href="/app/create" className="button">
+              <Link href="/app/create" className="button dark">
                 <Icon name="gift" size={22} /> Wrap a gift
               </Link>
-              <a href="#how" className="button quiet">
+              <a href="#how" className="button cream">
                 See how it works
               </a>
             </div>
@@ -110,14 +166,8 @@ export default function Landing() {
               {PRIVY_APP_ID ? "Log in with Google or email. " : ""}New accounts get $500 of demo dollars.
             </p>
           </div>
-          <div className="side right" aria-hidden>
-            <Toy name="jump" className="who" />
-            <Toy name="mail" className="who two" />
-            {RIGHT.map((name, i) => (
-              <Toy key={i} name={name} className="bit" />
-            ))}
-          </div>
-          <Toy name="cast" className="hero-cast" />
+          <Side className="right" bits={RIGHT} live={["jump", "mail"]} />
+          <Live name="cast" className="hero-cast" />
         </section>
 
         <section className="wide part" id="how">
@@ -153,14 +203,25 @@ export default function Landing() {
                 <Icon name="undo" size={26} />
                 <span>
                   Back to you
-                  <b>$25.00</b>
+                  <b className="reel">
+                    <span>$25.00</span>
+                    <span>$10.00</span>
+                    <span>$40.00</span>
+                  </b>
                 </span>
               </div>
             </Tile>
             <Tile name="Fun" text="A card, a box and a proper unwrapping." className="bleed">
               <div className="toy-row">
-                {(["gift", "star", "hush-yay", "heart", "gift"] as const).map((name, i) => (
-                  <Toy key={i} name={name} lazy />
+                {[0, 1].map((copy) => (
+                  <div key={copy}>
+                    <Toy name="gift" lazy />
+                    <StockMark index={1} />
+                    <Live name="hush-yay" lazy />
+                    <Toy name="heart" lazy />
+                    <StockMark index={0} />
+                    <Toy name="star" lazy />
+                  </div>
                 ))}
               </div>
             </Tile>
@@ -181,11 +242,10 @@ export default function Landing() {
         </section>
 
         <Split
-          tag="Personal"
           tone="sun"
           title="A real present, not a transfer."
           text="Pick a stock, a card and a few kind words. The person who opens the gift is the first to read them."
-          scene={<Phone shot="card" />}
+          scene={<Phone shots={["card"]} />}
           link={{ href: "/app/create", art: <CardArt design={DESIGNS[0]!.id} />, title: "Make a card", text: "It takes about a minute" }}
         >
           <ul className="points">
@@ -199,22 +259,20 @@ export default function Landing() {
 
         <Split
           flip
-          tag="Simple"
           tone="mint"
           title="Send it to an @handle."
           text="Friends type your handle and the gift shows up on your home screen. A handle is public, but it does not show your wallet address."
-          scene={<Phone shot="handle" />}
+          scene={<Phone shots={["handle"]} />}
           link={{ href: "/app/handle", art: <Toy name="mail" lazy />, title: "Pick your handle", text: "Before someone else does" }}
         >
           <Points icon="check" items={["Only you can open it", "No long addresses", "Shows up by itself", "Links work too"]} />
         </Split>
 
         <Split
-          tag="Open"
           tone="sky"
           title="See what the public sees."
           text="Every gift has a page with exactly what the chain stores. You read your own part there. Everyone else sees long codes."
-          scene={<Phone shot="proof" />}
+          scene={<Phone shots={["proof"]} />}
         >
           <Points icon="eye" items={["The number of givers", "The deadline", "Wallet addresses", "Never the amounts"]} />
         </Split>
@@ -222,11 +280,11 @@ export default function Landing() {
         <Split
           flip
           id="privacy"
-          tag="Private"
           tone="violet"
           title="Hush keeps the secret."
           text="Amounts, totals and stocks are encrypted, and the contracts do the maths without opening them. Opening a gift sends five transfers that look the same, and only the recipient can tell which one counts."
-          scene={<Toy name="hush-shh" className="big-hush" lazy />}
+          bare
+          scene={<Live name="hush-shh" className="big-hush" lazy />}
         >
           <Points icon="check" items={["Hidden amounts", "Hidden stock", "Hidden total", "Your own keys"]} />
         </Split>
@@ -236,13 +294,12 @@ export default function Landing() {
         <section className="wide part">
           <h2>Good to know</h2>
           <div className="stories">
-            <Story href="/app/help" art={<Toy name="hush-look" lazy />} tone="sky" title="What Hushare does not hide">
+            <Story href="/app/help" art={<Live name="hush-look" lazy />} title="What Hushare does not hide">
               Wallet addresses, the number of givers and the time are public on any blockchain. We say so before you put money in.
             </Story>
             <Story
-              href={`https://testnet.bscscan.com/address/${testnet.gift}`}
-              art={<Toy name="hush-wrap" lazy />}
-              tone="sun"
+              href={SCAN + testnet.gift}
+              art={<Live name="hush-wrap" lazy />}
               title="Live on BSC testnet"
             >
               The contracts run in the open with mock stocks. Look them up yourself. They have not been audited by outsiders yet.
@@ -312,11 +369,11 @@ export default function Landing() {
             <div>
               <h2>Whose birthday is next?</h2>
               <p>Wrap a stock, call your friends, and keep it quiet.</p>
-              <Link href="/app/create" className="button">
-                Wrap a gift <Icon name="arrow" size={20} />
+              <Link href="/app/create" className="button dark">
+                Wrap a gift
               </Link>
             </div>
-            <Toy name="trio" lazy />
+            <Live name="trio" lazy />
           </div>
         </section>
       </main>
@@ -324,13 +381,29 @@ export default function Landing() {
         <div className="wide">
           <img src="/logo-mark.svg" alt="" width="40" height="40" />
           <Links title="App" links={[["Open the app", "/app"], ["Wrap a gift", "/app/create"], ["Pick a handle", "/app/handle"]]} />
-          <Links title="Learn" links={[["How it works", "#how"], ["Privacy", "#privacy"], ["Help", "/app/help"]]} />
-          <Links title="Contracts" links={[["Gifts", `https://testnet.bscscan.com/address/${testnet.gift}`], ["Handles", `https://testnet.bscscan.com/address/${testnet.registry}`]]} />
+          <Links title="Resources" links={[["How it works", "#how"], ["Privacy", "#privacy"], ["Help", "/app/help"], ["Share on X", SHARE]]} />
+          <Links title="Developers" links={[["Gift contract", SCAN + testnet.gift], ["Handle registry", SCAN + testnet.registry], ["Source code", CODE]]} />
           <div className="legal">
             <Disclaimer />
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function Side({ className, bits, live }: { className: "left" | "right"; bits: Bit[]; live: LiveName[] }) {
+  const edge = className === "left" ? "right" : "left";
+  return (
+    <div className={`side ${className}`} aria-hidden>
+      {bits.map(([what, x, y, size, lean = 0], i) => (
+        <span key={i} className={what.includes(" ") ? `bit ${what}` : "bit"} style={{ [edge]: x, top: y, width: size, rotate: `${lean}deg` }}>
+          {what.startsWith("stock") ? <StockMark index={Number(what.slice(-1))} /> : !what.includes(" ") && <Toy name={what as ToyName} />}
+        </span>
+      ))}
+      {live.map((name) => (
+        <Live key={name} name={name} className={`who ${name}`} />
+      ))}
     </div>
   );
 }
@@ -347,15 +420,15 @@ function Tile({ name, text, className, children }: { name: string; text: string;
   );
 }
 
-function Phones({ title, items }: { title: ReactNode; items: { shot: Shot; icon: IconName; name: string }[] }) {
+function Phones({ title, items }: { title: ReactNode; items: { shots: Shot[]; icon: IconName; name: string }[] }) {
   return (
     <section className="wide part">
       <h2>{title}</h2>
       <ul className="phones">
-        {items.map(({ shot, icon, name }, i) => (
-          <li key={shot}>
+        {items.map(({ shots, icon, name }, i) => (
+          <li key={name}>
             <div className="scene">
-              <Phone shot={shot} end={i === 1} />
+              <Phone shots={shots} end={i === 1} />
             </div>
             <span>
               <Icon name={icon} size={24} /> {name}
@@ -370,7 +443,7 @@ function Phones({ title, items }: { title: ReactNode; items: { shot: Shot; icon:
 function Split({
   id,
   flip,
-  tag,
+  bare,
   tone,
   title,
   text,
@@ -380,7 +453,8 @@ function Split({
 }: {
   id?: string;
   flip?: boolean;
-  tag: string;
+  /** The picture stands on the page itself, without a tile. */
+  bare?: boolean;
   tone: "sun" | "mint" | "sky" | "violet";
   title: string;
   text: string;
@@ -389,12 +463,11 @@ function Split({
   children: ReactNode;
 }) {
   return (
-    <section className={flip ? "wide split flip" : "wide split"} id={id}>
-      <div className={`scene ${tone}`} aria-hidden>
+    <section className={`wide split tone-${tone}${flip ? " flip" : ""}`} id={id}>
+      <div className={bare ? "scene bare" : "scene"} aria-hidden>
         {scene}
       </div>
       <div className="split-words">
-        <span className="tag">{tag}</span>
         <h2>{title}</h2>
         <p>{text}</p>
         {children}
@@ -422,9 +495,9 @@ const Points = ({ icon, items }: { icon: IconName; items: string[] }) => (
   </ul>
 );
 
-const Story = ({ href, art, tone, title, children }: { href: string; art: ReactNode; tone: string; title: string; children: ReactNode }) => (
+const Story = ({ href, art, title, children }: { href: string; art: ReactNode; title: string; children: ReactNode }) => (
   <Link href={href} className="story">
-    <span className={`scene ${tone}`} aria-hidden>
+    <span className="scene" aria-hidden>
       {art}
     </span>
     <h3>{title}</h3>
@@ -449,7 +522,10 @@ const Marquee = ({ notes, reverse }: { notes: typeof NOTES; reverse?: boolean })
       <ul key={String(isCopy)} aria-hidden={isCopy}>
         {notes.map(([note, design]) => (
           <li key={note}>
-            <CardArt design={DESIGNS[design]!.id} />
+            <span>
+              <CardArt design={DESIGNS[design]!.id} />
+              <b>{DESIGNS[design]!.label}</b>
+            </span>
             {note}
           </li>
         ))}

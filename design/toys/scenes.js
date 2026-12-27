@@ -34,4 +34,22 @@ window.scenes = {
   "coin-mint": () => shoot([at(coin(C.mint), 0, 1, 0, -0.45, -0.1)], { w: 1.05, h: 1.05, y: 1, px: 220, ground: false }),
   ...Object.fromEntries([["apple", C.lilac], ["nvidia", C.mint], ["tesla", C.coral], ["microsoft", C.sky]].map(([n, rim]) => [`stock-${n}`, () => shoot([at(stock(n, rim), 0, 2, 0, -0.28)], { w: 2.4, h: 2.4, y: 2, px: 400, tiltDown: 0.08, ground: false })])),
 };
+/** Moving toys. `k` swings from -1 to 1 over the frames, and the page plays them forth and back. */
+export const FRAMES = 7;
+const moving = {
+  cast: (k) => [[
+    at(ani({ mood: "happy", armL: { a: -2.5 + 0.3 * k }, armR: { a: 0.35 + 0.1 * k } }), -3.6, 0, 0, 0.25, 0.03 * k), at(budi({ armR: { a: 0.4 - 0.15 * k }, armL: { a: -0.3 - 0.15 * k }, tilt: -0.06 * k }), -1.95, 0, -0.3, 0.12, -0.03 * k),
+    at(hush({ armR: { a: 2.4 + 0.35 * k }, armL: { a: -0.6 + 0.15 * k } }), 0.1, 0, 0.5, -0.05, -0.035 * k), at(citra({ armL: { a: -0.45 + 0.15 * k }, armR: { a: 0.4 + 0.15 * k }, tilt: 0.06 * k }), 2.3, 0, -0.3, -0.15, 0.03 * k), at(maya({ mood: "wink", armR: { a: 2.55 - 0.3 * k } }), 3.95, 0, 0, -0.25, -0.03 * k),
+  ], { w: 11.6, h: 4, y: 1.6, x: 0.3, px: 1400 }],
+  trio: (k) => [[at(ani({ mood: "happy", armL: { a: -2.6 + 0.3 * k } }), -1.75, 0, 0, 0.25, 0.035 * k), at(hush({ armR: { a: 0.7 + 0.25 * k }, armL: { a: -0.7 + 0.25 * k } }), 0.05, 0.06 + 0.06 * k, 0.6, 0, -0.03 * k), at(citra({ armR: { a: 2.6 + 0.3 * k }, tilt: -0.05 * k }), 1.85, 0, 0, -0.2, 0.035 * k)], { w: 6.5, h: 3.9, y: 1.6, x: 0.15, px: 900 }],
+  "hush-hi": (k) => [[at(hush({ mood: "wink", armR: { a: 2.25 + 0.4 * k }, armL: { a: -0.7 - 0.25 * k }, legL: { f: 0.25 * k }, legR: { f: -0.25 * k } }), 0, 0.12 - 0.06 * k, 0, -0.22 + 0.05 * k, -0.06 * k)], { w: 4, h: 3.9, y: 1.6, x: 0.1, px: 720 }],
+  "hush-shh": (k) => [[at(hush({ shh: true, armL: { a: -0.5 - 0.12 * k } }), 0, 0.22 + 0.16 * k, 0, -0.12, 0.02 * k), at(star(C.sun, 0.2), -1.55, 2.6 - 0.12 * k, 0, 0.3, 0.2 + 0.2 * k), at(heart(C.pink, 0.2), 1.6, 2.4 + 0.12 * k, 0, -0.3, -0.15 * k)], { w: 4, h: 4, y: 1.7, px: 760 }],
+  "hush-yay": (k) => [[at(hush({ mood: "happy", armL: { a: -2.35 - 0.3 * k }, armR: { a: 2.35 + 0.3 * k }, legL: { a: -0.3 - 0.15 * k }, legR: { a: 0.3 + 0.15 * k } }), 0, 0.4 + 0.3 * k, 0, 0.12, 0.04 * k)], { w: 3.9, h: 4.6, y: 2.05, px: 480 }],
+  "hush-look": (k) => [[at(hush({ armR: { a: 1.7 + 0.1 * k, f: 0.4 }, legL: { f: 0.15 * k }, legR: { f: -0.15 * k } }), -0.3 + 0.08 * k, 0, 0, 0.1 + 0.08 * k, -0.03 * k), at(lens(), 1.55 + 0.16 * k, 1.95 + 0.1 * k, 0.5, -0.2, -0.45 - 0.1 * k)], { w: 4.9, h: 3.8, y: 1.55, x: 0.2, px: 760 }],
+  "hush-wrap": (k) => [[at(hush({ mood: "happy", armL: { a: -0.3, f: 1.2 + 0.2 * k }, armR: { a: 0.9 + 0.2 * k } }), -0.75, 0, -0.2, 0.25, 0.025 * k), at(present({ s: 1.05 }), 1.15, 0, 0.7, -0.5), at(stock("nvidia", C.sun), 1.05, 2.45 + 0.13 * k, 0.6, -0.3 + 0.3 * k, 0.15, 0.42), at(stock("apple", C.mint), 2.05, 2.1 - 0.13 * k, 0.4, -0.4 - 0.3 * k, -0.15, 0.36)], { w: 5.2, h: 4, y: 1.6, x: 0.25, px: 800 }],
+  jump: (k) => [[at(ani({ mood: "happy", armL: { a: -2.35 - 0.35 * k }, armR: { a: 2.35 + 0.35 * k }, legL: { a: -0.15 - 0.22 * k }, legR: { a: 0.12 + 0.2 * k, f: -0.3 - 0.3 * k } }), 0, 0.4 + 0.36 * k, 0, 0.35, -0.06), at(coin(), -1.3, 2.9 - 0.15 * k, 0.3, 0.5 + 0.35 * k, 0.2, 0.8), at(coin(C.mint), 1.4, 2.7 + 0.15 * k, 0, -0.5 - 0.35 * k, 0, 0.8)], { w: 4.4, h: 4.3, y: 1.95, x: 0.1, px: 520 }],
+  mail: (k) => [[at(budi({ mood: "wink", armR: { a: 2.2 + 0.22 * k }, armL: { a: -0.35 - 0.2 * k }, tilt: 0.07 * k, legL: { f: 0.2 * k }, legR: { f: -0.2 * k } }), -0.4, 0.03, 0, 0.25, 0.03 * k), at(envelope(), 1.15 - 0.1 * k, 2.15 + 0.17 * k, 0.2, -0.2, 0.15 + 0.14 * k, 0.85)], { w: 3.9, h: 3.8, y: 1.6, x: 0.25, px: 560 }],
+};
+for (const [name, pose] of Object.entries(moving))
+  for (let i = 0; i < FRAMES; i++) window.scenes[`live-${name}-${i}`] = () => shoot(...pose(-Math.cos((Math.PI * i) / (FRAMES - 1))));
 window.ready = 1;

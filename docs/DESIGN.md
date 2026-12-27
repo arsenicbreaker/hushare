@@ -1,27 +1,27 @@
 ---
 version: alpha
 name: Hushare
-description: Liquid glass dengan karakter 3D glossy yang imut, di atas latar gradasi ungu, pink, biru, dan kuning yang lembut.
+description: Karakter 3D glossy yang imut di atas warna solid, tanpa gradasi. Kaca buram cuma dipakai di menu yang melayang.
 colors:
   primary: "#4B2BD6"
   deep: "#33199F"
-  ground: "#F3EFFF"
+  ground: "#F6F5F1"
   ink: "#17141F"
-  soft: "#595270"
+  soft: "#5A5663"
   lilac: "#CFC2FF"
   sun: "#FFC22E"
   mint: "#7FE0BD"
   sky: "#8FD2FF"
-  control: "#857DA0"
+  control: "#878390"
   white: "#FFFFFF"
   bad: "#B3152A"
 typography:
   hero:
     fontFamily: Rubik
-    fontSize: 92px
-    fontWeight: 700
-    lineHeight: 0.98
-    letterSpacing: -0.045em
+    fontSize: 68px
+    fontWeight: 500
+    lineHeight: 1.12
+    letterSpacing: -0.035em
   title:
     fontFamily: Rubik
     fontSize: 34px
@@ -89,7 +89,7 @@ Sumbernya `apps/web/src/app/globals.css` per 27 Desember 2026. Yang belum ada di
 
 ## Overview
 
-Hushare terasa seperti mainan mengilap di balik kaca cair, buat ngasih kado. Bukan aplikasi trading, dan bukan aplikasi kripto gelap dengan warna neon.
+Hushare terasa seperti mainan mengilap di atas kertas polos, buat ngasih kado. Karakternya yang ramai, latarnya tenang. Bukan aplikasi trading, dan bukan aplikasi kripto gelap dengan warna neon.
 
 Tokoh utamanya **Hush**, yaitu logo Hushare yang punya wajah, tangan, dan kaki. Temannya Ani, Budi, Citra, dan Maya: manusia balok dengan kepala besar. Semuanya **glossy** seperti permen atau mainan vinil: pantulan cahaya yang tajam, tepi yang menyala, rambut pilin, dan kancing baju.
 
@@ -97,10 +97,10 @@ Satu layar punya satu pekerjaan utama. Cuma ada tema terang.
 
 ## Colors
 
-- **Violet** `#4B2BD6`: logo, tombol utama, ubin ikon, dan layar momen kado. **Deep** `#33199F` jadi warna bayangannya.
-- **Ground** `#F3EFFF`: latar. **Lilac** `#CFC2FF`: kartu saldo dan penanda yang belum aktif.
+- **Violet** `#4B2BD6`: logo, tombol utama, ubin ikon, dan layar momen kado. **Deep** `#33199F` jadi warna violet yang lebih gelap.
+- **Ground** `#F6F5F1`: latar aplikasi. Halaman perkenalan putih, dengan ubin `#F7F6F2`. **Lilac** `#CFC2FF`: kartu saldo dan penanda yang belum aktif.
 - **Sun** `#FFC22E`, **Mint** `#7FE0BD`, **Sky** `#8FD2FF`: bidang di belakang karakter. Sun juga jadi tombol utama di atas violet.
-- **Ink** `#17141F`: teks. **Soft** `#595270`: teks bantu. **Control** `#857DA0`: tepi kolom isian.
+- **Ink** `#17141F`: teks. **Soft** `#5A5663`: teks bantu. **Control** `#878390`: tepi kolom isian.
 - **Bad** `#B3152A`: kesalahan dan peringatan uang saja.
 
 Teks di atas Sun, Mint, Sky, dan Lilac selalu Ink. Status selalu punya kata, bukan warna saja.
@@ -109,7 +109,7 @@ Teks di atas Sun, Mint, Sky, dan Lilac selalu Ink. Status selalu punya kata, buk
 
 Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya dari server sendiri, jadi Google nggak menerima data pengunjung.
 
-- Judul memakai tebal 700 dengan jarak huruf rapat. Judul perkenalan mengecil dari 92 px sampai 46 px.
+- Judul memakai tebal 700 dengan jarak huruf rapat. Judul perkenalan memakai tebal 500, 68 px di desktop dan 44 px di ponsel.
 - Teks antarmuka memakai huruf kapital di awal kalimat saja.
 - Lebar paragraf maksimal 62 karakter.
 - Teks terkecil 13 px di bagian bawah halaman dan kode acak, serta 11 px di menu bawah.
@@ -118,7 +118,7 @@ Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya 
 
 Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
 
-**Menu.** Di ponsel berupa kapsul di bawah (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Di layar 760 px ke atas menunya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel. Halaman perkenalan (`/`) punya kepala sendiri tanpa menu aplikasi.
+**Menu.** Di ponsel berupa kapsul di bawah (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Di layar 760 px ke atas menunya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel. Halaman perkenalan (`/`) punya kepala sendiri: Developers, Resources, ikon X, "Log in", dan "Open the app". Di ponsel isinya masuk ke satu tombol menu.
 
 **Pembuka dan tur.** Membuka `/app` menampilkan Hush di layar violet sebentar. Orang yang belum punya akun lalu melihat empat slide (Next, Next, Next, Get started) dengan satu karakter tiap slide. Slide bisa digeser atau dilewati dengan "Skip", dan tampil sekali per tab.
 
@@ -140,7 +140,7 @@ Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
 
 ## Elevation & Depth
 
-Semua permukaan adalah kaca: putih bening atau berwarna, dengan garis terang di tepi atas (`--shine`), cahaya di dalam, dan bayangan lembut (`--lift`). Benda yang melayang (menu, dropdown, bagian bawah layar, kartu isi kado) juga memburamkan yang ada di belakangnya (`--frost`). Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
+Semua bidang memakai satu warna solid. Kartu berwarna putih dengan garis tepi tipis (`--shine`) dan bayangan kecil (`--lift`). Nggak ada gradasi, cahaya di dalam, atau bayangan berwarna. Benda yang melayang (menu, dropdown, kartu isi kado) sedikit tembus pandang dan memburamkan yang ada di belakangnya (`--frost`). Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
 
 Kalau orang mengaktifkan kurangi transparansi, kacanya jadi putih penuh.
 
@@ -153,6 +153,7 @@ Tombol, menu, dan pilihan kecil berbentuk pil. Kolom isian 20 px, kartu 26 sampa
 Satu momen besar: **tutup kotak terbang** (0,95 detik), lalu kartu berisi jumlah lembar naik dari dalam (0,9 detik). Mulai cuma setelah isi kado berhasil dibaca.
 
 - Gerak memakai kurva iOS `cubic-bezier(0.32, 0.72, 0, 1)`. Gelembung menu dan centang sedikit memantul.
+- Di halaman perkenalan semua karakter dan hiasan bergerak patah-patah seperti film boneka, sekitar 11 gambar per detik (`components/live.tsx`). Di aplikasi gambarnya masuk sekali lalu diam.
 - Layar langkah masuk dari kanan (0,42 detik). Tombol mengecil sedikit lalu memantul saat ditekan. Karakter melompat masuk, dan hiasan kecil jatuh saat kado terbuka.
 - Proses yang lama menampilkan nama tahap yang sedang berjalan. Jangan pakai persentase palsu.
 - Kalau `prefers-reduced-motion` aktif, semua ini dimatikan. Nggak ada suara.
@@ -173,7 +174,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 ## Components
 
-**Tombol.** Tinggi 54 px, versi kecil 46 px, berbentuk pil. Tombol utama kaca violet, tombol kedua kaca putih. Di atas violet, tombol utamanya Sun. Tombol mati saat proses berjalan, dan nama tahapnya tampil di atasnya.
+**Tombol.** Tinggi 54 px, versi kecil 46 px, berbentuk pil. Tombol utama violet, tombol kedua putih. Di halaman perkenalan tombolnya Ink dan krem. Di atas violet, tombol utamanya Sun. Tombol mati saat proses berjalan, dan nama tahapnya tampil di atasnya.
 
 **Karakter.** Dipasang lewat `Toy` dan `Door` di `components/toy.tsx`. Cuma hiasan, jadi dilewati pembaca layar. Sumber 3D dan cara merendernya ada di `design/toys/`. Jangan pakai karakter dari tempat lain.
 

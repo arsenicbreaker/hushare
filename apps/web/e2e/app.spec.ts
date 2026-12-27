@@ -25,6 +25,23 @@ test("the landing page is separate and leaves nothing behind", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Gift stocks together");
 });
 
+test("the menu of the landing page opens its lists", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const contract = page.getByRole("link", { name: "Gift contract Read it on BscScan" });
+  await expect(contract).toBeHidden();
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  else await page.getByRole("button", { name: "Developers" }).hover();
+  await expect(contract).toBeVisible();
+  await expect(page.getByRole("link", { name: "Share Hushare on X" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(contract).toBeHidden();
+  if (isMobile) return;
+  await page.mouse.move(0, 0);
+  await page.getByRole("button", { name: "Resources" }).press("Enter");
+  await page.getByRole("link", { name: "Help Every question answered" }).click();
+  await expect(page).toHaveURL(/app\/help/);
+});
+
 test("the tour leads to the welcome screen and shows once in a tab", async ({ page }) => {
   await page.goto("/app");
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
