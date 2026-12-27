@@ -6,10 +6,14 @@ import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984
 import {ConfidentialToken} from "../src/ConfidentialToken.sol";
 import {HandleRegistry} from "../src/HandleRegistry.sol";
 import {HushareGift} from "../src/HushareGift.sol";
+import {IPriceFeed} from "../src/IPriceFeed.sol";
 import {MockERC20} from "../src/MockERC20.sol";
+import {MockPriceFeed} from "../src/MockPriceFeed.sol";
 
 /// Deploys Hushare and writes the addresses to deployments/<chainid>.json.
 /// On BSC testnet it uses Zama's official USDCMock and cUSDCMock; elsewhere it deploys stand-ins.
+/// Stocks and prices are mocks, so it cannot run on a mainnet. Set OWNER_ADDRESS to hand the admin
+/// role to another wallet than the deployer.
 contract Deploy is Script {
     address internal constant BSC_TESTNET_USDC = 0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC;
     address internal constant BSC_TESTNET_CUSDC = 0xbD875FBC6048461f703691793049Da082CeF9e78;
@@ -18,7 +22,9 @@ contract Deploy is Script {
 
     function run() external {
         string[4] memory symbols = ["AAPL", "NVDA", "TSLA", "MSFT"];
-        uint64[4] memory mockPrices = [uint64(250e6), 200e6, 400e6, 500e6];
+        int256[4] memory mockPrices = [int256(250e8), 200e8, 400e8, 500e8];
+        address deployer = vm.addr(vm.envUint("DEPLOYER_PRIVATE_KEY"));
+        address owner = vm.envOr("OWNER_ADDRESS", deployer);
 
         if (block.chainid == 31337) _allowLocalStackCheatcodes();
 
@@ -31,7 +37,7 @@ contract Deploy is Script {
 
         MockERC20[4] memory shares;
         IERC7984[] memory tokens = new IERC7984[](4);
-        uint64[] memory prices = new uint64[](4);
+        IPriceFeed[] memory feeds = new IPriceFeed[](4);
         address[] memory tokenAddresses = new address[](4);
         for (uint256 i; i < 4; ++i) {
             string memory symbol = string.concat("m", symbols[i]);
@@ -41,14 +47,14 @@ contract Deploy is Script {
                 string.concat("Confidential Mock ", symbols[i]),
                 string.concat("c", symbol)
             );
-            prices[i] = mockPrices[i];
+            feeds[i] = new MockPriceFeed(mockPrices[i]);
             tokenAddresses[i] = address(tokens[i]);
         }
 
-        HushareGift gift = new HushareGift(IERC7984(cusdc), tokens, prices);
+        HushareGift gift = new HushareGift(owner, IERC7984(cusdc), tokens, feeds, 1 hours);
         HandleRegistry registry = new HandleRegistry();
         for (uint256 i; i < 4; ++i) {
-            shares[i].mint(vm.addr(vm.envUint("DEPLOYER_PRIVATE_KEY")), INVENTORY);
+            shares[i].mint(deployer, INVENTORY);
             shares[i].approve(address(tokens[i]), INVENTORY);
             ConfidentialToken(address(tokens[i])).wrap(address(gift), INVENTORY);
         }

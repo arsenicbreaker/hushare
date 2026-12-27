@@ -25,6 +25,8 @@ export const giftAbi = parseAbi([
   "error NotCreator()",
   "error NotRefundable()",
   "error NothingToRefund()",
+  "error PriceUnavailable(uint256 index)",
+  "error EnforcedPause()",
 ]);
 
 export const registryAbi = parseAbi([
@@ -33,9 +35,10 @@ export const registryAbi = parseAbi([
   "function REVEAL_DELAY() view returns (uint256)",
   "function commit(bytes32 commitment)",
   "function register(bytes32 handleHash, bytes32 x, bytes32 y, bytes32 salt, bytes signature)",
-  "function rotate(bytes32 handleHash, bytes32 x, bytes32 y, bytes signature)",
+  "function rotate(bytes32 handleHash, bytes32 x, bytes32 y, bytes signature, bytes newSignature)",
   "error CommitFirst()",
   "error HandleTaken()",
+  "error NotRegistered()",
   "error InvalidSignature()",
 ]);
 

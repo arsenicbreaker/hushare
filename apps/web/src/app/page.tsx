@@ -90,7 +90,7 @@ export default function Home() {
           ))}
         </dl>
         <div className="notes">
-          <p>Opening a gift sends four transfers that look the same. Only one holds shares, and only the recipient can tell.</p>
+          <p>Opening a gift sends five transfers that look the same. Only one holds something, and only the recipient can tell which.</p>
           <p>If the deadline passes, everyone takes back exactly the dollars they put in. Wallet addresses stay public.</p>
         </div>
       </section>

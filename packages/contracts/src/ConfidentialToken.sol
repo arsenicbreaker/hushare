@@ -9,6 +9,8 @@ import {
 } from "@openzeppelin/confidential-contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol";
 
 /// @notice Confidential (ERC-7984) wrapper: balances and transfer amounts are encrypted.
+/// @dev The underlying must move exactly the amount asked for. Tokens that take a fee on transfers or
+///      change balances by themselves would leave the wrapper short.
 contract ConfidentialToken is ZamaMultiChainConfig, ERC7984ERC20Wrapper {
     constructor(
         IERC20 underlying_,

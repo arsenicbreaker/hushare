@@ -2,9 +2,10 @@
 pragma solidity 0.8.27;
 
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {TestnetOnly} from "./TestnetOnly.sol";
 
 /// @notice Test token anyone can mint. It is not a real stock or dollar and has no value.
-contract MockERC20 is ERC20 {
+contract MockERC20 is ERC20, TestnetOnly {
     uint8 private immutable _tokenDecimals;
 
     constructor(string memory name_, string memory symbol_, uint8 decimals_) ERC20(name_, symbol_) {

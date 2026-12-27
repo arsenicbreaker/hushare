@@ -42,7 +42,7 @@ contract HandleRegistryTest is Test {
         vm.expectRevert(HandleRegistry.CommitFirst.selector);
         registry.register(MAYA, evilX, evilY, SALT, evil);
         registry.commit(registry.commitmentFor(MAYA, evilX, evilY, SALT));
-        vm.roll(block.number + registry.REVEAL_DELAY() - 1);
+        vm.warp(block.timestamp + registry.REVEAL_DELAY() - 1);
         vm.expectRevert(HandleRegistry.CommitFirst.selector);
         registry.register(MAYA, evilX, evilY, SALT, evil);
 
@@ -61,27 +61,52 @@ contract HandleRegistryTest is Test {
     function test_onlyTheCurrentKeyCanRotate_andNotTwice() public {
         _register(0xA11CE);
         (bytes32 x, bytes32 y, ) = _key(0xB0B, MAYA);
-        bytes memory wrong = _sign(0xB0B, registry.rotateDigest(MAYA, x, y));
+        bytes memory wrong = _sign(0xBAD, registry.rotateDigest(MAYA, x, y));
+        bytes memory byBob = _sign(0xB0B, registry.rotateDigest(MAYA, x, y));
         vm.expectRevert(HandleRegistry.InvalidSignature.selector);
-        registry.rotate(MAYA, x, y, wrong);
+        registry.rotate(MAYA, x, y, wrong, byBob);
 
         bytes memory toBob = _sign(0xA11CE, registry.rotateDigest(MAYA, x, y));
-        registry.rotate(MAYA, x, y, toBob);
+        registry.rotate(MAYA, x, y, toBob, byBob);
         _assertKey(x, y);
 
         // Back to the first key: the old signature must not work a second time.
         (bytes32 firstX, bytes32 firstY, ) = _key(0xA11CE, MAYA);
-        registry.rotate(MAYA, firstX, firstY, _sign(0xB0B, registry.rotateDigest(MAYA, firstX, firstY)));
+        bytes32 back = registry.rotateDigest(MAYA, firstX, firstY);
+        registry.rotate(MAYA, firstX, firstY, _sign(0xB0B, back), _sign(0xA11CE, back));
         vm.expectRevert(HandleRegistry.InvalidSignature.selector);
-        registry.rotate(MAYA, x, y, toBob);
+        registry.rotate(MAYA, x, y, toBob, byBob);
         _assertKey(firstX, firstY);
     }
 
     function test_unknownHandleCannotRotate() public {
         (bytes32 x, bytes32 y, ) = _key(0xBAD, MAYA);
         bytes memory signature = _sign(0xBAD, registry.rotateDigest(MAYA, x, y));
+        vm.expectRevert(HandleRegistry.NotRegistered.selector);
+        registry.rotate(MAYA, x, y, signature, signature);
+    }
+
+    /// Otherwise a typo, or the empty key, would leave a handle whose gifts nobody can open.
+    function test_rotatingNeedsTheNewKeyToo() public {
+        _register(0xA11CE);
+        (bytes32 x, bytes32 y, ) = _key(0xB0B, MAYA);
+        bytes memory signature = _sign(0xA11CE, registry.rotateDigest(MAYA, x, y));
         vm.expectRevert(HandleRegistry.InvalidSignature.selector);
-        registry.rotate(MAYA, x, y, signature);
+        registry.rotate(MAYA, x, y, signature, signature);
+        signature = _sign(0xA11CE, registry.rotateDigest(MAYA, 0, 0));
+        vm.expectRevert(HandleRegistry.InvalidSignature.selector);
+        registry.rotate(MAYA, 0, 0, signature, signature);
+    }
+
+    function test_oldCommitmentsExpire_andCanBeRepeated() public {
+        (bytes32 x, bytes32 y, bytes memory signature) = _key(0xA11CE, MAYA);
+        _commit(MAYA, x, y);
+        vm.warp(block.timestamp + registry.COMMIT_LIFETIME());
+        vm.expectRevert(HandleRegistry.CommitFirst.selector);
+        registry.register(MAYA, x, y, SALT, signature);
+        _commit(MAYA, x, y);
+        registry.register(MAYA, x, y, SALT, signature);
+        _assertKey(x, y);
     }
 
     function _register(uint256 pk) internal {
@@ -92,7 +117,7 @@ contract HandleRegistryTest is Test {
 
     function _commit(bytes32 handleHash, bytes32 x, bytes32 y) internal {
         registry.commit(registry.commitmentFor(handleHash, x, y, SALT));
-        vm.roll(block.number + registry.REVEAL_DELAY());
+        vm.warp(block.timestamp + registry.REVEAL_DELAY());
     }
 
     function _assertKey(bytes32 x, bytes32 y) internal view {

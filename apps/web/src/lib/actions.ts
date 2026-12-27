@@ -148,11 +148,13 @@ export async function rotateHandleKey(): Promise<void> {
   const next = generatePrivateKey();
   const [x, y] = publicKeyToXY(privateKeyToAccount(next).publicKey);
   const turn = await publicClient.readContract({ address: registry, abi: registryAbi, functionName: "rotations", args: [hash] });
-  const signature = await signRotation(current, CHAIN_ID, registry, hash, [x, y], turn);
+  const [signature, newSignature] = await Promise.all(
+    [current, next].map((key) => signRotation(key, CHAIN_ID, registry, hash, [x, y], turn)),
+  );
   // Kept before it is used, so a lost answer cannot lose the new key.
   const others = pastHandleKeys.filter((key) => key !== handleKey);
   updateProfile({ pastHandleKeys: [next, ...others] });
-  await api("/api/handle", { handle, x, y, signature, isRotation: true });
+  await api("/api/handle", { handle, x, y, signature, newSignature });
   updateProfile({ handleKey: next, pastHandleKeys: [handleKey, ...others] });
 }
 
@@ -292,25 +294,28 @@ export async function contribute(
 }
 
 export interface OpenedGift {
-  stock: number;
+  /** Null when the gift paid out dollars, because there was not enough of the stock left. */
+  stock: number | null;
   shares: bigint;
+  dollars: bigint;
   hash: Hex;
 }
 
 /** Reads the gift from the opening transaction. Only the recipient can decrypt these amounts. */
 async function readOpened(hash: Hex): Promise<OpenedGift> {
-  const { stocks } = deployment();
+  const { stocks, cusdc } = deployment();
   const me = getSession().account.address;
   const receipt = await confirmed(hash);
   const transfers = parseEventLogs({ abi: confidentialAbi, eventName: "ConfidentialTransfer", logs: receipt.logs });
-  const mine = stocks.map((contract) => {
+  const mine = [...stocks, cusdc].map((contract) => {
     const log = transfers.find((t) => isAddressEqual(t.address, contract) && isAddressEqual(t.args.to, me));
     if (!log) throw new Error("This gift was opened by a different account.");
     return { handle: log.args.amount, contract };
   });
   const amounts = await decrypt(mine);
+  const dollars = amounts.pop()!;
   const stock = amounts.findIndex((amount) => amount > 0n);
-  return { stock: Math.max(stock, 0), shares: stock < 0 ? 0n : amounts[stock], hash };
+  return { stock: stock < 0 ? null : stock, shares: amounts[stock] ?? 0n, dollars, hash };
 }
 
 /** Stored while a claim is on its way, so a lost answer can be asked for again. */
@@ -445,5 +450,6 @@ export function friendlyError(error: unknown): string {
   const message = error instanceof Error ? ((error as { shortMessage?: string }).shortMessage ?? error.message) : String(error);
   if (/insufficient funds|exceeds the balance/i.test(message)) return "This account is out of test gas.";
   if (/GiftNotOpen/.test(message)) return "This gift is no longer open.";
+  if (/EnforcedPause/.test(message)) return "New gifts are paused for now. Gifts that exist can still be opened or refunded.";
   return message.split("\n")[0].slice(0, 200);
 }

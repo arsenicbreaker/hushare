@@ -82,7 +82,7 @@ flowchart LR
 | Kunci handle di blockchain | Server nggak bisa menggantinya | Handle nggak bisa dipulihkan kalau kuncinya hilang |
 | Kartu dan data pembuka di blockchain | Kado selamat walau server hilang, dan server nggak tahu kado siapa buat siapa | Bikin kado jadi sekitar 730 ribu gas |
 | Batas per pemberi, bukan per kado | Batas per kado bisa dipakai menebak total | Total kado nggak dibatasi |
-| Kontrak tanpa admin | Nggak ada yang bisa mengambil uang kado | Salah harga atau bug berarti deploy ulang |
+| Hak pemilik kontrak dibatasi | Bisa menjeda uang masuk dan menarik hasil kado yang sudah dibuka, nggak bisa menyentuh uang kado lain | Salah token atau feed berarti deploy ulang |
 | Gas buka dan refund dari server | Penerima nggak butuh tBNB | Dompet server harus diisi dan dijaga |
 
 ## Lingkungan

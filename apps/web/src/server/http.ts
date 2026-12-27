@@ -28,6 +28,7 @@ const REVERTS: Record<string, string> = {
   NothingToRefund: "There is nothing left to refund.",
   CommitFirst: "Registering took too long. Try again.",
   HandleTaken: "That handle is taken.",
+  PriceUnavailable: "Stock prices are being updated. Your gift is safe, try again later.",
 };
 
 export async function body(request: Request): Promise<Record<string, unknown>> {

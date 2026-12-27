@@ -25,9 +25,10 @@ export const POST = (request: Request) =>
     const [x, y, signature] = [hex(input.x, 32), hex(input.y, 32), hex(input.signature, 65)];
     const address = deployment().registry;
     const kind = `handle:${address.toLowerCase()}`;
-    if (input.isRotation === true) {
+    if (input.newSignature !== undefined) {
+      const newSignature = hex(input.newSignature, 65);
       return sponsored(request, kind, hash, async () => ({
-        hash: await send(address, registryAbi, "rotate", [hash, x, y, signature]),
+        hash: await send(address, registryAbi, "rotate", [hash, x, y, signature, newSignature]),
       }));
     }
 

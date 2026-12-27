@@ -63,7 +63,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
     });
 
   if (opened) {
-    const { company, symbol, price } = STOCKS[opened.stock];
+    const stock = opened.stock === null ? null : STOCKS[opened.stock];
     return (
       <Screen
         title="It is yours"
@@ -79,15 +79,23 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
         }
       >
         <GiftBox open>
-          <StockMark index={opened.stock} />
-          <p className="shares">{formatUnits6(opened.shares, 4)}</p>
-          <h2>{company}</h2>
-          <p className="small">{symbol}, mock shares</p>
+          {opened.stock !== null && <StockMark index={opened.stock} />}
+          <p className="shares">{stock ? formatUnits6(opened.shares, 4) : `$${formatUnits6(opened.dollars)}`}</p>
+          <h2>{stock ? stock.company : "Demo dollars"}</h2>
+          <p className="small">{stock ? `${stock.symbol}, mock shares` : "cUSDCMock"}</p>
         </GiftBox>
-        <p>
-          You own {formatUnits6(opened.shares, 6)} mock shares of {company}, worth $
-          {formatUnits6(opened.shares * BigInt(price))} at the demo price. Only you can see that.
-        </p>
+        {stock ? (
+          <p>
+            You own {formatUnits6(opened.shares, 6)} mock shares of {stock.company}, worth $
+            {formatUnits6(opened.shares * BigInt(stock.price))} at the demo price. Only you can see that.
+          </p>
+        ) : (
+          <p>
+            {opened.dollars > 0n
+              ? "We could not turn this gift into stock, so you got the full amount in dollars. Only you can see that."
+              : "Nobody's money arrived in this gift, so there is nothing inside."}
+          </p>
+        )}
         {card && <CardView card={card} />}
       </Screen>
     );

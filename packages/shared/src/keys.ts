@@ -119,7 +119,7 @@ export function signHandle(key: Hex, chainId: number, registry: Address, handleH
 /** Hides which handle is about to be registered until it is too late to take it first. */
 export const handleCommitment = (handleHash: Hex, x: Hex, y: Hex, salt: Hex): Hex => keccak256(concat([handleHash, x, y, salt]));
 
-/** The current key of a handle hands it over to a new one. */
+/** Hands a handle over to a new key. The current key and the new one both have to sign this. */
 export function signRotation(
   key: Hex,
   chainId: number,

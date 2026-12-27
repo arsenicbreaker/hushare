@@ -5,6 +5,7 @@ Patungan kado saham dengan nominal, total, dan jenis saham yang terenkripsi. Tra
 | Dokumen | Isi |
 | --- | --- |
 | [AUDIT.md](AUDIT.md) | Celah di blueprint awal, perbaikan, dan yang masih terbuka |
+| [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md) | Audit smart contract: temuan, perbaikan, hak pemilik, dan yang masih terbuka |
 | [UIUX-AUDIT.md](UIUX-AUDIT.md) | Temuan UI/UX per layar, perbaikan, dan yang masih terbuka |
 | [PRD.md](PRD.md) | Masalah, pengguna, fitur, syarat selesai, aturan bisnis |
 | [USER-FLOWS.md](USER-FLOWS.md) | Langkah tiap alur, teks layar, keadaan gagal |

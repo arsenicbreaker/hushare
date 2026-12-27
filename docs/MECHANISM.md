@@ -1,6 +1,6 @@
 # Mekanisme Hushare
 
-Dokumen ini menjelaskan aturan kontrak dan kripto. Acuannya `packages/contracts/src/HushareGift.sol` dan `packages/shared/src/keys.ts` per 26 Desember 2026. Kontrak belum diaudit dan belum di-deploy.
+Dokumen ini menjelaskan aturan kontrak dan kripto. Acuannya `packages/contracts/src/HushareGift.sol` dan `packages/shared/src/keys.ts` per 27 Desember 2026. Kontrak sudah [diaudit sendiri](CONTRACT-AUDIT.md), belum oleh pihak luar, dan belum di-deploy.
 
 ## Umur sebuah kado
 
@@ -38,12 +38,14 @@ stateDiagram-v2
 | --- | --- | --- |
 | `create(key, deadline, ephemeral, card, pick, proof)` | Batas 10 menit sampai 30 hari | Nomor kado baru. Pilihan di luar daftar jadi saham pertama |
 | `confidentialTransferAndCall` di cUSDCMock | Kado masih terbuka | Catatan pemberi dan total bertambah |
-| `claim(id, to, sig)` | Terbuka, belum lewat waktu, ada pemberi, tanda tangan cocok | Empat transfer saham ke `to` |
+| `claim(id, to, sig)` | Terbuka, belum lewat waktu, ada pemberi, tanda tangan cocok | Empat transfer saham dan satu transfer dolar ke `to` |
 | `cancel(id)` | Pembuat, masih terbuka | Refund terbuka |
 | `refund(id, giver)` | Batal atau lewat waktu, belum pernah refund | Dolar kembali ke `giver` |
 | `refundMany(id, max)` | Batal atau lewat waktu | Sampai `max` pemberi di-refund. Pakai 5 supaya muat di batas hitungan Zama |
 
-Data dibaca lewat `gifts(id)`, `giftsFrom(first, count)`, `refundsLeft(id)`, dan `paidBy(id, giver)`. Event: `GiftCreated`, `GiftContributed`, `GiftClaimed`, `GiftCancelled`, `GiftRefunded`. Nggak ada nominal atau jenis saham di event mana pun.
+Data dibaca lewat `gifts(id)`, `giftsFrom(first, count)`, `refundsLeft(id)`, dan `paidBy(id, giver)`. Pemilik kontrak punya `pause`, `unpause`, `collectProceeds`, dan `withdrawStock`. Batas haknya ada di [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md#hak-pemilik-kontrak).
+
+Event: `GiftCreated`, `GiftContributed`, `GiftClaimed`, `GiftCancelled`, `GiftRefunded`. Nggak ada nominal atau jenis saham di event mana pun.
 
 ## Patungan dengan batas terenkripsi
 
@@ -69,9 +71,12 @@ Untuk tiap saham ke-`i` dengan harga `Pᵢ` dolar (6 desimal):
 ```text
 qᵢ = (pick == i) ? T × 10⁶ / Pᵢ : 0
 kirim qᵢ ke penerima, untuk semua i
+kirim T dolar kalau nggak ada saham yang terkirim, selain itu 0
 ```
 
-Perkalian memakai 128 bit supaya nggak meluap. Hasil dibulatkan ke bawah, dengan sisa maksimal sepersejuta lembar. Penerima mendapat empat saldo terenkripsi dan cuma satu yang bukan nol.
+`Pᵢ` dibaca dari feed harga saat kado dibuka. Semua harga harus segar, bukan cuma harga saham yang dipilih. Kalau tidak, transaksi yang gagal akan membocorkan isi kado.
+
+Perkalian memakai 128 bit supaya nggak meluap. Hasil dibulatkan ke bawah, dengan sisa maksimal sepersejuta lembar. Penerima mendapat lima transfer terenkripsi dan cuma satu yang bukan nol.
 
 **Contoh:** Ani $50, Budi $30, Citra $45. Total $125. Kalau isinya mAAPL dengan harga tiruan $250, Maya mendapat 0,5 lembar.
 
@@ -117,17 +122,17 @@ Kunci kado menandatangani hash dari `(chainId, alamat kontrak, nomor kado, alama
 Pendaftaran butuh dua langkah, dan server membayar gas keduanya, jadi dompet pengguna nggak muncul:
 
 1. `commit(commitment)` menyimpan hash dari handle, kunci, dan angka acak. Nama handle belum kelihatan.
-2. Enam blok kemudian, `register(handleHash, x, y, salt, signature)` membuka namanya. Tanda tangannya dari kunci `M` itu sendiri.
+2. Paling cepat 10 detik dan paling lambat satu jam kemudian, `register(handleHash, x, y, salt, signature)` membuka namanya. Tanda tangannya dari kunci `M` itu sendiri.
 
-Orang yang melihat langkah kedua harus membuat komitmen sendiri dan menunggu enam blok, jadi dia kalah cepat. Pendaftar pertama menang. `rotate` mengganti kunci dengan tanda tangan kunci lama, dan tiap tanda tangan cuma berlaku sekali.
+Orang yang melihat langkah kedua harus membuat komitmen sendiri dan menunggu 10 detik, jadi dia kalah cepat. Pendaftar pertama menang. `rotate` mengganti kunci dengan tanda tangan kunci lama dan kunci baru, dan tiap tanda tangan cuma berlaku sekali.
 
 ## Biaya
 
-Diukur 26 Desember 2026 di salinan privat (fork) BSC testnet, dengan kontrak Zama asli dan bukti enkripsi asli dari relayer. Perkiraan biaya memakai 0,1 gwei.
+Diukur 26 Desember 2026 di salinan privat (fork) BSC testnet, dengan kontrak Zama asli dan bukti enkripsi asli dari relayer. Angka deploy diperbarui 27 Desember. Angka lain dari sebelum audit kontrak, dan buka kado sekarang sedikit lebih mahal. Perkiraan biaya memakai 0,1 gwei.
 
 | Aksi | Gas | Perkiraan tBNB |
 | --- | --- | --- |
-| Deploy semua kontrak dan isi stok | 22.269.719 | 0,0022 |
+| Deploy semua kontrak dan isi stok | 23.969.737 | 0,0024 |
 | Bikin kado, kartu 284 byte | 733.293 | 0,000073 |
 | Patungan pertama | 1.159.121 | 0,000116 |
 | Buka kado 4 saham | 1.841.640 | 0,000184 |
@@ -144,8 +149,8 @@ Membaca angka terenkripsi belum bisa dites di fork, karena jaringan kunci Zama c
 2. Satu kado nggak bisa dibuka dan di-refund sekaligus.
 3. Jumlah semua `paid` sama dengan `total` selama kado terbuka.
 4. Diterima atau ditolaknya patungan cuma bergantung pada catatan pemberi itu sendiri.
-5. Nggak ada fungsi admin yang memindahkan uang.
+5. Pemilik kontrak nggak bisa memindahkan uang kado yang belum dibuka, dan nggak bisa menahan buka kado, batal, atau refund.
 
 ## Batas model ini
 
-Stok saham tiruan diisi di awal, satu miliar lembar per saham. Kalau stok kurang, token mengirim nol diam-diam dan kado dianggap terbuka. Versi asli harus mencatat kekurangan dan mengizinkan penerima menagihnya lagi. Dolar dari kado yang sudah dibuka tetap di kontrak karena belum ada penjual saham sungguhan.
+Stok saham tiruan diisi di awal, satu miliar lembar per saham. Kalau stok kurang, penerima mendapat dolar penuh. Dolar dari kado yang sudah dibuka ditarik pemilik kontrak, misalnya buat membeli stok baru. Di testnet, harga dan sahamnya tiruan.

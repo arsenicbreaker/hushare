@@ -1,6 +1,6 @@
 # Keamanan dan privasi Hushare
 
-Kontrak belum diaudit dan cuma boleh dipakai dengan token tiruan di testnet.
+Kontrak baru [diaudit sendiri](CONTRACT-AUDIT.md), belum oleh pihak luar, dan cuma boleh dipakai dengan token tiruan di testnet.
 
 ## Yang dijanjikan
 
