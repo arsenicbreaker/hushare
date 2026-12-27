@@ -4,7 +4,7 @@
 
 Dilaporkan oleh pembuat MVP, 27 Desember 2026:
 
-- 38 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
+- 40 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
 - 16 alur di browser lolos di jaringan lokal, masing-masing di layar HP dan desktop: 9 alur kado dan 7 alur masuk, menu, dan keluar (27 Desember 2026). Login Google dan email yang asli belum termasuk.
 - Deploy dan semua aksi kontrak lolos di salinan privat BSC testnet dengan bukti enkripsi asli.
 - Semua alur lolos dengan transaksi asli di BSC testnet, lihat [TESTNET.md](TESTNET.md).
@@ -45,6 +45,8 @@ Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run 
 | K27 | Pemilik cuma bisa menarik hasil kado yang sudah dibuka, tiap minimal 10 kado | Ada |
 | K28 | Ganti kunci handle butuh tanda tangan kunci baru, dan komitmen lama hangus | Ada |
 | K29 | Konfigurasi salah dan token tiruan di mainnet ditolak saat deploy | Ada |
+| K30 | Sumber harga berhenti lebih dari 7 hari: semua kado dibayar dolar, dan pemilik nggak dapat apa-apa | Ada |
+| K31 | Patungan nol dolar dari orang iseng nggak menunda refund pemberi asli | Ada |
 
 ## Tes kunci kado
 

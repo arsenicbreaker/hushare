@@ -1,6 +1,6 @@
 # Audit smart contract
 
-27 Desember 2026. Yang dicek baris per baris: `HushareGift`, `HandleRegistry`, `ConfidentialToken`, `MockERC20`, skrip deploy, dan bagian pustaka OpenZeppelin yang dipakai.
+27 Desember 2026, dua putaran. Yang dicek baris per baris: `HushareGift`, `HandleRegistry`, `ConfidentialToken`, `MockERC20`, skrip deploy, dan bagian pustaka OpenZeppelin yang dipakai.
 
 **Hasil:** nggak ada cara bagi orang luar untuk mengambil uang kado orang lain. Yang belum siap produksi ada di sisi operasional: stok habis, harga mati, uang yang terkunci, dan nggak ada tombol darurat. Semuanya sudah diperbaiki.
 
@@ -22,6 +22,15 @@ Ini audit internal, dibuat oleh pihak yang menulis kodenya. Uang asli tetap butu
 | P10 | Rendah | Alamat token kembar, desimal salah, atau feed yang nggak menjawab diterima saat deploy | Ditolak di constructor |
 | P11 | Rendah | Token dan harga tiruan bisa terpasang di mainnet | Cuma bisa dipasang di BSC testnet dan jaringan lokal |
 | P12 | Rendah | Patungan yang terlalu kecil untuk satu pecahan saham hilang | Penerima mendapat dolarnya |
+
+Putaran kedua:
+
+| ID | Tingkat | Temuan | Perbaikan |
+| --- | --- | --- | --- |
+| P13 | Sedang | Sumber harga nggak bisa diganti. Kalau satu saja berhenti selamanya, semua kado nggak akan pernah bisa dibuka lagi, dan penerima kehilangan kadonya | Kalau satu harga lebih tua dari 7 hari, semua kado dibayar dolar penuh. Berlaku untuk semua kado, jadi pilihan sahamnya nggak bocor |
+| P14 | Sedang | Orang iseng bisa menambah banyak patungan nol dolar. Refund massal melayani yang terakhir masuk dulu, dan server berhenti total di atas 20 pemberi, jadi refund otomatis kado itu mati | Yang patungan duluan dibayar duluan, dan server selalu melayani 20 pemberi pertama. Sisanya tetap bisa minta sendiri |
+| P15 | Rendah | `refundMany` melewati pemberi yang sudah dibayar tanpa batas, jadi bisa kehabisan gas | Tiap panggilan memeriksa paling banyak `max` pemberi |
+| P16 | Rendah | Pemasangan jaringan lokal kadang gagal, karena ada blok yang masuk di tengah pemasangan | Blok otomatis baru dinyalakan setelah pemasangan selesai |
 
 ## Hak pemilik kontrak
 
@@ -45,11 +54,11 @@ Pemilik sebaiknya multisig, terpisah dari dompet deploy dan dompet pembayar gas.
 
 ## Bukti tes
 
-- 38 tes kontrak lolos, termasuk 12 tes baru untuk perbaikan di atas.
-- 2.000 urutan acak patungan, batal, buka, refund, dan stok habis: jumlah uang selalu cocok.
+- 40 tes kontrak lolos, termasuk 14 tes baru untuk perbaikan di atas.
+- 1.000 urutan acak patungan, batal, buka, refund, dan stok habis: jumlah uang selalu cocok.
 - Buka kado memakai 10,1 juta HCU dari batas 20 juta, dengan rantai terdalam 4,2 juta dari batas 5 juta. HCU adalah satuan biaya hitung Zama. Kedua batas dibaca dari kontrak Zama di BSC testnet.
 - Pemindai Slither nggak menemukan masalah tingkat tinggi di kontrak kado. Peringatan sedang dan rendahnya soal pola pustaka dan pemakaian waktu blok, sudah ditinjau satu per satu.
-- 9 alur browser lolos dengan kontrak baru. Kado dengan stok habis juga dicoba di aplikasi, dan penerimanya mendapat $50 utuh.
+- 36 tes browser lolos dengan kontrak baru, dan 8 dari 8 pemasangan jaringan lokal berhasil. Cara lama gagal 2 dari 8. Kado dengan stok habis juga dicoba di aplikasi, dan penerimanya mendapat $50 utuh.
 - Deploy dan semua alur berhasil dengan transaksi asli di BSC testnet, termasuk membaca angka lewat jaringan Zama. Lihat [TESTNET.md](TESTNET.md).
 
 ## Yang masih terbuka
@@ -62,6 +71,9 @@ Pemilik sebaiknya multisig, terpisah dari dompet deploy dan dompet pembayar gas.
 | O5 | Sedang | Orang bermodal besar bisa menebak sisa stok dengan membuka kado sendiri | Isi stok jauh di atas ukuran kado biasa |
 | O6 | Sedang | Kado lewat link bisa dibuka pembuatnya | Diperingatkan di layar patungan. Kado ke @handle nggak kena |
 | O7 | Sedang | Semua kado bergantung pada jaringan Zama, yang kontraknya bisa diubah Zama | Pantau pengumuman Zama |
-| O8 | Rendah | Kalau satu harga saham basi, semua kado tertutup sementara | Disengaja. Menutup kado tertentu saja akan membocorkan isinya. Lewat batas waktu, uang balik |
+| O8 | Rendah | Kalau satu harga saham basi, semua kado tertutup sementara, paling lama 7 hari | Disengaja. Menutup kado tertentu saja akan membocorkan isinya. Lewat batas waktu, uang balik |
 | O9 | Rendah | Transfer biasa ke alamat kontrak, di luar aplikasi, nggak tercatat dan nggak bisa balik | Aplikasi selalu memakai cara yang benar |
 | O10 | Rendah | Pecahan saham setelah stock split perlu ditangani penerbit | Dicek saat memilih token asli |
+| O11 | Sedang | Handle dipakai siapa yang daftar duluan. Kontrak nggak membuktikan @budi itu benar-benar Budi | Pemberi mengecek handle langsung ke orangnya. Ke depan bisa diikat ke akun yang terverifikasi |
+| O12 | Sedang | Handle yang kuncinya hilang nggak bisa dipulihkan | Kode pemulihan di aplikasi |
+| O13 | Sedang | Batas umur harga 1 jam nggak cocok untuk feed yang libur saat bursa tutup | Disetel per feed waktu memilih sumber harga asli |

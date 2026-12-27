@@ -6,16 +6,18 @@ import { send } from "./send";
 
 /** Bigger batches could pass Zama's compute limit per transaction. */
 const BATCH = 5n;
-/** Gifts with more givers than this are refunded one by one, so spam cannot drain the sponsor. */
-const MOST = 20n;
+/**
+ * Batches the sponsor pays for in one round, so spam cannot drain it. The contract pays the first
+ * givers first, and anyone further back can still ask for their own refund.
+ */
+const ROUNDS = 4;
 const PAGE = 100;
 
 /** Sends everyone in a cancelled or expired gift their money back. */
 export async function refundEveryone(id: bigint): Promise<void> {
   const { gift } = deployment();
   const left = () => publicClient.readContract({ address: gift, abi: giftAbi, functionName: "refundsLeft", args: [id] });
-  if ((await left()) > MOST) return;
-  while ((await left()) > 0n) await send(gift, giftAbi, "refundMany", [id, BATCH]);
+  for (let round = 0; round < ROUNDS && (await left()) > 0n; round++) await send(gift, giftAbi, "refundMany", [id, BATCH]);
 }
 
 /** Gifts that need nothing more. Every gift up to `closed` is one of them. */

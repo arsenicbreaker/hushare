@@ -17,8 +17,7 @@ if [ -f "$env_file" ] && ! grep -q '^NEXT_PUBLIC_CHAIN_ID=31337' "$env_file"; th
   exit 1
 fi
 
-# One block a second: decryption permits are refused when the last block is old.
-anvil --block-time 1 --silent &
+anvil --silent &
 chain=$!
 trap 'kill "$chain" 2>/dev/null || true' EXIT
 until cast block-number --rpc-url "$RPC" >/dev/null 2>&1; do
@@ -31,6 +30,10 @@ rm -rf apps/web/.data/31337
 
 npm run stack:local -w @hushare/contracts
 DEPLOYER_PRIVATE_KEY=$(cast wallet private-key "$MNEMONIC" 0) npm run deploy:local -w @hushare/contracts
+
+# One block a second: decryption permits are refused when the last block is old. Only from here on,
+# because a block that lands while Zama's stack is being installed can break the installation.
+cast rpc evm_setIntervalMining 1 --rpc-url "$RPC" >/dev/null
 
 if [ ! -f "$env_file" ]; then
   cat >"$env_file" <<ENV

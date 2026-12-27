@@ -41,7 +41,7 @@ stateDiagram-v2
 | `claim(id, to, sig)` | Terbuka, belum lewat waktu, ada pemberi, tanda tangan cocok | Empat transfer saham dan satu transfer dolar ke `to` |
 | `cancel(id)` | Pembuat, masih terbuka | Refund terbuka |
 | `refund(id, giver)` | Batal atau lewat waktu, belum pernah refund | Dolar kembali ke `giver` |
-| `refundMany(id, max)` | Batal atau lewat waktu | Sampai `max` pemberi di-refund. Pakai 5 supaya muat di batas hitungan Zama |
+| `refundMany(id, max)` | Batal atau lewat waktu | `max` pemberi berikutnya di-refund, mulai dari yang patungan duluan. Pakai 5 supaya muat di batas hitungan Zama |
 
 Data dibaca lewat `gifts(id)`, `giftsFrom(first, count)`, `refundsLeft(id)`, dan `paidBy(id, giver)`. Pemilik kontrak punya `pause`, `unpause`, `collectProceeds`, dan `withdrawStock`. Batas haknya ada di [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md#hak-pemilik-kontrak).
 
@@ -75,6 +75,8 @@ kirim T dolar kalau nggak ada saham yang terkirim, selain itu 0
 ```
 
 `Pᵢ` dibaca dari feed harga saat kado dibuka. Semua harga harus segar, bukan cuma harga saham yang dipilih. Kalau tidak, transaksi yang gagal akan membocorkan isi kado.
+
+Harga yang basi menahan semua kado sebentar. Kalau ada harga yang nggak diperbarui lebih dari 7 hari, sumbernya dianggap mati, dan setiap kado dibayar `T` dolar penuh tanpa saham.
 
 Perkalian memakai 128 bit supaya nggak meluap. Hasil dibulatkan ke bawah, dengan sisa maksimal sepersejuta lembar. Penerima mendapat lima transfer terenkripsi dan cuma satu yang bukan nol.
 
