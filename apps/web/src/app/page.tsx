@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CardView } from "@/components/card";
-import { HomeOr } from "@/components/home";
+import { Disclaimer } from "@/components/disclaimer";
 import { Icon, IconTile } from "@/components/icons";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { GiftBox, StockMark } from "@/components/ui";
@@ -11,24 +11,37 @@ const SEALED = [
   { name: "The total", chain: "0x91e7625a9f1a…6905", you: "Nobody can read it before opening" },
 ];
 
-export default function Home() {
+/** The public page. It explains Hushare and leads to the app, and it never makes an account or a wallet. */
+export default function Landing() {
   return (
-    <HomeOr>
+    <div className="site">
+      <header className="top">
+        <Link href="/" className="logo">
+          <img src="/icon.svg" alt="" width="34" height="34" />
+          Hushare
+        </Link>
+        <nav className="site-links" aria-label="Main menu">
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <Link href="/app" className="button small">
+            Open the app
+          </Link>
+        </nav>
+      </header>
+      <main>
       <section className="hero">
         <div className="pitch">
           <h1>
             Gift stocks together, <span>quietly.</span>
           </h1>
           <p>Friends chip in for one stock gift. Nobody sees who gave how much, or what is inside, until it is opened.</p>
-          <Link href="/create" className="button">
-            Wrap a gift <Icon name="arrow" size={20} />
+          <Link href="/app" className="button">
+            Open the app <Icon name="arrow" size={20} />
           </Link>
-          {PRIVY_APP_ID && (
-            <Link href="/account#login" className="button quiet">
-              Continue with Google or email
-            </Link>
-          )}
-          <p className="small soft">Free to try. New accounts get $500 of demo dollars, and we pay the test gas.</p>
+          <p className="small soft">
+            {PRIVY_APP_ID ? "Log in with Google or email, no wallet needed. " : "No wallet needed. "}
+            New accounts get $500 of demo dollars.
+          </p>
         </div>
         <div className="stage" aria-hidden>
           <GiftBox />
@@ -43,7 +56,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band">
+      <section className="band" id="how">
         <h2>
           One gift. <span>Three quiet steps.</span>
         </h2>
@@ -77,7 +90,7 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="sealed">
+      <section className="sealed" id="privacy">
         <h2>The chain keeps the secret.</h2>
         <dl>
           <div>
@@ -105,10 +118,14 @@ export default function Home() {
         <h2>
           Whose birthday <span>is next?</span>
         </h2>
-        <Link href="/create" className="button">
+        <Link href="/app/create" className="button">
           Wrap a gift <Icon name="arrow" size={20} />
         </Link>
       </section>
-    </HomeOr>
+      </main>
+      <footer>
+        <Disclaimer />
+      </footer>
+    </div>
   );
 }

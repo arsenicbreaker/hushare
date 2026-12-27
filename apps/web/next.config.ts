@@ -35,6 +35,7 @@ const csp = [
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
+  "manifest-src 'self'",
   `frame-src ${privy ?? "'none'"}`,
   "object-src 'none'",
   "base-uri 'none'",
@@ -50,6 +51,12 @@ const config: NextConfig = {
   transpilePackages: ["@hushare/shared"],
   serverExternalPackages: ["@electric-sql/pglite"],
   turbopack: { root: path.join(process.cwd(), "../..") },
+  // Addresses from before the landing page and the app were split. Browsers keep the part after #.
+  redirects: async () => [
+    { source: "/account", has: [{ type: "query", key: "privy_oauth_code" }], destination: "/app/login", permanent: false },
+    { source: "/me", destination: "/app", permanent: false },
+    ...["/create", "/handle", "/account", "/gift/:id"].map((source) => ({ source, destination: `/app${source}`, permanent: false })),
+  ],
   headers: async () => [
     {
       source: "/:path*",

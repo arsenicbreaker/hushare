@@ -1,12 +1,12 @@
 # User flow Hushare
 
-Alur ini mengikuti kode MVP per 26 Desember 2026. Teks layar berbahasa Inggris karena itu bahasa antarmukanya. Bagian bertanda **Rencana** belum ada di kode.
+Alur ini mengikuti kode per 27 Desember 2026. Teks layar berbahasa Inggris karena itu bahasa antarmukanya. Bagian bertanda **Rencana** belum ada di kode.
 
 ## Peta alur
 
 ```mermaid
 flowchart TD
-  A[Home] --> B[1 Who is it for?]
+  A[Home aplikasi] --> B[1 Who is it for?]
   B --> C[2 What goes inside?]
   C --> D[3 Add a card]
   D --> E[4 Your part, or skip]
@@ -33,27 +33,48 @@ Alurnya meniru kesederhanaan video promo Holdsake: satu pertanyaan per layar, sa
 
 **Belum diambil dari Holdsake:** satu kado berisi beberapa saham (F17 di [PRD.md](PRD.md)) dan dana yang terkunci sampai tanggal tertentu. Keduanya butuh perubahan kontrak.
 
-## 1. Akun baru
+## Peta halaman
 
-Akun dibuat otomatis di browser saat pertama dibuka. Nggak ada formulir. Ada dua kunci: satu buat dompet, satu buat handle, supaya handle nggak membocorkan alamat dompet.
+| Alamat | Isi | Harus masuk? |
+| --- | --- | --- |
+| `/` | Halaman perkenalan. Nggak membuat akun atau dompet | Nggak |
+| `/app` | Home: kado yang menunggu, saldo, "Wrap a gift", "Receive a gift", langkah awal, 3 kado terakhir | Ya |
+| `/app/gifts` | Semua kado, dengan saringan All, Made by me, Chipped in, Opened | Ya |
+| `/app/wallet` | Saldo per aset, alamat dompet, siapa bisa melihat apa | Ya |
+| `/app/account` | Handle, kode pemulihan, password, bantuan, keluar | Ya |
+| `/app/help` | Tanya jawab | Ya |
+| `/app/create`, `/app/gift/<nomor>`, `/app/handle` | Bikin kado, satu kado, pilih handle | Ya |
+| `/app/login`, `/app/restore` | Masuk dengan Google atau email, atau dengan kode pemulihan | Nggak |
+| `/g/<nomor>`, `/open/<nomor>`, `/proof/<nomor>` | Link yang dibagikan: patungan, buka kado, bukti | Nggak |
+
+Alamat lama (`/me`, `/create`, `/handle`, `/account`, `/gift/<nomor>`) dialihkan ke alamat barunya.
+
+**Kenapa satu domain:** akun tersimpan di browser per domain. Kalau aplikasi pindah ke subdomain sendiri, akun yang sudah ada nggak ikut.
+
+**Kenapa link kado nggak minta masuk:** penerima yang disuruh daftar dulu gampang menyerah. Halaman patungan dan buka kado menawarkan "Log in first" sebelum uang atau saham bergerak, karena akun tanpa login nggak bisa digabung ke akun login setelahnya.
+
+## 1. Masuk dan akun baru
+
+`/app` menampilkan "Welcome to Hushare" sampai orang memilih satu: "Continue with Google or email", "Try it without logging in", atau "I have a recovery code". Setelah masuk, orang kembali ke halaman yang tadi dituju. Bagian alamat setelah `#`, yang bisa berisi kunci kado, cuma disimpan di tab itu. Tombol Google cuma ada di `/app/login`, karena Privy menerima alamat lengkap halaman tempat tombolnya diklik.
+
+Akun tanpa login dibuat di browser. Ada dua kunci: satu buat dompet, satu buat handle, supaya handle nggak membocorkan alamat dompet.
 
 | Kejadian | Sistem | Kalau gagal |
 | --- | --- | --- |
 | Pertama kali bikin kado atau patungan | Server kirim sedikit tBNB dan $500 terenkripsi | "Daily limit reached here. Try again tomorrow." |
-| Pilih handle di `/handle`, dari tombol "Get gifts by name" di beranda | Kunci handle menandatangani, server mendaftarkannya di blockchain | "That handle is taken." |
+| Pilih handle di `/app/handle`, dari "Receive a gift" atau "Pick your @handle" di Home | Kunci handle menandatangani, server mendaftarkannya di blockchain | "That handle is taken." |
 
 Aturan handle: 3 sampai 20 huruf, angka, atau garis bawah. Diubah ke huruf kecil. Namanya nggak bisa diganti, tapi kuncinya bisa. Pendaftaran makan sekitar 10 detik.
 
 Akun hilang kalau data browser dihapus, kecuali pengguna masuk dengan Google atau email, atau menyimpan kode pemulihan. Lihat "Simpan akun".
 
-## 2. Beranda
-
-Pengunjung baru melihat halaman perkenalan. Setelah punya handle atau kado, beranda berubah jadi halaman akun:
+## 2. Home
 
 1. **Kado yang menunggu**, dengan tombol "Open". Kalau nggak ada, bagian ini nggak tampil.
-2. **Saldo**, tertutup sampai diklik. Setelah dibuka: total, dolar, dan nilai tiap saham.
-3. **Tombol utama "Wrap a gift".**
-4. **Daftar kado.** Satu baris membuka satu halaman kado (`/gift/<nomor>`).
+2. **Saldo**, tertutup sampai diklik. Rinciannya di Wallet.
+3. **Dua tombol besar:** "Wrap a gift" dan "Receive a gift".
+4. **"Start here":** pilih handle, bikin kado pertama, simpan akun. Tiap baris hilang setelah dikerjakan.
+5. **Tiga kado terakhir.** Satu baris membuka satu halaman kado.
 
 ## 3. Bikin kado
 
@@ -154,11 +175,13 @@ Animasi tutup kotak jalan setelah isi kado terbaca. Tombol "Unwrap" ditutup 1 me
 
 ## Simpan akun
 
-Link "Save your account" di beranda membuka `/account`. Di situ ada "Copy my recovery code" "Use a recovery code", "Set a password", dan "Get a new key" buat yang punya handle.
+Semuanya ada di `/app/account`: "Recovery code", "Password", "Use another account", "Log out", dan "New handle key" buat yang punya handle.
+
+"Log out" menghapus akun dari browser itu dan minta dicentang dulu. Akun login kembali dengan login yang sama. Akun tanpa login cuma kembali dengan kode pemulihan.
 
 Setelah password dipasang, akun dan kodenya dienkripsi, dan tiap buka halaman tampil "Welcome back" dengan kolom password. Password nggak bisa di-reset. Tanpa password, pemegang kode menguasai akunnya, dan layar mengatakannya.
 
-**Login Google dan email:** tombol "Continue with Google or email" ada di halaman depan, di `/account`, dan di layar "Welcome back". Pengguna memilih "Continue with Google", atau mengisi email lalu 6 angka yang dikirim ke sana. Google dan kode email bisa membuka akun yang berbeda walau alamatnya sama, dan layar mengatakannya. Kalau browser itu sudah punya akun yang terisi, layar memperingatkan bahwa akun itu diganti. Di perangkat baru, saldo langsung kembali dan handle kembali setelah diketik lagi di `/handle`. Link kado yang pernah dibuat cuma ada di kode pemulihan. Setelah kunci handle diganti, login saja nggak cukup buat mengembalikan handle.
+**Login Google dan email:** tombol "Continue with Google or email" ada di layar "Welcome to Hushare" dan "Welcome back". Pengguna memilih "Continue with Google", atau mengisi email lalu 6 angka yang dikirim ke sana. Google dan kode email bisa membuka akun yang berbeda walau alamatnya sama, dan layar mengatakannya. Kalau browser itu sudah punya akun yang terisi, layar memperingatkan bahwa akun itu diganti. Di perangkat baru, saldo langsung kembali dan handle kembali setelah diketik lagi di `/app/handle`. Daftar kado dan link-nya cuma ada di kode pemulihan. Setelah kunci handle diganti, login saja nggak cukup buat mengembalikan handle.
 
 ## 7. Halaman bukti
 
@@ -172,4 +195,4 @@ Setelah password dipasang, akun dan kodenya dienkripsi, dan tiap buka halaman ta
 
 ## 8. Lihat saldo
 
-"Show my balance" di beranda membuka saldo dolar dan saham milik akun itu, dan "Hide" menutupnya lagi. **Rencana:** mengeluarkan saham dari token terenkripsi, dengan peringatan bahwa jenis dan jumlahnya jadi publik.
+"Show my balance" di Home dan Wallet membuka saldo dolar dan saham milik akun itu, dan "Hide" menutupnya lagi. **Rencana:** mengeluarkan saham dari token terenkripsi, dengan peringatan bahwa jenis dan jumlahnya jadi publik.

@@ -61,7 +61,7 @@ export default function Create() {
     clear();
     window.location.hash = `step=${next}`;
   };
-  const frame = { step: { now: step, of: STEPS }, onBack: isBusy ? undefined : () => (step > 1 ? goTo(step - 1) : router.push("/")) };
+  const frame = { step: { now: step, of: STEPS }, onBack: isBusy ? undefined : () => (step > 1 ? goTo(step - 1) : router.push("/app")) };
   const next = (isReady: boolean) => (
     <button className="button" disabled={isBusy || !isReady}>
       Next
@@ -266,7 +266,7 @@ function Ready({ gift, part }: { gift: CreatedGift; part: "in" | "failed" | "non
         <>
           <CopyLink path={gift.contributePath} label="Copy link for friends" primary />
           {part === "in" ? (
-            <Link className="button quiet" href={`/gift/${gift.id}`}>
+            <Link className="button quiet" href={`/app/gift/${gift.id}`}>
               Done
             </Link>
           ) : (
@@ -285,7 +285,7 @@ function Ready({ gift, part }: { gift: CreatedGift; part: "in" | "failed" | "non
       )}
       <p className="soft">
         {gift.openPath
-          ? `When everyone is in, get the gift link for ${gift.forName} from My gifts.`
+          ? `When everyone is in, get the gift link for ${gift.forName} from Gifts in the menu.`
           : `It shows up on the home screen of ${gift.forName} after the first contribution.`}
       </p>
     </Screen>

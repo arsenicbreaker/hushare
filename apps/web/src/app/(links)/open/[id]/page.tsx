@@ -5,6 +5,7 @@ import { isHex, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { useAction, useFragment, useGift, useProfile } from "@/components/hooks";
 import { CardView } from "@/components/card";
+import { LoginFirst, SaveReminder } from "@/components/saved";
 import { Screen, useStepFocus } from "@/components/screen";
 import { GiftBox, LoadFailed, Loading, Missing, Notice, Progress, StockMark } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
@@ -69,8 +70,8 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
         title="It is yours"
         action={
           <>
-            <Link className="button" href="/">
-              Go to my gifts
+            <Link className="button" href="/app/wallet">
+              See it in my wallet
             </Link>
             <Link className="button quiet" href={`/proof/${id}`}>
               See what the public sees
@@ -96,6 +97,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
               : "Nobody's money arrived in this gift, so there is nothing inside."}
           </p>
         )}
+        <SaveReminder />
         {card && <CardView card={card} />}
       </Screen>
     );
@@ -106,7 +108,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
       <Screen
         title={gift.status === GiftStatus.Claimed ? "Already opened" : gift.isOpenable ? "Almost ready" : "This gift went back"}
         action={
-          <Link className="button" href="/">
+          <Link className="button" href="/app/gifts">
             Go to my gifts
           </Link>
         }
@@ -140,6 +142,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
       </p>
       {card ? <CardView card={card} /> : <GiftBox />}
       <p className="small soft">No wallet needed, and we pay the gas. Only you will see what is inside.</p>
+      {!openedHere && <LoginFirst reason="so the gift lands in that account." />}
     </Screen>
   );
 }

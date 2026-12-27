@@ -61,7 +61,7 @@ Open http://localhost:3000. The local stack does not really encrypt. It is only 
 | --- | --- |
 | `npm test` | Contract tests, then gift key and card tests |
 | `npm run typecheck` | Type checks the app and the shared package |
-| `npm run test:e2e` | Full gift flows in Chrome. Needs `chain:local` and a build |
+| `npm run test:e2e` | Gift and app flows in Chrome, on phone and desktop sizes. Needs `chain:local` and a build |
 
 Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chromium` once.
 

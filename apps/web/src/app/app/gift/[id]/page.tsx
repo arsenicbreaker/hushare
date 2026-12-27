@@ -54,7 +54,7 @@ export default function Gift({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <Screen
-      onBack={() => router.push("/")}
+      onBack={() => router.push("/app/gifts")}
       title={received ? "A gift you opened" : `Gift for ${forName}`}
       action={
         <>
@@ -90,7 +90,7 @@ export default function Gift({ params }: { params: Promise<{ id: string }> }) {
       <p>
         {gift.givers === 1 ? "1 person" : `${gift.givers} people`} chipped in. {state}
       </p>
-      {received && <p>What was inside is in your balance on the home screen.</p>}
+      {received && <p>What was inside is in your wallet.</p>}
       {canGive && !confirming && (
         <div className="give">
           <h2>Everyone in? Give it to {forName}</h2>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import type { Hex } from "viem";
 import { useAction, useFragment, useGift, useProfile, useSpendable } from "@/components/hooks";
+import { LoginFirst, SaveReminder } from "@/components/saved";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
 import { GiftBox, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
@@ -48,7 +49,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
         title={`$${formatUnits6(credited)} is in`}
         action={
           <>
-            <Link className="button" href="/">
+            <Link className="button" href="/app/gifts">
               Done
             </Link>
             <Link className="button quiet" href={`/proof/${id}`}>
@@ -59,7 +60,8 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
       >
         <Tick />
         <p>Only you can see that number. Everyone else just sees that one more person chipped in.</p>
-        <p className="soft">If {forName} does not open the gift in time, you can take it all back.</p>
+        <p className="soft">If {forName} does not open the gift in time, you get it all back.</p>
+        <SaveReminder />
       </Screen>
     );
   }
@@ -69,7 +71,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
       <Screen
         title={gift.status === GiftStatus.Claimed ? "This gift has been opened" : "This gift is closed"}
         action={
-          <Link className="button" href="/">
+          <Link className="button" href="/app/gifts">
             Go to my gifts
           </Link>
         }
@@ -126,6 +128,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
       <AmountField value={amount} spendable={spendable} onChange={setAmount} disabled={isBusy} />
       <p className="soft centered">Encrypted before it leaves this browser. Friends never see it.</p>
       {recipient === "verified" && <p className="small">Checked: only {forName} can open this gift.</p>}
+      {!isBusy && <LoginFirst reason="so a refund goes back to that account." />}
       {gift.givers < 3 && (
         <p className="small soft">With fewer than three givers, someone who learns the total could work out the other amounts.</p>
       )}

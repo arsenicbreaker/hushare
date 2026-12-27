@@ -1,13 +1,19 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { hasPassword, isLocked, loadProfile, subscribe, type Profile } from "@/lib/account";
+import { hasPassword, isLocked, isUsed, loadProfile, session, subscribe, type Profile, type Session } from "@/lib/account";
 import { friendlyError, readGift, readSpendable, type GiftView } from "@/lib/actions";
 
 /** Null while rendering on the server, during hydration, and while the account is locked. */
 export const useProfile = (): Profile | null =>
   useSyncExternalStore(subscribe, () => (isLocked() ? null : loadProfile()), () => null);
 
-export const useLocked = (): boolean => useSyncExternalStore(subscribe, isLocked, () => false);
+/** Null while rendering on the server and during hydration. */
+export const useSession = (): Session | null => useSyncExternalStore(subscribe, session, () => null);
+
+/** True when this browser has an account that holds something, which another account would replace. */
+export const useReplaces = (): boolean =>
+  useSyncExternalStore(subscribe, () => session() === "locked" || (session() === "in" && isUsed(loadProfile())), () => false);
+
 export const useHasPassword = (): boolean => useSyncExternalStore(subscribe, hasPassword, () => false);
 
 /** Reads the part of the URL after #, which browsers never send to a server. */

@@ -2,19 +2,17 @@
 import { useState } from "react";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { unlock } from "@/lib/account";
-import { isLoginReturn, Login } from "./login";
+import { useDetour } from "./login";
 import { useAction } from "./hooks";
-import { PasswordField, Restore } from "./restore";
+import { PasswordField } from "./restore";
 import { Screen } from "./screen";
 import { Progress } from "./ui";
 
 /** Stands in front of every page while the account in this browser is locked. */
 export function Unlock() {
   const [password, setPassword] = useState("");
-  const [other, setOther] = useState<"code" | "login" | null>(() => (isLoginReturn() ? "login" : null));
+  const detour = useDetour();
   const { step, error, run, isBusy } = useAction();
-  if (other === "code") return <Restore onBack={() => setOther(null)} replaces />;
-  if (other === "login") return <Login onBack={() => setOther(null)} replaces />;
   return (
     <Screen
       title="Welcome back"
@@ -30,11 +28,11 @@ export function Unlock() {
           <button className="button" disabled={isBusy || !password}>
             Unlock
           </button>
-          <button type="button" className="button quiet" onClick={() => setOther("code")} disabled={isBusy}>
+          <button type="button" className="button quiet" onClick={() => detour("/app/restore")} disabled={isBusy}>
             Use a recovery code
           </button>
           {PRIVY_APP_ID && (
-            <button type="button" className="button quiet" onClick={() => setOther("login")} disabled={isBusy}>
+            <button type="button" className="button quiet" onClick={() => detour("/app/login")} disabled={isBusy}>
               Continue with Google or email
             </button>
           )}

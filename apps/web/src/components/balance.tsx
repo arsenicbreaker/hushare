@@ -1,0 +1,57 @@
+"use client";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { STOCKS } from "@hushare/shared/deployment";
+import { ensureFunded, formatUnits6, readDollars, readShares } from "@/lib/actions";
+import { useAction } from "./hooks";
+import { Icon } from "./icons";
+import { Progress } from "./ui";
+
+interface Balances {
+  dollars: bigint;
+  shares: bigint[];
+}
+
+function useReveal() {
+  const [values, setValues] = useState<Balances | null>(null);
+  const { run, ...action } = useAction();
+  const reveal = () =>
+    run(async (onStep) => {
+      onStep("Getting your account ready");
+      await ensureFunded();
+      onStep("Decrypting your balances");
+      const [dollars, shares] = await Promise.all([readDollars(), readShares()]);
+      setValues({ dollars, shares });
+    });
+  return { values, reveal, hide: () => setValues(null), ...action };
+}
+
+const BalanceContext = createContext<ReturnType<typeof useReveal> | null>(null);
+
+/** Shares the balance between the tabs. It is forgotten on the pages where money moves, so it is never out of date. */
+export const BalanceProvider = ({ children }: { children: ReactNode }) => (
+  <BalanceContext value={useReveal()}>{children}</BalanceContext>
+);
+
+export function useBalance() {
+  const balance = useContext(BalanceContext);
+  if (!balance) throw new Error("useBalance needs a BalanceProvider");
+  return balance;
+}
+
+/** The total, closed until its owner asks for it. */
+export function Balance() {
+  const { values, reveal, hide, step, error, isBusy } = useBalance();
+  const total = values && STOCKS.reduce((sum, { price }, i) => sum + values.shares[i] * BigInt(price), values.dollars);
+  return (
+    <section className="balance">
+      <h2 className="small">Your balance</h2>
+      <p className="total">{total === null ? <span aria-label="Hidden">$•••</span> : `$${formatUnits6(total)}`}</p>
+      {!values && <p className="small soft">Locked. Only you can open it.</p>}
+      <Progress step={step} error={error} />
+      <button className="chip" onClick={values ? hide : reveal} disabled={isBusy}>
+        <Icon name={values ? "hide" : "eye"} size={21} />
+        {values ? "Hide" : "Show my balance"}
+      </button>
+    </section>
+  );
+}

@@ -5,7 +5,7 @@
 Dilaporkan oleh pembuat MVP, 27 Desember 2026:
 
 - 38 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
-- 9 alur di browser lolos di jaringan lokal dengan Postgres asli.
+- 16 alur di browser lolos di jaringan lokal, masing-masing di layar HP dan desktop: 9 alur kado dan 7 alur masuk, menu, dan keluar (27 Desember 2026). Login Google dan email yang asli belum termasuk.
 - Deploy dan semua aksi kontrak lolos di salinan privat BSC testnet dengan bukti enkripsi asli.
 - **Belum dites:** transaksi asli, membaca angka lewat jaringan kunci Zama, dan pemakaian lewat Vercel.
 

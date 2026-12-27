@@ -15,6 +15,10 @@ export interface Profile {
   handle: string | null;
   /** The keys come from a Google or email login, so the same login opens this account in any browser. */
   isEmail?: boolean;
+  /** This person chose to use the app without a login. */
+  isGuest?: boolean;
+  /** The recovery code was copied at least once. */
+  isBackedUp?: boolean;
   funded: boolean;
   gifts: MyGift[];
   /** Gift numbers and funding belong to one deployment. A new one starts them over. */
@@ -76,6 +80,53 @@ export function loadProfile(): Profile {
   if (isMoved) profile = { ...profile, handle: null, pastHandleKeys: [], contract, ...EMPTY };
   if (isNew || isMoved) save(profile);
   return (cached = profile);
+}
+
+/** An account exists here and was used, or its owner logged in or chose to go on without a login. */
+export type Session = "locked" | "out" | "in";
+
+/** Never creates an account, so looking at the welcome screen leaves nothing behind. */
+export function session(): Session {
+  if (isLocked()) return "locked";
+  if (!cached && localStorage.getItem(KEY) === null) return "out";
+  const profile = loadProfile();
+  return profile.isEmail || profile.isGuest || isUsed(profile) ? "in" : "out";
+}
+
+/** Holds something that would be lost with the account. */
+export const isUsed = (profile: Profile): boolean => profile.funded || profile.handle !== null || profile.gifts.length > 0;
+
+export const enterAsGuest = (): void => updateProfile({ isGuest: true });
+
+/** Removes the account from this browser. Without a login or a recovery code, nobody can bring it back. */
+export function logOut(): void {
+  for (const key of Object.keys(localStorage)) {
+    if (key === KEY || key.startsWith("hushare.opened.")) localStorage.removeItem(key);
+  }
+  cached = null;
+  vault = null;
+  window.location.assign("/");
+}
+
+const RETURN = "hushare.return";
+
+/**
+ * Remembers this page while someone logs in elsewhere. The part after # can hold the key to a gift,
+ * so it waits in this tab and never goes to the login service.
+ */
+export const rememberPage = (): void =>
+  sessionStorage.setItem(RETURN, window.location.pathname + window.location.hash);
+
+export function rememberedPage(): string {
+  const page = sessionStorage.getItem(RETURN);
+  return page && /^\/(app|g|open|proof)(\/|$|#)/.test(page) ? page : "/app";
+}
+
+/** The rest of the app may hold on to old keys, so this loads the page anew. */
+function startOver(): void {
+  const page = rememberedPage();
+  sessionStorage.removeItem(RETURN);
+  window.location.assign(page);
 }
 
 const WRONG_PASSWORD = "That password does not match.";
@@ -147,9 +198,8 @@ export async function restoreProfile(code: string, password: string): Promise<vo
   }
   // The restored account keeps the password its code had, if any.
   vault = key;
-  save(profile);
-  // The rest of the app may hold on to the old keys, so start it over.
-  window.location.assign("/");
+  save({ ...profile, isBackedUp: true, isGuest: !profile.isEmail });
+  startOver();
 }
 
 /** Opens the account of a Google or email login. Its keys never change, so nothing has to be stored for it. */
@@ -160,7 +210,7 @@ export function openEmailAccount(keys: Pick<Profile, "walletKey" | "handleKey">)
     vault = null;
     save({ ...keys, handle: null, isEmail: true, contract: maybeDeployment?.gift ?? null, ...EMPTY });
   }
-  window.location.assign("/");
+  startOver();
 }
 
 const notify = () => listeners.forEach((listener) => listener());

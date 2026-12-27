@@ -83,7 +83,7 @@ components:
 
 # Desain Hushare
 
-Sumbernya `apps/web/src/app/globals.css` per 26 Desember 2026. Yang belum ada di kode diberi tanda **Usulan**.
+Sumbernya `apps/web/src/app/globals.css` per 27 Desember 2026. Yang belum ada di kode diberi tanda **Usulan**.
 
 ## Overview
 
@@ -121,16 +121,17 @@ Perangkat Apple memakai **San Francisco**, sisanya **Inter**. Next.js menyajikan
 
 Lebar isi maksimal 1160 px, dengan jarak tepi 4% dan minimal 20 px.
 
-**Menu.** Di ponsel berupa kapsul mengambang di bawah (Home, My handle) dan tombol tambah bulat buat bikin kado. Di layar 760 px ke atas kapsulnya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel.
+**Menu.** Di ponsel berupa kapsul mengambang di bawah (Home, Gifts, Wallet, Account) dan tombol tambah bulat buat bikin kado. Di layar 760 px ke atas kapsulnya pindah ke atas. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu di ponsel. Halaman perkenalan (`/`) punya kepala sendiri tanpa menu aplikasi.
 
 **Layar.** Semua langkah selebar maksimal 440 px, satu pertanyaan, dan tombol utama menempel di bawah. Di ponsel (sampai 520 px) layar mengisi halaman tanpa bingkai. Kemajuan ditunjukkan lima potongan miring 22 derajat.
 
-**Beranda** jadi dua kolom di 980 px ke atas: saldo di kiri, daftar kado di kanan.
+**Home, Wallet, dan Account** jadi dua kolom di 980 px ke atas.
 
 | Halaman | Yang pertama terlihat |
 | --- | --- |
-| Beranda, pengunjung baru | "Gift stocks together, quietly", tombol "Wrap a gift", kotak kado 3D |
-| Beranda, punya akun | Kado yang menunggu, saldo tertutup, ubin "Wrap a gift" |
+| Perkenalan (`/`) | "Gift stocks together, quietly", tombol "Open the app", kotak kado 3D |
+| Pintu masuk aplikasi | "Welcome to Hushare", tiga cara masuk |
+| Home | Kado yang menunggu, saldo tertutup, ubin "Wrap a gift" |
 | Bikin kado | Satu pertanyaan, lima layar |
 | Patungan | "Chip in for Maya", nominal besar, hasil cek tujuan |
 | Buka kado | Kartu ucapan, lalu tombol "Unwrap" |
@@ -176,9 +177,9 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Pilihan.** Daftar berkelompok seperti Pengaturan iOS: satu bidang, garis pemisah, dan centang di baris yang dipilih.
 
-**Koin saham.** Koin obsidian 3D dengan logo perusahaan berwarna asli, tanpa tulisan. Kode saham dan kata "testnet mock" ada di teks sebelahnya. Semua koin ada di satu file `coins.webp`, supaya server nggak tahu saham mana yang dipilih. Setiap halaman menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).
+**Koin saham.** Koin obsidian 3D dengan logo perusahaan berwarna asli, tanpa tulisan. Kode saham dan kata "testnet mock" ada di teks sebelahnya. Semua koin ada di satu file `coins.webp`, supaya server nggak tahu saham mana yang dipilih. Halaman perkenalan dan Help menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).
 
-**Ubin tindakan.** Dua ubin di bawah saldo. Yang utama obsidian. Ubin handle hilang setelah orang punya handle.
+**Ubin tindakan.** Dua ubin di bawah saldo. Yang utama obsidian.
 
 **Panel.** Satu panel buat satu urusan. Jangan taruh panel di dalam panel.
 
