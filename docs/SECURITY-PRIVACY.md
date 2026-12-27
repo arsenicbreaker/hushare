@@ -45,8 +45,8 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 | Gas server dihabiskan lewat claim dan refund | Simulasi dulu, lalu 20 per alamat IP dan 300 total per hari | Banyak alamat IP bisa menghabiskan jatah gratis hari itu |
 | Data browser dihapus | Kode pemulihan di `/account` | Orang yang nggak menyimpan kodenya |
 | Data browser atau kode pemulihan dicuri | Password dan ganti kunci handle | Pengguna yang nggak memasang password, atau password yang gampang ditebak |
-| Email pengguna diambil alih, atau Privy disusupi | Sesi Privy langsung ditutup setelah akun terbuka, dan kode email diminta tiap login | Siapa pun yang menguasai email itu bisa membuka akunnya. Password di browser nggak mencegahnya |
-| Privy tahu siapa yang memakai Hushare | Privy baru dimuat setelah orang memilih login email | Privy tahu email dan alamat dompet embedded. Alamat dompet Hushare nggak dikirim ke sana |
+| Email atau akun Google pengguna diambil alih, atau Privy disusupi | Sesi Privy langsung ditutup setelah akun terbuka, dan login diulang dari awal tiap kali | Siapa pun yang menguasai login itu bisa membuka akunnya. Password di browser nggak mencegahnya |
+| Privy tahu siapa yang memakai Hushare | Privy baru dimuat setelah orang memilih login | Privy tahu email dan alamat dompet embedded. Alamat dompet Hushare nggak dikirim ke sana |
 | Handle didahului orang lain | Daftar dua langkah | Orang bisa mendaftarkan nama orang lain lebih dulu |
 | Dompet server dicuri | Isinya sedikit, cuma tBNB dan token tiruan | Layanan gas berhenti |
 | Pencurian kunci lewat skrip jahat | Sedikit paket, nggak ada analitik, dan Content Security Policy membatasi tujuan koneksi | Paket npm yang disusupi |

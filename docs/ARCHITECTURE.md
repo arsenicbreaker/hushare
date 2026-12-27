@@ -55,7 +55,7 @@ flowchart TB
 | Modul kunci kado | Bikin, cek, dan hitung kunci sekali pakai; enkripsi kartu | Kado nggak bisa dibuka dari perangkat itu |
 | Zama SDK | Enkripsi input dan baca data milik pengguna | Uang aman, tapi angka nggak bisa dibaca sementara |
 | Akun di browser | Kunci dompet dan kunci handle, disimpan di `localStorage`, terenkripsi kalau ada password | Akun hilang kalau data browser dihapus tanpa kode pemulihan |
-| Privy | Login email dan dompet embedded yang jadi asal kunci akun | Login email nggak bisa. Akun yang sudah terbuka, password, dan kode pemulihan tetap jalan |
+| Privy | Login Google, login email, dan dompet embedded yang jadi asal kunci akun | Orang nggak bisa login. Akun yang sudah terbuka, password, dan kode pemulihan tetap jalan |
 | API | Saldo demo dan bayar gas | Kado tetap ada di blockchain; buka dan refund bisa dipanggil langsung di kontrak |
 | HandleRegistry | Kunci publik tiap handle | Ikut hidup selama BSC testnet hidup |
 | HushareGift | Pegang uang, aturan kado, bagi saham | Ikut hidup selama BSC testnet hidup |

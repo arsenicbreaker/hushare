@@ -31,7 +31,7 @@ Isi dokumen ini mengikuti kode MVP per 26 Desember 2026. Versi persisnya ada di 
 
 Kunci akun dibuat di browser dan dipakai langsung oleh viem. Nggak ada dompet luar.
 
-Login email pakai Privy (`@privy-io/react-auth` 3.54.0). Dompet embedded dari Privy menandatangani satu pesan tetap, dan kedua kunci akun dihitung dari tanda tangan itu, jadi email yang sama selalu membuka akun yang sama. `@stripe/stripe-js` cuma ada karena Privy butuh paketnya saat build. Tanpa `NEXT_PUBLIC_PRIVY_APP_ID`, tombol login email nggak tampil.
+Login Google dan email pakai Privy (`@privy-io/react-auth` 3.54.0). Dompet embedded dari Privy menandatangani satu pesan tetap, dan kedua kunci akun dihitung dari tanda tangan itu, jadi login yang sama selalu membuka akun yang sama. `@stripe/stripe-js` cuma ada karena Privy butuh paketnya saat build. Tanpa `NEXT_PUBLIC_PRIVY_APP_ID`, tombol login nggak tampil.
 
 ## Jaringan
 

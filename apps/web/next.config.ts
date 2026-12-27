@@ -23,7 +23,7 @@ const connect = [
       ]),
 ];
 
-/** Email login: Privy keeps the email wallet in a frame of its own. */
+/** Google and email login: Privy keeps the login wallet in a frame of its own. */
 const privy = process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "https://auth.privy.io" : null;
 if (privy) connect.push(privy, "https://*.rpc.privy.systems");
 

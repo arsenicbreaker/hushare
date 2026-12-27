@@ -24,8 +24,8 @@ export default function Home() {
             Wrap a gift <Icon name="arrow" size={20} />
           </Link>
           {PRIVY_APP_ID && (
-            <Link href="/account#email" className="button quiet">
-              Continue with email
+            <Link href="/account#login" className="button quiet">
+              Continue with Google or email
             </Link>
           )}
           <p className="small soft">Free to try. New accounts get $500 of demo dollars, and we pay the test gas.</p>

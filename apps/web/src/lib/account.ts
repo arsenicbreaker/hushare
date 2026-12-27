@@ -13,7 +13,7 @@ export interface Profile {
   /** Earlier keys of the handle. They still open gifts that were sent before it got a new one. */
   pastHandleKeys?: Hex[];
   handle: string | null;
-  /** The keys come from an email login, so the same email opens this account in any browser. */
+  /** The keys come from a Google or email login, so the same login opens this account in any browser. */
   isEmail?: boolean;
   funded: boolean;
   gifts: MyGift[];
@@ -152,7 +152,7 @@ export async function restoreProfile(code: string, password: string): Promise<vo
   window.location.assign("/");
 }
 
-/** Opens the account of an email login. Its keys never change, so nothing has to be stored for it. */
+/** Opens the account of a Google or email login. Its keys never change, so nothing has to be stored for it. */
 export function openEmailAccount(keys: Pick<Profile, "walletKey" | "handleKey">): void {
   // Already open here: keep it, with its gifts and its password.
   const isOpen = !isLocked() && loadProfile().walletKey === keys.walletKey;

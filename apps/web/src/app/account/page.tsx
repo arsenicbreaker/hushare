@@ -1,33 +1,36 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { EmailLogin } from "@/components/email";
 import { useAction, useFragment, useHasPassword, useProfile } from "@/components/hooks";
+import { isLoginReturn, Login } from "@/components/login";
 import { PasswordField, Restore } from "@/components/restore";
 import { Screen, Tick } from "@/components/screen";
 import { CopyButton, Loading, Progress } from "@/components/ui";
-import { MIN_PASSWORD, recoveryCode, setPassword } from "@/lib/account";
+import { MIN_PASSWORD, recoveryCode, setPassword, type Profile } from "@/lib/account";
 import { rotateHandleKey } from "@/lib/actions";
 import { PRIVY_APP_ID } from "@/lib/config";
 
-type View = "overview" | "password" | "restore" | "rotate" | "email";
+type View = "overview" | "password" | "restore" | "rotate" | "login";
 
 /** The account lives in one browser. Here it gets a password, a backup and a new handle key. */
 export default function Account() {
-  const router = useRouter();
   const profile = useProfile();
+  return profile ? <Overview profile={profile} /> : <Loading>Loading</Loading>;
+}
+
+function Overview({ profile }: { profile: Profile }) {
+  const router = useRouter();
   const hasPassword = useHasPassword();
-  const wantsEmail = useFragment()?.has("email") && PRIVY_APP_ID !== null;
-  const [chosen, setView] = useState<View | null>(null);
-  const view = chosen ?? (wantsEmail ? "email" : "overview");
-  if (!profile) return <Loading>Loading</Loading>;
+  const wantsLogin = useFragment()?.has("login") && PRIVY_APP_ID !== null;
+  const [chosen, setView] = useState<View | null>(() => (isLoginReturn() ? "login" : null));
+  const view = chosen ?? (wantsLogin ? "login" : "overview");
 
   const back = () => setView("overview");
   if (view === "password") return <Password onDone={back} />;
   if (view === "rotate") return <Rotate handle={profile.handle!} isEmail={profile.isEmail} onDone={back} />;
   const isUsed = profile.funded || profile.handle !== null || profile.gifts.length > 0;
   if (view === "restore") return <Restore onBack={back} replaces={isUsed} />;
-  if (view === "email") return <EmailLogin onBack={back} replaces={isUsed} />;
+  if (view === "login") return <Login onBack={back} replaces={isUsed} />;
 
   return (
     <Screen
@@ -41,7 +44,7 @@ export default function Account() {
       </p>
       {profile.isEmail && (
         <p>
-          Your email opens this account too: it brings back your balance, and your handle once you type it again. Links
+          Your login opens this account too: it brings back your balance, and your handle once you type it again. Links
           of gifts you wrapped are only in the recovery code.
         </p>
       )}
@@ -52,8 +55,8 @@ export default function Account() {
       )}
       <div className="stack">
         {PRIVY_APP_ID && !profile.isEmail && (
-          <button type="button" className="button quiet" onClick={() => setView("email")}>
-            Continue with email
+          <button type="button" className="button quiet" onClick={() => setView("login")}>
+            Continue with Google or email
           </button>
         )}
         <button type="button" className="button quiet" onClick={() => setView("password")}>
@@ -156,7 +159,7 @@ function Rotate({ handle, isEmail, onDone }: { handle: string; isEmail?: boolean
         Gifts that were already sent still open here, and also with the old code. The balance stays in the same wallet, so
         the old code still controls it.
       </p>
-      {isEmail && <p className="soft">After this, your email alone does not bring @{handle} back. You need the new code.</p>}
+      {isEmail && <p className="soft">After this, your login alone does not bring @{handle} back. You need the new code.</p>}
     </Screen>
   );
 }

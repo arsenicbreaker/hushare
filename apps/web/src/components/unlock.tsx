@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { unlock } from "@/lib/account";
-import { EmailLogin } from "./email";
+import { isLoginReturn, Login } from "./login";
 import { useAction } from "./hooks";
 import { PasswordField, Restore } from "./restore";
 import { Screen } from "./screen";
@@ -11,10 +11,10 @@ import { Progress } from "./ui";
 /** Stands in front of every page while the account in this browser is locked. */
 export function Unlock() {
   const [password, setPassword] = useState("");
-  const [other, setOther] = useState<"code" | "email" | null>(null);
+  const [other, setOther] = useState<"code" | "login" | null>(() => (isLoginReturn() ? "login" : null));
   const { step, error, run, isBusy } = useAction();
   if (other === "code") return <Restore onBack={() => setOther(null)} replaces />;
-  if (other === "email") return <EmailLogin onBack={() => setOther(null)} replaces />;
+  if (other === "login") return <Login onBack={() => setOther(null)} replaces />;
   return (
     <Screen
       title="Welcome back"
@@ -34,8 +34,8 @@ export function Unlock() {
             Use a recovery code
           </button>
           {PRIVY_APP_ID && (
-            <button type="button" className="button quiet" onClick={() => setOther("email")} disabled={isBusy}>
-              Continue with email
+            <button type="button" className="button quiet" onClick={() => setOther("login")} disabled={isBusy}>
+              Continue with Google or email
             </button>
           )}
         </>
