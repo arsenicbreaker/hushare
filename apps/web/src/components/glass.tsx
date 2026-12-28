@@ -1,9 +1,18 @@
 "use client";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 
-/** How far in from the edge the glass is curved, and how far it bends what is behind it, in pixels. */
-const RIM = 18;
-const BEND = 44;
+/**
+ * How far in from the edge the glass is curved, and how far it bends what is behind it, in pixels. It
+ * bends further than it is curved, so the edge mirrors what lies further in.
+ */
+const RIM = 20;
+const BEND = 84;
+/** Glass bends each colour a little differently, which leaves a thin rainbow along the edge. */
+const COLOURS = [
+  { name: "red", bend: 1, keep: "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" },
+  { name: "green", bend: 0.93, keep: "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" },
+  { name: "blue", bend: 0.86, keep: "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" },
+];
 
 /** Browsers built on Chromium are the only ones that can bend what is behind an element. */
 const canBend = () => "userAgentData" in navigator;
@@ -51,7 +60,14 @@ export function Bend({ id, of }: { id: string; of: RefObject<HTMLElement | null>
     <svg className="bend" width="0" height="0" aria-hidden>
       <filter id={id} x="0" y="0" width={map.width} height={map.height} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
         <feImage href={map.href} x="0" y="0" width={map.width} height={map.height} preserveAspectRatio="none" result="map" />
-        <feDisplacementMap in="SourceGraphic" in2="map" scale={BEND} xChannelSelector="R" yChannelSelector="G" />
+        {COLOURS.map(({ name, bend, keep }) => (
+          <Fragment key={name}>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale={BEND * bend} xChannelSelector="R" yChannelSelector="G" />
+            <feColorMatrix values={keep} result={name} />
+          </Fragment>
+        ))}
+        <feBlend in="red" in2="green" mode="screen" result="two" />
+        <feBlend in="two" in2="blue" mode="screen" />
       </filter>
     </svg>
   );

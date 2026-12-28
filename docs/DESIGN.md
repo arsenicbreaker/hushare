@@ -139,7 +139,7 @@ Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadika
 
 ## Elevation & Depth
 
-Semua bidang memakai satu warna solid. Kartu berwarna putih dengan garis tepi tipis (`--shine`) dan bayangan kecil (`--lift`). Nggak ada gradasi warna atau bayangan berwarna, dan cahaya di dalam cuma dipakai di menu bawah. Benda yang melayang (dropdown, kartu isi kado) sedikit tembus pandang dan memburamkan yang ada di belakangnya (`--frost`). Menu bawah lebih bening dengan cahaya di tepinya (`--clear`, `--rim`). Di Chrome dan browser sejenis, tepinya juga membelokkan yang ada di belakangnya (`components/glass.tsx`). Safari dan Firefox cuma memburamkan. Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
+Semua bidang memakai satu warna solid. Kartu berwarna putih dengan garis tepi tipis (`--shine`) dan bayangan kecil (`--lift`). Nggak ada gradasi warna atau bayangan berwarna. Pantulan cahaya cuma dipakai di menu bawah. Benda yang melayang (dropdown, kartu isi kado) sedikit tembus pandang dan memburamkan yang ada di belakangnya (`--frost`). Menu bawah itu kaca bening, bukan kaca buram: isi halaman di belakangnya tetap kelihatan (`--clear`), ada garis pantulan miring di permukaannya (`--streaks`), dan cahaya di sepanjang tepinya. Pantulannya bergerak waktu halaman digulir. Di Chrome dan browser sejenis, tepinya juga membelokkan dan memantulkan yang ada di belakangnya (`components/glass.tsx`). Safari dan Firefox nggak bisa bagian itu, sisanya sama. Nama menu punya cahaya putih tipis supaya tetap kebaca. Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
 
 Kalau orang mengaktifkan kurangi transparansi, kacanya jadi putih penuh.
 

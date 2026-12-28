@@ -41,6 +41,16 @@ export function Tabs({ path }: { path: string }) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // The reflections move over the glass while the page scrolls, as if the phone were tilted.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const onScroll = () => nav.current?.style.setProperty("--tilt", String(Math.sin(window.scrollY / 160)));
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const current = TABS.findIndex(({ href, also }) => href === path || also?.test(path));
   const resting = next?.from === path ? next.tab : current;
   const at = held ?? resting;
@@ -92,7 +102,7 @@ export function Tabs({ path }: { path: string }) {
         <i />
         <i />
       </div>
-      <nav className="tabs" aria-label="Main menu">
+      <nav ref={nav} className="tabs" aria-label="Main menu">
         <div
           ref={capsule}
           className={isLifted ? "capsule lifted" : "capsule"}
