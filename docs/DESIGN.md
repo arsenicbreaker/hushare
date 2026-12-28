@@ -139,7 +139,9 @@ Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadika
 
 ## Elevation & Depth
 
-Semua bidang memakai satu warna solid. Kartu berwarna putih dengan garis tepi tipis (`--shine`) dan bayangan kecil (`--lift`). Nggak ada gradasi warna atau bayangan berwarna. Pantulan cahaya cuma dipakai di menu bawah. Benda yang melayang (dropdown, kartu isi kado) sedikit tembus pandang dan memburamkan yang ada di belakangnya (`--frost`). Menu bawah itu kaca bening, bukan kaca buram: isi halaman di belakangnya tetap kelihatan (`--clear`), ada garis pantulan miring di permukaannya (`--streaks`), dan cahaya di sepanjang tepinya. Pantulannya bergerak waktu halaman digulir. Di Chrome dan browser sejenis, tepinya juga membelokkan dan memantulkan yang ada di belakangnya (`components/glass.tsx`). Safari dan Firefox nggak bisa bagian itu, sisanya sama. Nama menu punya cahaya putih tipis supaya tetap kebaca. Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
+Semua bidang memakai satu warna solid. Kartu berwarna putih dengan garis tepi tipis (`--shine`) dan bayangan kecil (`--lift`). Nggak ada gradasi warna atau bayangan berwarna. Pantulan cahaya cuma dipakai di menu bawah dan tombol. Benda yang melayang (dropdown, kartu isi kado) sedikit tembus pandang dan memburamkan yang ada di belakangnya (`--frost`). Menu bawah itu kaca bening, bukan kaca buram: isi halaman di belakangnya tetap kelihatan (`--clear`), dan ada pantulan cahaya yang diam di sepanjang tepinya. Di Chrome dan browser sejenis, tepinya juga membelokkan dan memantulkan yang ada di belakangnya (`components/glass.tsx`). Safari dan Firefox nggak bisa bagian itu, sisanya sama. Nama menu punya cahaya putih tipis supaya tetap kebaca.
+
+Semua tombol di aplikasi memakai kaca yang sama, seperti liquid glass di iOS. Tombol utama kacanya berwarna, tombol lain (kembali, bantuan, pilihan kecil, angka, dropdown) bening. Tombol yang mati tetap datar. Landing dan dokumentasi tetap memakai tombol berwarna solid. Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
 
 Kalau orang mengaktifkan kurangi transparansi, kacanya jadi putih penuh.
 
@@ -154,7 +156,7 @@ Satu momen besar: **tutup kotak terbang** (0,95 detik), lalu kartu berisi jumlah
 - Gerak memakai kurva iOS `cubic-bezier(0.32, 0.72, 0, 1)`. Gelembung menu dan centang sedikit memantul.
 - Di halaman perkenalan semua karakter dan hiasan bergerak patah-patah seperti film boneka, sekitar 11 gambar per detik (`components/live.tsx`). Di aplikasi gambarnya masuk sekali lalu diam.
 - Di halaman perkenalan, judul muncul kata per kata dari balik garisnya sendiri (`components/reveal.tsx`), waktu halaman dibuka atau judulnya masuk layar. Isi menu muncul dengan cara yang sama, baris demi baris.
-- Layar langkah masuk dari kanan (0,42 detik). Tombol mengecil sedikit lalu memantul saat ditekan. Karakter melompat masuk, dan hiasan kecil jatuh saat kado terbuka.
+- Layar langkah masuk dari kanan (0,42 detik). Tombol kaca membesar sedikit lalu memantul saat ditekan. Karakter melompat masuk, dan hiasan kecil jatuh saat kado terbuka.
 - Proses yang lama menampilkan nama tahap yang sedang berjalan. Jangan pakai persentase palsu.
 - Kalau `prefers-reduced-motion` aktif, semua ini dimatikan. Nggak ada suara.
 

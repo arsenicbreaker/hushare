@@ -29,10 +29,8 @@
   --shine: inset 0 0 0 1px rgb(23 20 31 / 0.07);
   --lift: 0 10px 24px -16px rgb(23 20 31 / 0.22);
   --frost: blur(20px) saturate(1.8);
-  --tilt: 0;
   --clear: contrast(0.84) brightness(1.13) saturate(1.12);
   --rim: inset 0 7px 9px -6px rgb(255 255 255 / 0.95), inset 0 -8px 11px -7px rgb(23 20 31 / 0.2), inset 0 0 0 0.5px rgb(23 20 31 / 0.1);
-  --streaks: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.62) 30.4% 41%, transparent 41.4% 43.5%, rgb(255 255 255 / 0.5) 43.9% 46%, transparent 46.4% 63%, rgb(255 255 255 / 0.4) 63.4% 67%, transparent 67.4%);
   --text: var(--rubik), system-ui, sans-serif;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
@@ -92,12 +90,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .tabs-blur i:nth-child(3) { --by: 5px; --full: 8%; --none: 34%; }
 .tabs-blur i:nth-child(4) { --by: 14px; --full: 0%; --none: 16%; }
 /* Clear glass. It does not blur: it lightens what is behind it, so the names stay readable, and bends it
-   along the edge. On top lie the reflections: slanted streaks on the surface (--streaks) and light that
-   runs along the rim (::after). The capsule carries the glass on a layer of its own, because the
-   bubble could not see the page through a parent that has a backdrop filter. */
-.capsule::after, .bubble::after, .new-gift::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: conic-gradient(from calc(-62deg + var(--tilt) * 34deg), #fff 0 5%, rgb(255 255 255 / 0.25) 14%, rgb(23 20 31 / 0.24) 27%, rgb(255 255 255 / 0.3) 41%, #fff 48% 55%, rgb(255 255 255 / 0.25) 64%, rgb(23 20 31 / 0.24) 77%, rgb(255 255 255 / 0.3) 91%, #fff); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+   along the edge. On top lies the light on its rim (::after), which stands still. The capsule carries
+   the glass on a layer of its own, because the bubble could not see the page through a parent that has
+   a backdrop filter. */
+.capsule::after, .bubble::after, .new-gift::after, .app :is(.button:not(.plain, :disabled), .back, .chip, .key, .select)::after, .intro :is(.button, .skip)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: conic-gradient(from -62deg, #fff 0 5%, rgb(255 255 255 / 0.25) 14%, rgb(23 20 31 / 0.24) 27%, rgb(255 255 255 / 0.3) 41%, #fff 48% 55%, rgb(255 255 255 / 0.25) 64%, rgb(23 20 31 / 0.24) 77%, rgb(255 255 255 / 0.3) 91%, #fff); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .capsule { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: min(100%, 400px); padding: 5px; border-radius: 999px; touch-action: none; user-select: none; -webkit-touch-callout: none; transition: scale 0.35s var(--spring); }
-.capsule::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--streaks) calc(50% + var(--tilt) * 42%) 0 / 240% 100%, rgb(23 20 31 / 0.035); backdrop-filter: var(--bend,) var(--clear); box-shadow: var(--rim), 0 14px 30px -12px rgb(23 20 31 / 0.38); }
+.capsule::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(23 20 31 / 0.035); backdrop-filter: var(--bend,) var(--clear); box-shadow: var(--rim), 0 14px 30px -12px rgb(23 20 31 / 0.38); }
 .capsule.lifted { scale: 1.015; }
 .capsule a { position: relative; min-height: 54px; display: grid; align-content: center; justify-items: center; gap: 3px; font-size: 12px; line-height: 1; font-weight: 500; text-decoration: none; color: var(--ink); text-shadow: 0 0 6px #fff, 0 0 3px #fff, 0 0 1px #fff; border-radius: 999px; transition: color 0.2s, scale 0.35s var(--spring); }
 .capsule a.on { color: var(--deep); }
@@ -108,9 +106,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .bubble { position: absolute; inset: 5px auto 5px 5px; width: calc(25% - 2.5px); border-radius: 999px; background: rgb(255 255 255 / 0.26); backdrop-filter: brightness(1.06); box-shadow: var(--rim), 0 4px 10px -5px rgb(23 20 31 / 0.3); translate: calc(var(--at) * 100%) 0; transition: translate 0.5s var(--spring), scale 0.35s var(--spring), background 0.25s, box-shadow 0.25s; }
 .bubble.held { transition-duration: 0.14s, 0.35s, 0.25s, 0.25s; transition-timing-function: var(--ease), var(--spring), ease, ease; }
 /* Pressed, the bubble is a lens that is taller than the capsule. */
-.lifted .bubble { scale: 1.2 1.4; background: var(--streaks) calc(50% - var(--tilt) * 42%) 0 / 240% 100%, rgb(255 255 255 / 0.06); backdrop-filter: var(--bend,) brightness(1.03); box-shadow: var(--rim), 0 10px 22px -8px rgb(23 20 31 / 0.45); }
-.new-gift { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--ink); background: var(--streaks) calc(50% + var(--tilt) * 42%) 0 / 240% 100%, var(--sun); box-shadow: var(--rim), var(--lift); transition: transform 0.25s var(--spring); }
-.new-gift:active { transform: scale(0.94); }
+.lifted .bubble { scale: 1.2 1.4; background: rgb(255 255 255 / 0.06); backdrop-filter: var(--bend,) brightness(1.03); box-shadow: var(--rim), 0 10px 22px -8px rgb(23 20 31 / 0.45); }
+.new-gift { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--ink); background: var(--sun); box-shadow: var(--rim), var(--lift); transition: transform 0.25s var(--spring); }
+.new-gift:active { transform: scale(1.08); }
 .notice { margin: 10px auto 0; padding: 12px 20px; border-radius: 18px; max-width: calc(100% - 40px); font-size: 15px; background: var(--sun); box-shadow: var(--shine), var(--lift); }
 footer { color: var(--soft); padding: 12px var(--edge) 28px; font-size: 13px; }
 footer p { margin: 0 auto; text-align: center; }
@@ -129,6 +127,21 @@ footer p { margin: 0 auto; text-align: center; }
 .button:not(.plain, :disabled):active, .back:active, .chip:active:enabled, a.chip:active, .key:active:enabled { transform: scale(0.965); }
 .button:disabled { color: #6d6687; background: var(--fill-strong); box-shadow: var(--shine); cursor: default; }
 @media (hover: hover) { .button:not(:disabled, .plain):hover, .new-gift:hover { filter: brightness(1.06); } .button.plain:hover { text-decoration: underline; } }
+
+/* In the app every button is the same glass as the menu: clear, or tinted when it is the main one.
+   They lie on a flat colour, so there is nothing to bend and no need for a slow backdrop filter. Only
+   the button that stays at the bottom has things passing behind it. A press makes glass grow. */
+:is(.app, .intro) :is(.button:not(.plain, :disabled), .back, .chip, .key, .select, .skip) { position: relative; background: var(--pane); box-shadow: var(--rim), 0 8px 18px -10px rgb(23 20 31 / 0.4); }
+:is(.app, .intro) :is(.button.quiet, .back, .chip, .key, .select, .skip) { --pane: rgb(255 255 255 / 0.34); }
+:is(.app, .intro) :is(.panel, .rows, .facts-list, .card) :is(.button.quiet, .back, .chip, .select) { --pane: rgb(23 20 31 / 0.045); }
+:is(.app, .intro) .button:not(.quiet, .plain, :disabled) { --pane: color-mix(in srgb, var(--tone) 90%, transparent); }
+.party .button.quiet { --pane: rgb(255 255 255 / 0.16); }
+:is(.app, .intro) .filters [aria-current] { --pane: rgb(75 43 214 / 0.9); }
+.screen-action .button:not(.plain, :disabled) { backdrop-filter: blur(3px) saturate(1.4); }
+:is(.app, .intro) .select:is(:hover:enabled, [aria-expanded="true"]) { box-shadow: var(--rim), 0 0 0 2px var(--violet); }
+:is(.app, .intro) :is(.button:not(.plain, :disabled), .chip:enabled, a.chip):active { transform: scale(1.03); }
+:is(.app, .intro) :is(.back, .key:enabled, .skip):active { transform: scale(1.12); }
+:is(.app, .intro) .key:active { z-index: 1; }
 
 /* Icons on tiles */
 .app-tile { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: #fff; background: var(--violet); }
@@ -347,7 +360,7 @@ textarea { min-height: 104px; resize: vertical; }
 .intro.lilac { background: var(--lilac); }
 .intro.mint { background: var(--mint); }
 .intro-top { display: flex; justify-content: space-between; align-items: center; min-height: 72px; padding: max(14px, env(safe-area-inset-top)) var(--edge) 6px; }
-.skip { appearance: none; border: 0; cursor: pointer; min-height: 44px; padding: 8px 18px; border-radius: 999px; font: 600 16px/1.2 var(--text); color: var(--ink); background: var(--glass); box-shadow: var(--shine), var(--lift); }
+.skip { transition: transform 0.25s var(--spring); appearance: none; border: 0; cursor: pointer; min-height: 44px; padding: 8px 18px; border-radius: 999px; font: 600 16px/1.2 var(--text); color: var(--ink); }
 .intro-stage { flex: 1 1 0px; min-height: 120px; display: grid; place-items: center; container-type: size; }
 .intro-stage .toy { width: auto; max-width: min(92cqw, var(--app)); max-height: min(92cqh, 460px); }
 .intro-sheet { padding: 30px 24px max(22px, env(safe-area-inset-bottom)); border-radius: 36px 36px 0 0; display: grid; justify-items: center; gap: 20px; text-align: center; background: #fff; }
@@ -388,4 +401,4 @@ textarea { min-height: 104px; resize: vertical; }
 }
 @media (max-width: 360px) { .settings .name .small, .door { display: none; } .balance > .toy { width: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation-duration: 0.01ms !important; } .spinner { animation-duration: 3s !important; } .confetti { display: none; } }
-@media (prefers-reduced-transparency: reduce) { :root { --glass: #fff; --frost: none; } .capsule::before, .menu, .intro-sheet, .inside { background: #fff; } .capsule::before, .bubble { backdrop-filter: none; } .bubble { background: rgb(75 43 214 / 0.13); } .tabs-blur { display: none; } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: #fff; --frost: none; } .capsule::before, .menu, .intro-sheet, .inside { background: #fff; } .capsule::before, .bubble, .screen-action .button.button:not(.plain, :disabled) { backdrop-filter: none; } .app, .intro { --pane: #fff; } .bubble { background: rgb(75 43 214 / 0.13); } .tabs-blur { display: none; } }
