@@ -12,7 +12,7 @@ import { StockMark } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
 import testnet from "../../../../packages/contracts/deployments/97.json";
 import { DESIGNS } from "@hushare/shared/card";
-import { STOCKS } from "@hushare/shared/deployment";
+import { STOCKS } from "@hushare/shared/stocks";
 import "./landing.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -215,13 +215,17 @@ export default function Landing() {
           scene={<Phone shots={["card"]} />}
           link={{ href: "/app/create", art: <CardArt design={DESIGNS[0]!.id} />, title: "Make a card", text: "It takes about a minute" }}
         >
-          <ul className="points">
-            {STOCKS.map(({ symbol, company }, i) => (
-              <li key={symbol}>
-                <StockMark index={i} /> {company}
-              </li>
-            ))}
-          </ul>
+          <div className="coin-wall">
+            <div className="coins" aria-hidden>
+              {STOCKS.slice(0, 16).map(({ number }) => (
+                <StockMark key={number} index={number} />
+              ))}
+            </div>
+            <p>
+              <b>{STOCKS.length.toLocaleString("en-US")} stocks and funds</b> to choose from: every one that xStocks, Ondo and
+              bStocks have on BNB Chain today, as a mock token on the testnet.
+            </p>
+          </div>
         </Split>
 
         <Split

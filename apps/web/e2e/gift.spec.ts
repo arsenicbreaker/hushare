@@ -35,6 +35,7 @@ async function wrap(page: Page, stock: string, to: string, part?: string) {
   await page.goto("/app/create");
   await page.getByLabel("Their name or @handle").fill(to);
   await next(page);
+  await page.getByLabel("Search stocks").fill(stock);
   await page.getByRole("radio", { name: stock }).check();
   await next(page);
   await page.getByRole("radio", { name: "Wedding" }).check();
@@ -98,7 +99,7 @@ test("three friends chip in, and the recipient opens the gift by link", async ({
   expect(await beside(maya)).toBe(await beside(ani));
   await maya.getByRole("button", { name: "Unwrap" }).click();
   await expect(maya.getByRole("heading", { name: "It is yours" })).toBeVisible();
-  await expect(maya.getByText("0.5025 mock shares of Nvidia, worth $100.5")).toBeVisible();
+  await expect(maya.getByText("0.728472 mock shares of NVIDIA, worth $100.5")).toBeVisible();
 
   // The answer to the claim got lost: the same browser can still look inside.
   await maya.evaluate(() => {
@@ -107,10 +108,36 @@ test("three friends chip in, and the recipient opens the gift by link", async ({
   });
   await maya.reload();
   await maya.getByRole("button", { name: "Look inside again" }).click();
-  await expect(maya.getByText("0.5025 mock shares of Nvidia, worth $100.5")).toBeVisible();
+  await expect(maya.getByText("0.728472 mock shares of NVIDIA, worth $100.5")).toBeVisible();
 
   await eve.goto(gift);
   await expect(eve.getByText("already been opened")).toBeVisible();
+});
+
+test("a stock from far down the list arrives in the wallet", async ({ browser }) => {
+  const [ani, maya] = await people(browser, 2);
+  await wrap(ani, "BMW", "Maya", "25");
+  await ani.getByRole("link", { name: "Done" }).click();
+  await maya.goto(await copied(ani, "Copy the gift link"));
+  await maya.getByRole("button", { name: "Unwrap" }).click();
+  await expect(maya.getByText("0.377586 mock shares of Bayerische Motoren Werke, worth $25")).toBeVisible();
+
+  await maya.goto("/app/wallet");
+  await maya.getByRole("button", { name: "Show my balance" }).click();
+  await expect(maya.getByRole("listitem").filter({ hasText: "Bayerische Motoren Werke" })).toContainText("$25");
+});
+
+test("the search says when no stock fits", async ({ browser }) => {
+  const [ani] = await people(browser, 1);
+  await ani.goto("/app/create");
+  await ani.getByLabel("Their name or @handle").fill("Maya");
+  await next(ani);
+  await ani.getByLabel("Search stocks").fill("zzzz");
+  await expect(ani.getByText("No stock by that name yet.")).toBeVisible();
+  await ani.getByLabel("Search stocks").fill("rolls");
+  await ani.getByRole("radio", { name: "Rolls-Royce" }).first().check();
+  await expect(ani.getByText("Others can only see that it is one of these four")).toBeVisible();
+  await expect(ani.getByRole("button", { name: "Next" })).toBeEnabled();
 });
 
 test("someone who opened a gift first can still wrap one of their own", async ({ browser }) => {
@@ -196,7 +223,7 @@ test("a gift to a handle opens only for that handle", async ({ browser }) => {
   await expect(maya.getByText("You got a gift")).toBeVisible();
   await maya.getByRole("link", { name: "Open", exact: true }).click();
   await maya.getByRole("button", { name: "Unwrap" }).click();
-  await expect(maya.getByText("0.1 mock shares of Tesla")).toBeVisible();
+  await expect(maya.getByText("0.103871 mock shares of Tesla")).toBeVisible();
 });
 
 test("cancelling gives everyone their exact money back", async ({ browser }) => {

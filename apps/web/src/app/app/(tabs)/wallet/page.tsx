@@ -1,5 +1,5 @@
 "use client";
-import { STOCKS } from "@hushare/shared/deployment";
+import { STOCKS, worth } from "@hushare/shared/stocks";
 import { Balance, useBalance } from "@/components/balance";
 import { useProfile } from "@/components/hooks";
 import { IconTile } from "@/components/icons";
@@ -36,19 +36,19 @@ export default function Wallet() {
               </span>
               {values ? <b>${formatUnits6(values.dollars)}</b> : HIDDEN}
             </li>
-            {STOCKS.map((stock, i) => (
-              <li key={stock.symbol}>
-                <StockMark index={i} />
+            {values?.shares.map(({ stock, shares }) => (
+              <li key={stock}>
+                <StockMark index={stock} />
                 <span className="name">
-                  <b>{stock.company}</b>
-                  <span className="small soft">
-                    {values ? `${formatUnits6(values.shares[i], 6)} mock shares` : `Demo price $${stock.price}`}
-                  </span>
+                  <b>{STOCKS[stock].company}</b>
+                  <span className="small soft">{formatUnits6(shares, 6)} mock shares</span>
                 </span>
-                {values ? <b>${formatUnits6(values.shares[i] * BigInt(stock.price))}</b> : HIDDEN}
+                <b>${formatUnits6(worth(shares, STOCKS[stock]))}</b>
               </li>
             ))}
           </ul>
+          {!values && <p className="small soft">Your stocks show up here once you open your balance.</p>}
+          {values?.shares.length === 0 && <p className="small soft">No stocks yet. They land here when you open a gift.</p>}
         </section>
       </div>
       <div className="column">

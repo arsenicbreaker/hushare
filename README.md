@@ -10,7 +10,7 @@ The full documentation is part of the site, at `/docs`. Its text is in `apps/web
 
 1. **Wrap.** Five short screens: who it is for (a name for a gift link, or an `@handle`), the stock, a card, your own part, and a check. The stock, the card and the amount are encrypted.
 2. **Chip in.** Each friend opens the friends link and adds demo dollars. The amount is encrypted in the browser, and the contract adds amounts up without seeing them.
-3. **Open.** The recipient signs with the gift key and we pay the gas. The contract sends one transfer of every stock. Three are encrypted zeros, so an observer cannot tell which one is real.
+3. **Open.** The recipient signs with the gift key and we pay the gas. The contract sends one transfer of each of the four stocks on its shelf. Three are encrypted zeros, so an observer cannot tell which one is real.
 4. **Never opened?** After the deadline, or if the creator cancels, every giver gets back exactly what they put in.
 
 ## What is private
@@ -19,6 +19,7 @@ The full documentation is part of the site, at `/docs`. Its text is in `apps/web
 | --- | --- |
 | One giver's amount | Only that giver |
 | Which stock is inside | The creator, then the recipient |
+| The shelf of four stocks it is from | **Public** |
 | Total before opening | Nobody |
 | Shares received | Only the recipient |
 | Card design and note | People with the gift key. The server stores it encrypted |

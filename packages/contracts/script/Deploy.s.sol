@@ -8,23 +8,19 @@ import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.s
 import {ConfidentialToken} from "../src/ConfidentialToken.sol";
 import {HandleRegistry} from "../src/HandleRegistry.sol";
 import {HushareGift} from "../src/HushareGift.sol";
-import {IPriceFeed} from "../src/IPriceFeed.sol";
 import {MockERC20} from "../src/MockERC20.sol";
-import {MockPriceFeed} from "../src/MockPriceFeed.sol";
+import {MockShelves} from "../src/MockShelves.sol";
 
 /// Deploys Hushare and writes the addresses to deployments/<chainid>.json.
 /// On BSC testnet it uses Zama's official USDCMock and cUSDCMock; elsewhere it deploys stand-ins.
+/// The stock list is stocks.hex, written by design/coins/build.py.
 /// Stocks and prices are mocks, so it cannot run on a mainnet. Set OWNER_ADDRESS to hand the admin
 /// role to another wallet than the deployer.
 contract Deploy is Script {
     address internal constant BSC_TESTNET_USDC = 0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC;
     address internal constant BSC_TESTNET_CUSDC = 0xbD875FBC6048461f703691793049Da082CeF9e78;
-    /// One billion shares of each stock: far more than capped gifts of demo dollars can use up.
-    uint256 internal constant INVENTORY = 1e9 ether;
 
     function run() external {
-        string[4] memory symbols = ["AAPL", "NVDA", "TSLA", "MSFT"];
-        int256[4] memory mockPrices = [int256(250e8), 200e8, 400e8, 500e8];
         address deployer = vm.addr(vm.envUint("DEPLOYER_PRIVATE_KEY"));
         address owner = vm.envOr("OWNER_ADDRESS", deployer);
 
@@ -37,29 +33,12 @@ contract Deploy is Script {
             cusdc = address(new ConfidentialToken(MockERC20(usdc), "Confidential USDC (Mock)", "cUSDCMock"));
         }
 
-        MockERC20[4] memory shares;
-        IERC7984[] memory tokens = new IERC7984[](4);
-        IPriceFeed[] memory feeds = new IPriceFeed[](4);
-        address[] memory tokenAddresses = new address[](4);
-        for (uint256 i; i < 4; ++i) {
-            string memory symbol = string.concat("m", symbols[i]);
-            shares[i] = new MockERC20(string.concat("Mock ", symbols[i], " (testnet)"), symbol, 18);
-            tokens[i] = new ConfidentialToken(
-                shares[i],
-                string.concat("Confidential Mock ", symbols[i]),
-                string.concat("c", symbol)
-            );
-            feeds[i] = new MockPriceFeed(mockPrices[i]);
-            tokenAddresses[i] = address(tokens[i]);
-        }
-
-        HushareGift gift = new HushareGift(owner, IERC7984(cusdc), tokens, feeds, 1 hours);
+        MockShelves shelves = new MockShelves(deployer);
+        shelves.addStocks(vm.parseBytes(vm.readFile("stocks.hex")));
+        HushareGift gift = new HushareGift(owner, IERC7984(cusdc), shelves, 1 hours);
+        shelves.setVault(address(gift));
+        if (owner != deployer) shelves.transferOwnership(owner);
         HandleRegistry registry = new HandleRegistry();
-        for (uint256 i; i < 4; ++i) {
-            shares[i].mint(deployer, INVENTORY);
-            shares[i].approve(address(tokens[i]), INVENTORY);
-            ConfidentialToken(address(tokens[i])).wrap(address(gift), INVENTORY);
-        }
         vm.stopBroadcast();
 
         string memory json = "deployment";
@@ -68,7 +47,7 @@ contract Deploy is Script {
         vm.serializeAddress(json, "registry", address(registry));
         vm.serializeAddress(json, "usdc", usdc);
         vm.serializeAddress(json, "cusdc", cusdc);
-        json = vm.serializeAddress(json, "stocks", tokenAddresses);
+        json = vm.serializeAddress(json, "shelves", address(shelves));
         // The web app treats this file as a live deployment, even after a dry run.
         if (vm.isContext(VmSafe.ForgeContext.ScriptBroadcast)) {
             vm.writeJson(json, string.concat("deployments/", vm.toString(block.chainid), ".json"));

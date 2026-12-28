@@ -12,7 +12,7 @@ import { Confetti, Door } from "@/components/toy";
 import { GiftStatus } from "@hushare/shared/abi";
 import { formatDeadline, formatUnits6, handleKeyFor, openGift, readCard, wasOpenedHere, type OpenedGift } from "@/lib/actions";
 import type { Card } from "@hushare/shared/card";
-import { STOCKS } from "@hushare/shared/deployment";
+import { STOCKS, worth } from "@hushare/shared/stocks";
 import { linkGiftKey, type GiftKey } from "@hushare/shared/keys";
 
 /** Opens a gift with the key in the link, or with the key derived from this browser's handle. */
@@ -61,7 +61,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
   const canOpen = (gift.isOpenable && gift.givers > 0) || openedHere;
   const unwrap = () =>
     run(async (onStep) => {
-      setOpened(await openGift(id, key, profile.handle ? `@${profile.handle}` : "you", onStep));
+      setOpened(await openGift(gift, key, profile.handle ? `@${profile.handle}` : "you", onStep));
       await reload();
     });
 
@@ -92,7 +92,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
         {stock ? (
           <p>
             You own {formatUnits6(opened.shares, 6)} mock shares of {stock.company}, worth $
-            {formatUnits6(opened.shares * BigInt(stock.price))} at the demo price. Only you can see that.
+            {formatUnits6(worth(opened.shares, stock))} at the demo price. Only you can see that.
           </p>
         ) : (
           <p>

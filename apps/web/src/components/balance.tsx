@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { STOCKS } from "@hushare/shared/deployment";
-import { ensureFunded, formatUnits6, readDollars, readShares } from "@/lib/actions";
+import { STOCKS, worth } from "@hushare/shared/stocks";
+import { ensureFunded, formatUnits6, readDollars, readShares, type Holding } from "@/lib/actions";
 import { useAction } from "./hooks";
 import { Icon } from "./icons";
 import { Toy } from "./toy";
@@ -9,7 +9,7 @@ import { Progress } from "./ui";
 
 interface Balances {
   dollars: bigint;
-  shares: bigint[];
+  shares: Holding[];
 }
 
 function useReveal() {
@@ -42,7 +42,7 @@ export function useBalance() {
 /** The total, closed until its owner asks for it. */
 export function Balance() {
   const { values, reveal, hide, step, error, isBusy } = useBalance();
-  const total = values && STOCKS.reduce((sum, { price }, i) => sum + values.shares[i] * BigInt(price), values.dollars);
+  const total = values && values.shares.reduce((sum, { stock, shares }) => sum + worth(shares, STOCKS[stock]), values.dollars);
   return (
     <section className="balance">
       <Toy name={values ? "hush-hi" : "hush-shh"} />

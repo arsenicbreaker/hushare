@@ -33,11 +33,11 @@ export const USING: DocPage[] = [
         "Pick a stock and a card",
         <>
           <p>
-            Choose one of the four mock stocks, then a card: Birthday, New Year, Wedding or Thank you. Your note can have up to
+            Search for a stock or scroll through the coins, then choose a card: Birthday, New Year, Wedding or Thank you. Your note can have up to
             500 characters.
           </p>
           <p>
-            Both are encrypted in your browser. Friends who chip in do not see the stock or the card. You can keep it a secret
+            Both are encrypted in your browser. Others can see a group of four stocks that yours is one of. Friends who chip in do not see the stock or the card. You can keep it a secret
             from them, or tell them yourself.
           </p>
         </>,
@@ -167,8 +167,8 @@ export const USING: DocPage[] = [
       [
         "What becomes public",
         <p>
-          Your wallet address, because the chain has to know where the stock goes. The transaction sends all four stocks and the
-          dollars to you, and all but one of these transfers carry an encrypted zero. From outside they look the same.
+          Your wallet address, because the chain has to know where the stock goes. The transaction sends all four stocks of the
+          shelf and the dollars to you, and all but one of these transfers carry an encrypted zero. From outside they look the same.
         </p>,
       ],
       [

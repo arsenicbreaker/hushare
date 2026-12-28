@@ -2,6 +2,8 @@
 
 Dipasang ulang dan dites 27 Desember 2026, chain ID 97, setelah [audit putaran kedua](CONTRACT-AUDIT.md). Semua saham dan harganya tiruan.
 
+**Alamat di bawah belum memakai rak 1.752 saham.** Kontraknya harus dipasang ulang dulu. Sampai itu selesai, aplikasi dari kode ini bilang belum terpasang di testnet.
+
 ## Alamat kontrak
 
 | Kontrak | Alamat | Transaksi deploy |
