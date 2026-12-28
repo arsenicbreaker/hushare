@@ -18,7 +18,7 @@ const Rise = ({ children }: { children: ReactNode }) => (
 );
 
 /**
- * The menu of the public pages. A wide window shows a link and two lists that drop down. A phone
+ * The menu of the public pages. A wide window shows two lists that drop down and a link. A phone
  * shows one button, which opens all of it as a full page with the main buttons at the bottom.
  */
 export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus: { name: string; items: NavItem[] }[]; share: string; children: ReactNode }) {
@@ -57,7 +57,6 @@ export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus
         <i />
       </button>
       <div className="nav-items">
-        <div className="nav-docs">{line(docs)}</div>
         {menus.map(({ name, items }) => (
           <div
             key={name}
@@ -87,6 +86,7 @@ export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus
             </ul>
           </div>
         ))}
+        <div className="nav-docs">{line(docs)}</div>
         <div className="nav-foot" onClick={close}>
           {children}
           <ShareOnX href={share}>Share on X</ShareOnX>
