@@ -1,22 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CardArt } from "@/components/card";
-import { Disclaimer } from "@/components/disclaimer";
 import { Icon, IconTile, type IconName } from "@/components/icons";
 import { Live, type LiveName } from "@/components/live";
-import { Logo } from "@/components/logo";
 import { Questions, TOPICS } from "@/components/questions";
-import { SiteNav } from "@/components/site-nav";
+import { Reveal } from "@/components/reveal";
+import { SCAN, SiteFooter, SiteHeader } from "@/components/site";
 import { Toy, type ToyName } from "@/components/toy";
 import { StockMark } from "@/components/ui";
-import { PRIVY_APP_ID, SITE_URL } from "@/lib/config";
+import { PRIVY_APP_ID } from "@/lib/config";
 import testnet from "../../../../packages/contracts/deployments/97.json";
 import { DESIGNS } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
 import "./landing.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+/** The bar of the browser takes the white of the page, not the lilac of the app. */
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 /** Pictures of the app itself. The words beside them say what matters, so screen readers skip them. */
 type Shot = "stock" | "chip" | "yours" | "card" | "handle" | "proof" | "welcome" | "home" | "gifts";
@@ -28,29 +29,6 @@ const Phone = ({ shots, end }: { shots: Shot[]; end?: boolean }) => (
     ))}
   </div>
 );
-
-const SCAN = "https://testnet.bscscan.com/address/";
-const CODE = "https://github.com/arsenicbreaker/hushare";
-const SHARE = `https://x.com/intent/post?text=${encodeURIComponent("Gift stocks together, quietly. Hushare is a private group gift on BNB Chain.")}&url=${encodeURIComponent(SITE_URL)}`;
-
-const MENUS = [
-  {
-    name: "Developers",
-    items: [
-      { name: "Gift contract", text: "Read it on BscScan", href: SCAN + testnet.gift },
-      { name: "Handle registry", text: "Names that receive gifts", href: SCAN + testnet.registry },
-      { name: "Source code", text: "The project on GitHub", href: CODE },
-    ],
-  },
-  {
-    name: "Resources",
-    items: [
-      { name: "How it works", text: "Wrap, chip in, unwrap", href: "#how" },
-      { name: "Privacy", text: "What stays hidden", href: "#privacy" },
-      { name: "Help", text: "Every question answered", href: "/app/help" },
-    ],
-  },
-];
 
 type Shape = `${"spark" | "dot"} ${"sun" | "clay" | "mint" | "sky" | "coral"}`;
 /** What floats beside the words: a picture or a flat shape, how far it is from the words and from the top, its size and its lean. */
@@ -136,25 +114,12 @@ const QUESTIONS = TOPICS.flatMap(({ items }) => items).filter(([question]) => FI
 export default function Landing() {
   return (
     <div className="site">
-      <header className="site-top">
-        <div className="wide">
-          <Logo href="/" />
-          <SiteNav menus={MENUS} share={SHARE} />
-          {PRIVY_APP_ID && (
-            <Link href="/app/login" className="button small cream">
-              Log in
-            </Link>
-          )}
-          <Link href="/app" className="button small dark">
-            Open the app
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
       <main>
         <section className="hero">
           <Side className="left" bits={LEFT} live={["hush-hi"]} />
           <div className="hero-words">
-            <h1>Gift stocks together, quietly.</h1>
+            <Reveal as="h1" text="Gift stocks together, quietly." />
             <p>Friends chip in for one stock gift. Nobody sees who gave how much, or what is inside, until it is opened.</p>
             <div className="hero-buttons">
               <Link href="/app/create" className="button dark">
@@ -173,7 +138,7 @@ export default function Landing() {
         </section>
 
         <section className="wide part" id="how">
-          <h2 className="centered">A whole new way to give.</h2>
+          <Reveal className="centered" text="A whole new way to give." />
           <div className="bento">
             <Tile name="Easy" text="Never bought a stock? You can still give one." className="tall">
               <ul className="menu-card">
@@ -230,7 +195,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <Phones title={<>Wrap, chip in, unwrap.<br />All in one place.</>} items={THREE_WAYS} />
+        <Phones title={"Wrap, chip in, unwrap.\nAll in one place."} items={THREE_WAYS} />
 
         <section className="grey">
           <dl className="wide able">
@@ -291,10 +256,10 @@ export default function Landing() {
           <Points icon="check" items={["Hidden amounts", "Hidden stock", "Hidden total", "Your own keys"]} />
         </Split>
 
-        <Phones title={<>Effortless to start.<br />Yours to keep.</>} items={CONTROL} />
+        <Phones title={"Effortless to start.\nYours to keep."} items={CONTROL} />
 
         <section className="wide part">
-          <h2>Good to know</h2>
+          <Reveal text="Good to know" />
           <div className="stories">
             <Story href="/app/help" art={<Live name="hush-look" lazy />} title="What Hushare does not hide">
               Wallet addresses, the number of givers and the time are public on any blockchain. We say so before you put money in.
@@ -311,7 +276,7 @@ export default function Landing() {
 
         <section className="wide part details">
           <div className="details-title">
-            <h2>Details that matter.</h2>
+            <Reveal text="Details that matter." />
             <p>The small things that make it feel like a gift.</p>
           </div>
           <div className="details-list">
@@ -349,7 +314,7 @@ export default function Landing() {
 
         <section className="part ideas">
           <div className="wide">
-            <h2>Not sure what to write?</h2>
+            <Reveal text="Not sure what to write?" />
             <p>Borrow one of these.</p>
           </div>
           <Marquee notes={NOTES.slice(0, 4)} />
@@ -357,7 +322,7 @@ export default function Landing() {
         </section>
 
         <section className="wide part asked" id="questions">
-          <h2>Frequently asked questions</h2>
+          <Reveal text="Frequently asked questions" />
           <div>
             <Questions items={QUESTIONS} />
             <Link href="/app/help" className="text-link">
@@ -369,7 +334,7 @@ export default function Landing() {
         <section className="closing">
           <div className="wide">
             <div>
-              <h2>Whose birthday is next?</h2>
+              <Reveal text="Whose birthday is next?" />
               <p>Wrap a stock, call your friends, and keep it quiet.</p>
               <Link href="/app/create" className="button dark">
                 Wrap a gift
@@ -379,17 +344,7 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <footer className="site-foot">
-        <div className="wide">
-          <img src="/logo-mark.svg" alt="" width="40" height="40" />
-          <Links title="App" links={[["Open the app", "/app"], ["Wrap a gift", "/app/create"], ["Pick a handle", "/app/handle"]]} />
-          <Links title="Resources" links={[["How it works", "#how"], ["Privacy", "#privacy"], ["Help", "/app/help"], ["Share on X", SHARE]]} />
-          <Links title="Developers" links={[["Gift contract", SCAN + testnet.gift], ["Handle registry", SCAN + testnet.registry], ["Source code", CODE]]} />
-          <div className="legal">
-            <Disclaimer />
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
@@ -422,10 +377,10 @@ function Tile({ name, text, className, children }: { name: string; text: string;
   );
 }
 
-function Phones({ title, items }: { title: ReactNode; items: { shots: Shot[]; icon: IconName; name: string }[] }) {
+function Phones({ title, items }: { title: string; items: { shots: Shot[]; icon: IconName; name: string }[] }) {
   return (
     <section className="wide part">
-      <h2>{title}</h2>
+      <Reveal text={title} />
       <ul className="phones">
         {items.map(({ shots, icon, name }, i) => (
           <li key={name}>
@@ -470,7 +425,7 @@ function Split({
         {scene}
       </div>
       <div className="split-words">
-        <h2>{title}</h2>
+        <Reveal text={title} />
         <p>{text}</p>
         {children}
         {link && (
@@ -532,17 +487,6 @@ const Marquee = ({ notes, reverse }: { notes: typeof NOTES; reverse?: boolean })
           </li>
         ))}
       </ul>
-    ))}
-  </div>
-);
-
-const Links = ({ title, links }: { title: string; links: [name: string, href: string][] }) => (
-  <div>
-    <b>{title}</b>
-    {links.map(([name, href]) => (
-      <Link key={name} href={href}>
-        {name}
-      </Link>
     ))}
   </div>
 );

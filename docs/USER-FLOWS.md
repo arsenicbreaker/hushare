@@ -38,6 +38,7 @@ Alurnya meniru kesederhanaan video promo Holdsake: satu pertanyaan per layar, sa
 | Alamat | Isi | Harus masuk? |
 | --- | --- | --- |
 | `/` | Halaman perkenalan. Nggak membuat akun atau dompet | Nggak |
+| `/docs`, `/docs/<halaman>` | Dokumentasi berbahasa Inggris buat pengguna, juri, dan developer | Nggak |
 | `/app` | Home: kado yang menunggu, saldo, "Wrap a gift", "Receive a gift", langkah awal, 3 kado terakhir | Ya |
 | `/app/gifts` | Semua kado, dengan saringan All, Made by me, Chipped in, Opened | Ya |
 | `/app/wallet` | Saldo per aset, alamat dompet, siapa bisa melihat apa | Ya |
