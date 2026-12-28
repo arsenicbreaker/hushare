@@ -19,6 +19,10 @@ export const hasMenu = (path: string) => path === "/app/help" || TABS.some(({ hr
 const PAD = 5;
 /** The bubble stays large at least this long, so a quick tap shows it too. */
 const LIFT_MS = 300;
+/** How closely the bubble trails the finger, in milliseconds. It evens out the uneven steps of a touch screen. */
+const TRAIL_MS = 30;
+/** After a slow frame the bubble catches up over the next ones and does not jump. */
+const LONGEST_FRAME_MS = 34;
 /** Letting go this far above or below the menu changes nothing. */
 const AWAY = 90;
 
@@ -32,25 +36,49 @@ export function Tabs({ path }: { path: string }) {
   const router = useRouter();
   const capsule = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
-  /** Where the finger holds the bubble, counted in tabs. */
+  /** The tab under the finger. Where exactly the bubble is only lives in `slide`: drawing React for every
+      step of a finger is too slow on a phone. */
   const [held, setHeld] = useState<number | null>(null);
   const [isLifted, setLifted] = useState(false);
   /** The tab that was chosen, until its page is there. */
   const [next, setNext] = useState<{ tab: number; from: string } | null>(null);
   const press = useRef({ x: 0, at: 0, isDrag: false, doneAt: -Infinity });
+  /** Where the bubble is and where it goes, counted in tabs, and the capsule as it was when pressed. The
+      bubble follows `via`, which follows the finger: twice smoothed, it speeds up and slows down evenly. */
+  const slide = useRef({ at: 0, via: 0, to: 0, left: 0, tab: 1, frame: 0 });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      cancelAnimationFrame(slide.current.frame);
+    },
+    [],
+  );
 
   const current = TABS.findIndex(({ href, also }) => href === path || also?.test(path));
   const resting = next?.from === path ? next.tab : current;
-  const at = held ?? resting;
-  const shown = Math.round(at);
+  const shown = held ?? resting;
 
-  const under = (x: number) => {
-    const box = capsule.current!.getBoundingClientRect();
-    return (x - box.left - PAD) / ((box.width - 2 * PAD) / TABS.length);
-  };
+  const under = (x: number) => (x - slide.current.left) / slide.current.tab;
   const tabAt = (x: number) => clamp(Math.floor(under(x)), 0, TABS.length - 1);
+
+  /** Moves the bubble once per frame, however many times the finger reports a move. */
+  const follow = () => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last = performance.now();
+    const step = (now: number) => {
+      const s = slide.current;
+      const passed = clamp(now - last, 0, LONGEST_FRAME_MS);
+      last = now;
+      const share = still ? 1 : 1 - Math.exp(-passed / TRAIL_MS);
+      s.via += (s.to - s.via) * share;
+      s.at += (s.via - s.at) * share;
+      bubble.current!.style.translate = `${s.at * 100}% 0`;
+      s.frame = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(slide.current.frame);
+    slide.current.frame = requestAnimationFrame(step);
+  };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     // Other buttons and keys keep what they do on a link, such as opening a new tab.
@@ -58,18 +86,30 @@ export function Tabs({ path }: { path: string }) {
     event.currentTarget.setPointerCapture(event.pointerId);
     clearTimeout(timer.current);
     press.current = { x: event.clientX, at: event.timeStamp, isDrag: false, doneAt: -Infinity };
-    setHeld(tabAt(event.clientX));
+    const box = capsule.current!.getBoundingClientRect();
+    const old = bubble.current!.getBoundingClientRect();
+    Object.assign(slide.current, { left: box.left + PAD, tab: (box.width - 2 * PAD) / TABS.length });
+    const tab = tabAt(event.clientX);
+    slide.current.to = tab;
+    slide.current.at = slide.current.via = old.width ? under(old.left + old.width / 2) - 0.5 : tab;
+    follow();
+    setHeld(tab);
     setLifted(true);
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (held === null) return;
     if (Math.abs(event.clientX - press.current.x) > 6) press.current.isDrag = true;
-    if (press.current.isDrag) setHeld(clamp(under(event.clientX) - 0.5, -0.08, TABS.length - 0.92));
+    if (!press.current.isDrag) return;
+    slide.current.to = clamp(under(event.clientX) - 0.5, -0.08, TABS.length - 0.92);
+    setHeld(tabAt(event.clientX));
   };
   const letGo = (event: PointerEvent<HTMLDivElement>, isChoice: boolean) => {
     if (held === null) return;
     press.current.doneAt = event.timeStamp;
     timer.current = setTimeout(() => setLifted(false), Math.max(0, LIFT_MS - (event.timeStamp - press.current.at)));
+    cancelAnimationFrame(slide.current.frame);
+    // From here the style sheet takes the bubble to its tab.
+    bubble.current!.style.translate = "";
     setHeld(null);
     const box = event.currentTarget.getBoundingClientRect();
     if (!isChoice || event.clientY < box.top - AWAY || event.clientY > box.bottom + AWAY) return;
@@ -104,7 +144,7 @@ export function Tabs({ path }: { path: string }) {
           onContextMenu={(event) => held !== null && event.preventDefault()}
         >
           <Bend id="capsule-bend" of={capsule} />
-          <span ref={bubble} className={held === null ? "bubble" : "bubble held"} aria-hidden hidden={at < 0 && held === null} style={{ "--at": held === null ? Math.max(at, 0) : at } as CSSProperties}>
+          <span ref={bubble} className={held === null ? "bubble" : "bubble held"} aria-hidden hidden={shown < 0} style={{ "--at": Math.max(resting, 0) } as CSSProperties}>
             <Bend id="bubble-bend" of={bubble} />
           </span>
           {TABS.map(({ href, name, icon }, i) => (
