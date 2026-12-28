@@ -73,7 +73,7 @@ P0 wajib ada saat submit. P1 dikerjakan setelah semua P0 lulus. P2 setelah hacka
 
 ## Aturan bisnis
 
-- Satu kado berisi satu dari empat saham tiruan. Satu orang maksimal $10.000 per kado.
+- Satu kado berisi satu dari 1.752 saham tiruan. Satu orang maksimal $10.000 per kado.
 - Uang tetap dalam dolar sampai kado dibuka. Harga saham mengikuti harga saat dibuka. Di demo harganya tetap.
 - Refund selalu dalam dolar, sebesar nominal masing-masing.
 - Kado yang sudah dibuka nggak bisa dibatalkan atau di-refund.
