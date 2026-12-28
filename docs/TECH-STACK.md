@@ -56,6 +56,7 @@ Testnet Zama [nggak butuh kunci API](https://docs.zama.org/protocol/sdk/api-refe
 | `RPC_URL` | Server | Tergantung penyedia | RPC khusus server, boleh kosong |
 | `SPONSOR_PRIVATE_KEY` | Server | Ya | Dompet tes yang membayar gas |
 | `DATABASE_URL` | Server | Ya | Postgres. Wajib di Vercel |
+| `DATA_DIR` | Server | Nggak | Folder database bawaan kalau `DATABASE_URL` kosong. Bawaannya `apps/web/.data` |
 | `CRON_SECRET` | Server | Ya | Membuka jadwal refund di hosting |
 | `DAILY_LIMIT_PER_IP` | Server | Nggak | Bawaannya 5. Buka kado dan refund memakai 4 kalinya |
 | `CLIENT_IP_HEADER` | Server | Nggak | Isi `cf-connecting-ip` kalau situsnya di belakang Cloudflare. Tanpa itu, semua pengunjung bisa berbagi satu batas harian |

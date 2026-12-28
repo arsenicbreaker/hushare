@@ -12,6 +12,7 @@ File ini harus ada di `apps/web`, bukan di akar repo, dan harus sudah terisi **s
 | `NEXT_PUBLIC_RPC_URL` | `https://bsc-testnet-rpc.publicnode.com` |
 | `NEXT_PUBLIC_PRIVY_APP_ID` | App ID dari [dashboard Privy](https://dashboard.privy.io). App Secret nggak dipakai, jangan dimasukkan |
 | `SPONSOR_PRIVATE_KEY` | Kunci dompet tes yang membayar gas |
+| `DATA_DIR` | Folder database bawaan, misalnya `/var/lib/hushare`. Harus bisa ditulis oleh user yang menjalankan server, dan letaknya di luar folder build. Nggak dipakai kalau `DATABASE_URL` diisi |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` kalau situsnya di belakang Cloudflare |
 
 Isi lainnya ada di [TECH-STACK.md](TECH-STACK.md).
@@ -23,7 +24,9 @@ Di dashboard Privy, buka app Hushare, lalu tambahkan `https://hushare.web.id` ke
 ## 3. Build ulang, lalu nyalakan ulang
 
 ```bash
-git pull
+git fetch origin
+git checkout main
+git pull --ff-only
 npm ci
 rm -rf apps/web/.next
 npm run build
@@ -32,8 +35,12 @@ npm start
 
 `NEXT_PUBLIC_*` ditulis ke dalam file situs saat build. Mengganti nilainya lalu cuma menyalakan ulang server nggak mengubah apa-apa. Kalau App ID belum terbaca, build menampilkan peringatan "Google and email login is OFF".
 
+Kalau server jalan lewat systemd dengan `ProtectSystem` atau `ProtectHome`, folder database jadi cuma bisa dibaca. Tambahkan `StateDirectory=hushare` di bagian `[Service]` dan isi `DATA_DIR=/var/lib/hushare`.
+
 ## 4. Cek
 
+- Log server setelah dinyalakan nggak boleh berisi "The database did not open" atau "SPONSOR_PRIVATE_KEY is not set".
+- Perintah ini harus menjawab `{"ok":true}`. Gift itu nggak ada, jadi nggak ada transaksi yang dikirim: `curl -s https://hushare.web.id/api/refund -d '{"id":"999999"}'`
 - `curl -sI https://hushare.web.id | grep -o "frame-src [^;]*"` harus menampilkan `https://auth.privy.io`. Kalau isinya `'none'`, App ID belum ikut saat build.
 - `/app/login` menampilkan "Continue with Google". Kalau tertulis "Login is turned off", ulangi langkah 1 dan 3.
 - Kalau tombolnya ada tapi loginnya gagal, periksa langkah 2.

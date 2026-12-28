@@ -1,5 +1,7 @@
 import "server-only";
+import path from "node:path";
 import { CHAIN_ID } from "@/lib/config";
+import { HttpError } from "./env";
 
 type Row = Record<string, unknown>;
 export type Query = (text: string, params?: unknown[]) => Promise<Row[]>;
@@ -54,8 +56,10 @@ async function connect(): Promise<Database> {
   if (process.env.VERCEL) throw new Error("DATABASE_URL is required in production.");
   const { mkdirSync } = await import("node:fs");
   const { PGlite } = await import("@electric-sql/pglite");
-  mkdirSync(".data", { recursive: true });
-  const pg = new PGlite(`.data/${CHAIN_ID}`);
+  // The user that runs the server must be able to write here, and it must survive a new build.
+  const folder = path.join(process.env.DATA_DIR || ".data", String(CHAIN_ID));
+  mkdirSync(folder, { recursive: true });
+  const pg = new PGlite(folder);
   await pg.exec(SCHEMA);
   const query: Query = async (text, params = []) => (await pg.query<Row>(text, params)).rows;
   // The embedded database serves this process only, so a queue is enough.
@@ -75,7 +79,8 @@ const shared = globalThis as unknown as { hushareDb?: Promise<Database> };
 function database(): Promise<Database> {
   shared.hushareDb ??= connect().catch((error) => {
     shared.hushareDb = undefined;
-    throw error;
+    console.error("The database did not open. Check DATABASE_URL, or that the server can write to DATA_DIR. See docs/DEPLOY.md.", error);
+    throw new HttpError(503, "The server cannot reach its database right now. Nothing was moved, try again later.");
   });
   return shared.hushareDb;
 }
