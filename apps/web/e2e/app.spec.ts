@@ -216,6 +216,55 @@ test("the menu follows a finger that slides over it", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Wallet" })).toBeVisible();
 });
 
+test("the bubble of the menu never jumps back when it is let go", async ({ page }) => {
+  await enter(page);
+  const menu = page.getByRole("navigation", { name: "Main menu" });
+  const middle = async (name: string) => {
+    const box = (await menu.getByRole("link", { name, exact: true }).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+  const places = () => page.evaluate(() => (window as unknown as { places: number[] }).places.splice(0));
+  await page.evaluate(() => {
+    const list: number[] = ((window as unknown as { places: number[] }).places = []);
+    const bubble = document.querySelector(".bubble")!;
+    const look = () => {
+      const { left, width } = bubble.getBoundingClientRect();
+      list.push(left + width / 2);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+
+  const slide = async (from: string, to: string) => {
+    const end = await middle(to);
+    await page.mouse.move(...(await middle(from)));
+    await page.mouse.down();
+    await page.mouse.move(...end, { steps: 8 });
+    await page.waitForTimeout(400);
+    await places();
+    await page.mouse.up();
+    await expect(page.getByRole("heading", { level: 1, name: to })).toBeVisible();
+    await page.waitForTimeout(600);
+    // It was already there, so it only settles, a few pixels at most.
+    for (const place of await places()) expect(Math.abs(place - end[0])).toBeLessThan(12);
+  };
+  await slide("Home", "Account");
+  await slide("Account", "Gifts");
+
+  // Pressed again while it is still on its way, it goes on from where it is.
+  const start = (await middle("Gifts"))[0];
+  await places();
+  await page.mouse.click(...(await middle("Account")));
+  await page.mouse.move(...(await middle("Wallet")));
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.getByRole("heading", { level: 1, name: "Wallet" })).toBeVisible();
+  await page.waitForTimeout(600);
+  const seen = await places();
+  const far = seen.findIndex((place) => place > start + 30);
+  expect(Math.min(...seen.slice(far))).toBeGreaterThan(start);
+});
+
 test("the gift list keeps its filter in the address", async ({ page }) => {
   await enter(page);
   await page.goto("/app/gifts");
