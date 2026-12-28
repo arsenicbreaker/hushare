@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { Bend } from "./glass";
 import { Icon, type IconName } from "./icons";
 
@@ -66,6 +67,9 @@ export function Tabs({ path }: { path: string }) {
   const follow = () => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let last = performance.now();
+    const place = () => (bubble.current!.style.translate = `${slide.current.at * 100}% 0`);
+    // At once, because without its transition the bubble would first jump to where it was going.
+    place();
     const step = (now: number) => {
       const s = slide.current;
       const passed = clamp(now - last, 0, LONGEST_FRAME_MS);
@@ -73,7 +77,7 @@ export function Tabs({ path }: { path: string }) {
       const share = still ? 1 : 1 - Math.exp(-passed / TRAIL_MS);
       s.via += (s.to - s.via) * share;
       s.at += (s.via - s.at) * share;
-      bubble.current!.style.translate = `${s.at * 100}% 0`;
+      place();
       s.frame = requestAnimationFrame(step);
     };
     cancelAnimationFrame(slide.current.frame);
@@ -108,15 +112,19 @@ export function Tabs({ path }: { path: string }) {
     press.current.doneAt = event.timeStamp;
     timer.current = setTimeout(() => setLifted(false), Math.max(0, LIFT_MS - (event.timeStamp - press.current.at)));
     cancelAnimationFrame(slide.current.frame);
-    // From here the style sheet takes the bubble to its tab.
-    bubble.current!.style.translate = "";
-    setHeld(null);
     const box = event.currentTarget.getBoundingClientRect();
-    if (!isChoice || event.clientY < box.top - AWAY || event.clientY > box.bottom + AWAY) return;
+    const isAway = !isChoice || event.clientY < box.top - AWAY || event.clientY > box.bottom + AWAY;
     const tab = tabAt(event.clientX);
-    if (TABS[tab].href === path) return void window.scrollTo({ top: 0 });
-    setNext({ tab, from: path });
-    router.push(TABS[tab].href);
+    const isNew = !isAway && TABS[tab].href !== path;
+    // The style sheet takes over and brings the bubble to its tab. It has to know that tab before it does:
+    // otherwise the bubble jumps back to the old one first.
+    flushSync(() => {
+      setHeld(null);
+      if (isNew) setNext({ tab, from: path });
+    });
+    bubble.current!.style.translate = "";
+    if (isNew) router.push(TABS[tab].href);
+    else if (!isAway) window.scrollTo({ top: 0 });
   };
   /** The click that follows a press was already answered. A click from a keyboard has no press. */
   const onClick = (event: MouseEvent) => {
