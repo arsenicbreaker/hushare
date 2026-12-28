@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Hushare
-description: Karakter 3D glossy yang imut di atas warna solid, tanpa gradasi. Kaca buram cuma dipakai di menu yang melayang.
+description: Karakter 3D glossy yang imut di atas warna solid, tanpa gradasi. Kaca cuma dipakai di benda yang melayang.
 colors:
   primary: "#4B2BD6"
   deep: "#33199F"
@@ -118,7 +118,7 @@ Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya 
 
 Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadikan aplikasi mobile. Isinya satu kolom selebar maksimal 520 px di tengah, dengan jarak tepi 20 px. Di layar yang lebih lebar, kolom itu berdiri di atas **Backdrop** `#EDEAE3` yang warnanya selalu tetap, juga waktu aplikasinya jadi violet atau berganti warna di tur pembuka. Halaman perkenalan (`/`) tetap halaman web biasa.
 
-**Menu.** Berupa kapsul di bawah, di ponsel dan di desktop (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu. Halaman perkenalan (`/`) dan dokumentasi (`/docs`) punya kepala sendiri (`components/site.tsx`): logo di kiri, Developers, Resources, dan Docs di tengah, lalu ikon X, "Log in", dan "Open the app" di kanan. Di ponsel isinya masuk ke satu tombol menu yang membuka satu halaman penuh: satu baris per tujuan, dengan tombol utama di bawah.
+**Menu.** Berupa kapsul kaca bening di bawah, di ponsel dan di desktop (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Waktu ditekan, gelembungnya membesar sedikit keluar dari kapsul, lalu bisa digeser ke menu lain dan terbuka waktu dilepas (`components/tabs.tsx`). Halaman di belakangnya makin buram ke arah bawah layar: 100% di tepi bawah, 0% di atas menu. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu. Halaman perkenalan (`/`) dan dokumentasi (`/docs`) punya kepala sendiri (`components/site.tsx`): logo di kiri, Developers, Resources, dan Docs di tengah, lalu ikon X, "Log in", dan "Open the app" di kanan. Di ponsel isinya masuk ke satu tombol menu yang membuka satu halaman penuh: satu baris per tujuan, dengan tombol utama di bawah.
 
 **Pembuka dan tur.** Membuka `/app` menampilkan Hush di layar violet sebentar. Orang yang belum punya akun lalu melihat empat slide (Next, Next, Next, Get started) dengan satu karakter tiap slide. Slide bisa digeser atau dilewati dengan "Skip", dan tampil sekali per tab.
 
@@ -139,7 +139,7 @@ Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadika
 
 ## Elevation & Depth
 
-Semua bidang memakai satu warna solid. Kartu berwarna putih dengan garis tepi tipis (`--shine`) dan bayangan kecil (`--lift`). Nggak ada gradasi, cahaya di dalam, atau bayangan berwarna. Benda yang melayang (menu, dropdown, kartu isi kado) sedikit tembus pandang dan memburamkan yang ada di belakangnya (`--frost`). Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
+Semua bidang memakai satu warna solid. Kartu berwarna putih dengan garis tepi tipis (`--shine`) dan bayangan kecil (`--lift`). Nggak ada gradasi warna atau bayangan berwarna, dan cahaya di dalam cuma dipakai di menu bawah. Benda yang melayang (dropdown, kartu isi kado) sedikit tembus pandang dan memburamkan yang ada di belakangnya (`--frost`). Menu bawah lebih bening dengan cahaya di tepinya (`--clear`, `--rim`). Di Chrome dan browser sejenis, tepinya juga membelokkan yang ada di belakangnya (`components/glass.tsx`). Safari dan Firefox cuma memburamkan. Kartu biasa nggak memburamkan apa pun, supaya ponsel tetap lancar.
 
 Kalau orang mengaktifkan kurangi transparansi, kacanya jadi putih penuh.
 

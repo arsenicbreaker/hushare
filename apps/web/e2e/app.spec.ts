@@ -182,6 +182,40 @@ test("the menu leads to every part of the app", async ({ page }) => {
   await expect(page.getByText("Hushare makes one for you")).toBeVisible();
 });
 
+test("the menu follows a finger that slides over it", async ({ page }) => {
+  await enter(page);
+  const menu = page.getByRole("navigation", { name: "Main menu" });
+  const tab = (name: string) => menu.getByRole("link", { name, exact: true });
+  const middle = async (name: string) => {
+    const box = (await tab(name).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+  const bubble = async () => (await menu.locator(".bubble").boundingBox())!;
+  const capsule = (await menu.locator(".capsule").boundingBox())!;
+
+  // Pressed, the bubble grows out of the capsule. Halfway, nothing has opened yet.
+  await page.mouse.move(...(await middle("Home")));
+  await page.mouse.down();
+  await expect.poll(async () => (await bubble()).height).toBeGreaterThan(capsule.height + 4);
+  await page.mouse.move(...(await middle("Gifts")), { steps: 6 });
+  await expect(page).toHaveURL("/app");
+  await page.mouse.move(...(await middle("Account")), { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
+  await expect(tab("Account")).toHaveAttribute("aria-current", "page");
+  await expect.poll(async () => (await bubble()).height).toBeLessThan(capsule.height);
+
+  // Letting go far above the menu changes nothing, and the keyboard still works.
+  await page.mouse.move(...(await middle("Account")));
+  await page.mouse.down();
+  await page.mouse.move((await middle("Home"))[0], capsule.y - 200, { steps: 6 });
+  await page.mouse.up();
+  await expect(tab("Account")).toHaveClass("on");
+  await expect(page).toHaveURL("/app/account");
+  await tab("Wallet").press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Wallet" })).toBeVisible();
+});
+
 test("the gift list keeps its filter in the address", async ({ page }) => {
   await enter(page);
   await page.goto("/app/gifts");

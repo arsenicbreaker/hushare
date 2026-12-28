@@ -1,7 +1,8 @@
 /*
  * Solid colours and glossy 3D characters. A page is one flat colour, a surface is white with a thin
  * edge (--shine), and there are no gradients. Only what floats over other things is see-through and
- * blurs what is behind it (--frost), because that is slow on phones.
+ * blurs what is behind it (--frost), because that is slow on phones. The menu of the app is clear
+ * glass (--clear, --rim).
  *
  * The app is a phone app on every screen: one column of --app wide with the menu at the bottom. On a
  * wider window it stands on --backdrop, which never changes, whatever colour the app itself has.
@@ -28,6 +29,8 @@
   --shine: inset 0 0 0 1px rgb(23 20 31 / 0.07);
   --lift: 0 10px 24px -16px rgb(23 20 31 / 0.22);
   --frost: blur(20px) saturate(1.8);
+  --clear: blur(2px) saturate(1.7);
+  --rim: inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 1.5px 1.5px 1px -0.5px #fff, inset -1.5px -1.5px 1px -0.5px rgb(255 255 255 / 0.85), inset 0 0 10px rgb(255 255 255 / 0.45), 0 0 0 1px rgb(23 20 31 / 0.07);
   --text: var(--rubik), system-ui, sans-serif;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
@@ -77,12 +80,29 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .tabs { position: fixed; z-index: 20; inset: auto 12px var(--tabs-gap); display: flex; justify-content: center; gap: 10px; }
 .app:not(.flow) { padding-bottom: calc(80px + var(--tabs-gap)); }
 /* Pages with their own button at the bottom keep the menu away. */
-.flow .tabs { display: none; }
-.capsule { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: min(100%, 400px); padding: 5px; border-radius: 999px; background: rgb(255 255 255 / 0.8); backdrop-filter: var(--frost); box-shadow: var(--shine), var(--lift); }
-.capsule a { position: relative; min-height: 54px; display: grid; align-content: center; justify-items: center; gap: 3px; font-size: 12px; line-height: 1; font-weight: 500; text-decoration: none; color: #473f5f; border-radius: 999px; transition: color 0.3s; }
-.capsule a[aria-current] { color: var(--violet); }
+.flow :is(.tabs, .tabs-blur) { display: none; }
+/* What scrolls under the menu is fully blurred at the bottom of the screen and sharp again above the
+   menu. One element has one blur, so each layer blurs more than the last and ends lower. */
+.tabs-blur { position: fixed; z-index: 19; inset: auto 0 0; width: 100%; max-width: var(--app); height: calc(132px + var(--tabs-gap)); margin: 0 auto; pointer-events: none; }
+.tabs-blur i { position: absolute; inset: 0; backdrop-filter: blur(var(--by)); mask-image: linear-gradient(to top, #000 var(--full), transparent var(--none)); }
+.tabs-blur i:nth-child(1) { --by: 1.5px; --full: 70%; --none: 100%; }
+.tabs-blur i:nth-child(2) { --by: 3px; --full: 45%; --none: 80%; }
+.tabs-blur i:nth-child(3) { --by: 7px; --full: 20%; --none: 58%; }
+.tabs-blur i:nth-child(4) { --by: 14px; --full: 0%; --none: 36%; }
+/* Clear glass: light on its rim, and what is behind it shows. The capsule carries it on a layer of its
+   own, because the bubble could not see the page through a parent that blurs. */
+.capsule { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: min(100%, 400px); padding: 5px; border-radius: 999px; touch-action: none; user-select: none; -webkit-touch-callout: none; transition: scale 0.35s var(--spring); }
+.capsule::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.44); backdrop-filter: var(--bend,) var(--clear); box-shadow: var(--rim), 0 12px 28px -14px rgb(23 20 31 / 0.35); }
+.capsule.lifted { scale: 1.015; }
+.capsule a { position: relative; min-height: 54px; display: grid; align-content: center; justify-items: center; gap: 3px; font-size: 12px; line-height: 1; font-weight: 500; text-decoration: none; color: var(--ink); border-radius: 999px; transition: color 0.2s, scale 0.35s var(--spring); }
+.capsule a.on { color: var(--violet); }
+.capsule.lifted a.on { scale: 1.12; }
 .capsule a:focus-visible { outline-offset: -3px; }
-.bubble { position: absolute; inset: 5px auto 5px 5px; width: calc(25% - 2.5px); border-radius: 999px; background: rgb(75 43 214 / 0.13); box-shadow: var(--shine); transition: translate 0.5s var(--spring); }
+.bend { position: absolute; }
+.bubble { position: absolute; inset: 5px auto 5px 5px; width: calc(25% - 2.5px); border-radius: 999px; background: rgb(222 214 255 / 0.68); box-shadow: inset 0 0 0 1px rgb(75 43 214 / 0.08); translate: calc(var(--at) * 100%) 0; transition: translate 0.5s var(--spring), scale 0.35s var(--spring), background 0.25s, box-shadow 0.25s; }
+.bubble.held { transition-duration: 0.14s, 0.35s, 0.25s, 0.25s; transition-timing-function: var(--ease), var(--spring), ease, ease; }
+/* Pressed, the bubble is a lens that is taller than the capsule. */
+.lifted .bubble { scale: 1.2 1.4; background: rgb(255 255 255 / 0.22); backdrop-filter: var(--bend,) saturate(1.5); box-shadow: var(--rim), 0 8px 20px -8px rgb(23 20 31 / 0.4); }
 .new-gift { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--ink); background: var(--sun); box-shadow: var(--shine), var(--lift); transition: transform 0.25s var(--spring); }
 .new-gift:active { transform: scale(0.94); }
 .notice { margin: 10px auto 0; padding: 12px 20px; border-radius: 18px; max-width: calc(100% - 40px); font-size: 15px; background: var(--sun); box-shadow: var(--shine), var(--lift); }
@@ -362,4 +382,4 @@ textarea { min-height: 104px; resize: vertical; }
 }
 @media (max-width: 360px) { .settings .name .small, .door { display: none; } .balance > .toy { width: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation-duration: 0.01ms !important; } .spinner { animation-duration: 3s !important; } .confetti { display: none; } }
-@media (prefers-reduced-transparency: reduce) { :root { --glass: #fff; --frost: none; } .capsule, .menu, .intro-sheet, .inside { background: #fff; } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: #fff; --frost: none; } .capsule::before, .menu, .intro-sheet, .inside { background: #fff; } .capsule::before, .lifted .bubble { backdrop-filter: none; } .tabs-blur { display: none; } }

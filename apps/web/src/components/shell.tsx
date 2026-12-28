@@ -5,42 +5,12 @@ import type { ReactNode } from "react";
 import type { Session } from "@/lib/account";
 import { maybeDeployment } from "@/lib/config";
 import { useSession } from "./hooks";
-import { Icon, type IconName } from "./icons";
+import { Icon } from "./icons";
 import { Intro, Splash } from "./intro";
 import { Logo } from "./logo";
+import { hasMenu, Tabs } from "./tabs";
 import { Unlock } from "./unlock";
 import { Welcome } from "./welcome";
-
-const TABS: { href: string; name: string; icon: IconName; also?: RegExp }[] = [
-  { href: "/app", name: "Home", icon: "home" },
-  { href: "/app/gifts", name: "Gifts", icon: "gift", also: /^\/app\/gift\// },
-  { href: "/app/wallet", name: "Wallet", icon: "wallet" },
-  { href: "/app/account", name: "Account", icon: "person", also: /^\/app\/(account\/|handle)/ },
-];
-
-/** The menu: a capsule with a round button beside it. At the bottom on every screen, as in a phone app. */
-function Tabs({ path }: { path: string }) {
-  const current = TABS.findIndex(({ href, also }) => href === path || also?.test(path));
-  return (
-    <nav className="tabs" aria-label="Main menu">
-      <div className="capsule">
-        <span className="bubble" aria-hidden hidden={current < 0} style={{ translate: `${Math.max(current, 0) * 100}%` }} />
-        {TABS.map(({ href, name, icon }, i) => (
-          <Link key={href} href={href} aria-current={i === current ? "page" : undefined}>
-            <Icon name={icon} size={24} />
-            {name}
-          </Link>
-        ))}
-      </div>
-      <Link href="/app/create" className="new-gift" aria-label="Wrap a new gift">
-        <Icon name="plus" size={28} />
-      </Link>
-    </nav>
-  );
-}
-
-/** Pages with their own button at the bottom keep the menu away. */
-const hasMenu = (path: string) => path === "/app/help" || TABS.some(({ href }) => href === path);
 
 export function Frame({ isFlow, tabs, help, children }: { isFlow?: boolean; tabs?: ReactNode; help?: boolean; children: ReactNode }) {
   return (
