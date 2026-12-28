@@ -19,7 +19,7 @@ Batasnya 15 Januari 2027, 23:59 UTC. Sumber: [halaman hackathon](https://www.hac
 | --- | --- |
 | Kontrak jalan di BSC testnet | Ada. Dicek ulang hari ini: aktif, nggak dijeda, harga terbaca |
 | Kode kontrak dan website, dengan dokumentasi | Ada. Dokumentasi bahasa Inggris di `/docs` |
-| Demo web yang jalan | Belum lengkap. Server live butuh `SPONSOR_PRIVATE_KEY` dan versi terbaru |
+| Demo web yang jalan | Belum lengkap. Dicek 28 Desember 09:50 UTC: halaman terbuka dan database jalan, tapi `SPONSOR_PRIVATE_KEY` masih kosong dan `/docs` 404 karena versinya lama |
 | Video pitch 3 menit | Belum. Baru ada film 46 detik |
 | Thread atau artikel X | Belum |
 
@@ -52,7 +52,7 @@ Kontraknya nggak diubah. Nggak ada temuan baru di kontrak di luar daftar terbuka
 - Beban: 50 akun baru bersamaan berhasil semua dalam 8,7 detik di jaringan lokal. Di jaringan asli lebih lambat, belum diukur.
 - Aksesibilitas otomatis (axe, WCAG 2.2 AA) di 16 halaman: bersih di desktop. Di HP ada satu peringatan kontras di daftar halaman depan, yang diduga muncul karena teksnya masih dalam animasi masuk.
 
-Belum dites: iPhone dan Android sungguhan, Safari, Firefox, pembaca layar, login Google di versi ini, lebih dari 500 kado terbuka, dan situs live versi ini.
+Belum dites: iPhone dan Android sungguhan, Safari, Firefox, pembaca layar, login Google di versi ini, lebih dari 500 kado terbuka, dan versi ini di server live.
 
 ## Batas kapasitas sekarang
 
