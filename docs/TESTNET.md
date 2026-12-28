@@ -1,26 +1,38 @@
 # Hushare di BSC testnet
 
-Dipasang ulang dan dites 27 Desember 2026, chain ID 97, setelah [audit putaran kedua](CONTRACT-AUDIT.md). Semua saham dan harganya tiruan.
+Dipasang ulang dan dites 28 Desember 2026, chain ID 97, dengan 1.752 saham di 438 rak. Semua saham dan harganya tiruan. Rak saham belum termasuk di [audit kontrak](CONTRACT-AUDIT.md) sebelumnya.
 
 ## Alamat kontrak
 
 | Kontrak | Alamat | Transaksi deploy |
 | --- | --- | --- |
-| HushareGift | [`0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6`](https://testnet.bscscan.com/address/0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6) | [`0x453383de…`](https://testnet.bscscan.com/tx/0x453383dedb8a82acf9e3873bf2895be9b2a0f4a470cd8fba0851e75677fc5a68) |
-| HandleRegistry | [`0x883639Fe3e59e2da24448e3Ec4FAB93387a291F0`](https://testnet.bscscan.com/address/0x883639Fe3e59e2da24448e3Ec4FAB93387a291F0) | [`0x53ef3aac…`](https://testnet.bscscan.com/tx/0x53ef3aaca80c5a463c9a502033c3141df59da6ea6b108f0a5c6777462e4f6208) |
-| Saham rahasia mAAPL | [`0x3e53F46800246073B75f269D56af48287754D94c`](https://testnet.bscscan.com/address/0x3e53F46800246073B75f269D56af48287754D94c) | [`0xb392f173…`](https://testnet.bscscan.com/tx/0xb392f1737b68acfdc67fb13756d92efaac0c9916a509b75bd5234945f396c5d0) |
-| Saham rahasia mNVDA | [`0xc4512699491e0e3eac6eBa5FAb6d00B5dB1e6344`](https://testnet.bscscan.com/address/0xc4512699491e0e3eac6eBa5FAb6d00B5dB1e6344) | [`0xba0617e7…`](https://testnet.bscscan.com/tx/0xba0617e788f31302558e61187b34c0f16b5fb1c1c5f540a1eca770e4869c1367) |
-| Saham rahasia mTSLA | [`0xa074A0A1301dd8DCdE09A695A27119Dbe7E55BDe`](https://testnet.bscscan.com/address/0xa074A0A1301dd8DCdE09A695A27119Dbe7E55BDe) | [`0x6a8bac32…`](https://testnet.bscscan.com/tx/0x6a8bac32ccdbdcd2b41df9b0d8a47140e1721cb018da36d1cd65295bc42a7821) |
-| Saham rahasia mMSFT | [`0x9F8A889c97f220D7A996F63c771F79b6573e8CcA`](https://testnet.bscscan.com/address/0x9F8A889c97f220D7A996F63c771F79b6573e8CcA) | [`0x41c37644…`](https://testnet.bscscan.com/tx/0x41c3764474e60541335f5d7e7b896fc9cf1cc44f1e4a03e1baa6b8c2debac071) |
+| HushareGift | [`0x354273727043c67907Db7F614C2203bF066aB939`](https://testnet.bscscan.com/address/0x354273727043c67907Db7F614C2203bF066aB939) | [`0xedd483de…`](https://testnet.bscscan.com/tx/0xedd483de536f9236eb919681ba6a4089dc862f32aeb68538a8e078fccd781361) |
+| MockShelves, semua saham | [`0xFfA93e9C67E7907386aCA8328F51886AB75B067a`](https://testnet.bscscan.com/address/0xFfA93e9C67E7907386aCA8328F51886AB75B067a) | [`0x5c21ee8d…`](https://testnet.bscscan.com/tx/0x5c21ee8dfca9a3b1a2fe5fd654196ab362743c4239446bcc6699079d4373ff8c) |
+| HandleRegistry | [`0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87`](https://testnet.bscscan.com/address/0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87) | [`0x66ec1db1…`](https://testnet.bscscan.com/tx/0x66ec1db1f9469bc7c6b726d8eb5675d4a8283a66617ac2c8e47ced87020cc8fe) |
 | cUSDCMock, punya Zama | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | |
 
-Pemilik kontrak sekarang dompet deploy, `0x9aE4c18A5b8325F3027226B89dba209c6e10a4bC`. Gas pengguna dibayar dompet terpisah, `0x0Fc268e4E93EB2d03F6E46712610FEFB6a12c61e`.
+Token tiap saham dibuat otomatis waktu raknya pertama dipakai. Pemilik kontrak dompet deploy, `0x9aE4c18A5b8325F3027226B89dba209c6e10a4bC`. Kode versi ini belum dipublikasikan di Sourcify.
 
-## Kode sumber
+Handle dan kado dari versi sebelumnya nggak ikut pindah. Handle harus didaftarkan lagi.
 
-Kode keempat belas kontrak yang dipasang dipublikasikan di Sourcify, dan semuanya cocok persis dengan yang ada di jaringan: [HushareGift](https://repo.sourcify.dev/97/0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6), [HandleRegistry](https://repo.sourcify.dev/97/0x883639Fe3e59e2da24448e3Ec4FAB93387a291F0). BscScan sendiri belum menampilkan kodenya, karena verifikasi di sana butuh kunci API.
+## Tes versi ini
 
-## Tes penuh
+Lewat aplikasi yang sama, dengan jaringan Zama asli.
+
+| Langkah | Transaksi | Gas |
+| --- | --- | --- |
+| Kado 2: bikin, lewat link | [`0x9f588a3c…`](https://testnet.bscscan.com/tx/0x9f588a3c95470544b61aefad29ae3eeda23fa511f8c05cf3c84e86b37b7de709) | 741.914 |
+| Kado 2: patungan $50 | [`0x866558aa…`](https://testnet.bscscan.com/tx/0x866558aa7c9a7e6ac2c041de7ea693b7e4640ff8598a2593e9bc298d7c548ad5) | 1.135.907 |
+| Kado 2: patungan $30 | [`0xadf60758…`](https://testnet.bscscan.com/tx/0xadf607587943fde8a5cf3fe5746c2d2125aa6ddfa36e18d4a815f8daadd7bf3e) | 1.118.803 |
+| Kado 2: dibuka, isinya 0,579878 mNVDA senilai $80 | [`0x90f276dd…`](https://testnet.bscscan.com/tx/0x90f276dd248eabf12ba7366bff60e053fb243b397586cff4a8af776e8f8ca400) | 2.465.411 |
+
+Kado pertama dari sebuah rak lebih mahal, karena sekalian membuat empat tokennya: 2.214.975 gas ([`0x84951a8d…`](https://testnet.bscscan.com/tx/0x84951a8d32f9448d0e482ad32911d1ddb23bb745294d8738c2ce613e557a5cd9)).
+
+Belum dites di testnet untuk versi ini: batal, refund, kado ke @handle, dan rak selain yang pertama. Semuanya lolos di chain lokal.
+
+## Tes penuh versi sebelumnya
+
+Tes di bawah ini dari 27 Desember, dengan kontrak `0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6` yang isinya empat saham.
 
 Dijalankan lewat aplikasi yang sama dengan yang dipakai pengguna, dengan browser terpisah untuk tiap orang, dan ketiga kado berjalan bersamaan. Enkripsi dan pembacaan angka memakai jaringan Zama asli.
 
@@ -56,7 +68,7 @@ Satu patungan makan waktu sekitar 45 detik, sebagian besar buat bukti enkripsi d
 
 ## Versi sebelumnya
 
-Versi pertama masih ada di `0x98443A5BC04517edDcE9535761395F1CD2a3Ad34`, tapi nggak dipakai lagi.
+Versi empat saham ada di `0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6`. Versi pertama masih ada di `0x98443A5BC04517edDcE9535761395F1CD2a3Ad34`, dan keduanya nggak dipakai lagi oleh kode ini.
 
 ## Belum dites
 

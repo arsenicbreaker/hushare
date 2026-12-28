@@ -6,7 +6,8 @@
     "./abi": "./src/abi.ts",
     "./card": "./src/card.ts",
     "./deployment": "./src/deployment.ts",
-    "./keys": "./src/keys.ts"
+    "./keys": "./src/keys.ts",
+    "./stocks": "./src/stocks.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -21,7 +21,7 @@ flowchart TB
     REG[HandleRegistry]
     GIFT[HushareGift]
     USD[cUSDCMock]
-    STK[4 saham tiruan ERC-7984]
+    STK[1.752 saham tiruan ERC-7984, di rak isi empat]
   end
   subgraph Z[Zama testnet]
     REL[Relayer]
@@ -78,7 +78,7 @@ flowchart LR
 | Keputusan | Alasan | Yang dikorbankan |
 | --- | --- | --- |
 | Uang tetap dolar sampai dibuka | Refund persis, tanpa pembagian terenkripsi | Harga saham mengikuti hari buka |
-| Kirim empat saham sekaligus | Jenis saham nggak kelihatan | Gas buka kado sekitar empat kali transfer |
+| Kirim empat saham dari rak kado sekaligus | Jenis saham nggak kelihatan | Gas buka kado sekitar empat kali transfer |
 | Kunci sekali pakai buat @handle | Pembuat nggak bisa mencuri, penerima nggak terlihat sebelum buka | Penerima harus daftar dulu |
 | Kunci handle di blockchain | Server nggak bisa menggantinya | Handle nggak bisa dipulihkan kalau kuncinya hilang |
 | Kartu dan data pembuka di blockchain | Kado selamat walau server hilang, dan server nggak tahu kado siapa buat siapa | Bikin kado jadi sekitar 730 ribu gas |

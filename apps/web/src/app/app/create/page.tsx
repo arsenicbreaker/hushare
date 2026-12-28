@@ -7,11 +7,12 @@ import { useAction, useFragment, useSpendable } from "@/components/hooks";
 import { Icon } from "@/components/icons";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
 import { Select } from "@/components/select";
+import { StockPicker } from "@/components/stock-picker";
 import { Door } from "@/components/toy";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { contribute, createGift, lookupHandle, parseDollars, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
-import { STOCKS } from "@hushare/shared/deployment";
+import { STOCKS } from "@hushare/shared/stocks";
 import { normalizeHandle } from "@hushare/shared/keys";
 
 const DURATIONS = [
@@ -114,25 +115,7 @@ export default function Create() {
         onSubmit={() => goTo(3)}
         action={next(stock !== null)}
       >
-        <fieldset className="options">
-          <legend className="hidden-label">Stock</legend>
-          {STOCKS.map((s, i) => (
-            <label key={s.symbol} className="choice option">
-              <input type="radio" name="stock" checked={stock === i} onChange={() => setStock(i)} />
-              <StockMark index={i} />
-              <span>
-                <b>{s.company}</b>
-                <span className="small soft">
-                  {s.symbol}, testnet mock, ${s.price}
-                </span>
-              </span>
-              <span className="picked">
-                <Icon name="check" size={24} />
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <p className="small soft">Mock stocks, testnet only. Your pick is encrypted, so friends cannot see it either.</p>
+        <StockPicker value={stock} onChange={setStock} />
       </Screen>
     );
   }

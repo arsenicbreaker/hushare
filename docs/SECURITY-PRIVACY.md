@@ -27,7 +27,7 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 - **Kelompok kecil.** Kalau total diketahui, dua pemberi bisa menghitung nominal satu sama lain.
 - **Wrap lalu langsung patungan.** Jumlah wrap terlihat dan bisa dicocokkan. Saldo demo dibuat seragam $500 karena ini.
 - **Unwrap.** Jenis dan jumlah saham yang dikeluarkan jadi publik.
-- **Jumlah pilihan.** Semua orang tahu isinya salah satu dari empat saham.
+- **Jumlah pilihan.** Rak sebuah kado publik, jadi semua orang tahu empat saham mana yang mungkin ada di dalamnya. Yang mana dari empat itu tetap rahasia.
 
 ## Ancaman
 

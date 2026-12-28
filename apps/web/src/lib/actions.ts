@@ -1,9 +1,9 @@
 import { encodeAbiParameters, isAddressEqual, parseEventLogs, zeroHash, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { confidentialAbi, giftAbi, GiftStatus, registryAbi } from "@hushare/shared/abi";
+import { confidentialAbi, giftAbi, GiftStatus, registryAbi, shelvesAbi } from "@hushare/shared/abi";
 import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
 import { unpackCard, type Card } from "@hushare/shared/card";
-import { STOCKS } from "@hushare/shared/deployment";
+import { placeOf, shelfOf, stockAt } from "@hushare/shared/stocks";
 import { CHAIN_ID, DEMO_DOLLARS, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import {
@@ -58,6 +58,9 @@ export interface GiftView {
   claimKey: Address;
   ephemeral: Hex;
   card: Hex;
+  /** The four stocks it can hold. Public. */
+  shelf: number;
+  /** Which of the four it is. Encrypted. */
   pick: Hex;
   total: Hex;
   isOpen: boolean;
@@ -205,7 +208,7 @@ export async function createGift(
   await ensureFunded();
   onStep("Sealing your card and stock pick in this browser");
   const card = await encryptCard(cardSecret, cardContext(CHAIN_ID, gift, claimKey), input.card);
-  const pick = await encrypt("euint8", BigInt(input.stock), gift);
+  const pick = await encrypt("euint8", BigInt(placeOf(input.stock)), gift);
   onStep("Putting the gift onchain");
   const call = {
     account,
@@ -217,6 +220,7 @@ export async function createGift(
       BigInt(Math.floor(input.deadline.getTime() / 1000)),
       ...splitEphemeral(ephemeral),
       card,
+      shelfOf(input.stock),
       pick.handle,
       pick.inputProof,
     ],
@@ -321,20 +325,26 @@ export interface OpenedGift {
 }
 
 /** Reads the gift from the opening transaction. Only the recipient can decrypt these amounts. */
-async function readOpened(hash: Hex): Promise<OpenedGift> {
-  const { stocks, cusdc } = deployment();
+async function readOpened(hash: Hex, shelf: number): Promise<OpenedGift> {
+  const { shelves, cusdc } = deployment();
   const me = getSession().account.address;
   const receipt = await confirmed(hash);
   const transfers = parseEventLogs({ abi: confidentialAbi, eventName: "ConfidentialTransfer", logs: receipt.logs });
-  const mine = [...stocks, cusdc].map((contract) => {
+  const tokens = await publicClient.readContract({
+    address: shelves,
+    abi: shelvesAbi,
+    functionName: "tokensOf",
+    args: [BigInt(shelf)],
+  });
+  const mine = [...tokens, cusdc].map((contract) => {
     const log = transfers.find((t) => isAddressEqual(t.address, contract) && isAddressEqual(t.args.to, me));
     if (!log) throw new Error("This gift was opened by a different account.");
     return { handle: log.args.amount, contract };
   });
   const amounts = await decrypt(mine);
   const dollars = amounts.pop()!;
-  const stock = amounts.findIndex((amount) => amount > 0n);
-  return { stock: stock < 0 ? null : stock, shares: amounts[stock] ?? 0n, dollars, hash };
+  const place = amounts.findIndex((amount) => amount > 0n);
+  return { stock: place < 0 ? null : stockAt(shelf, place), shares: amounts[place] ?? 0n, dollars, hash };
 }
 
 /** Stored while a claim is on its way, so a lost answer can be asked for again. */
@@ -342,7 +352,7 @@ const ASKED = "asked";
 const openedKey = (id: string) => `hushare.opened.${deployment().gift}.${id}`;
 
 export async function openGift(
-  id: string,
+  { id, shelf }: Pick<GiftView, "id" | "shelf">,
   key: GiftKey,
   forName: string,
   onStep: (step: string) => void,
@@ -359,7 +369,7 @@ export async function openGift(
     rememberGift({ id, role: "recipient", forName });
   }
   onStep("Reading what is inside, for your eyes only");
-  return readOpened(hash as Hex);
+  return readOpened(hash as Hex, shelf);
 }
 
 export const wasOpenedHere = (id: string) => localStorage.getItem(openedKey(id)) !== null;
@@ -436,18 +446,26 @@ export async function refundMe(id: string, onStep: (step: string) => void): Prom
   return amount;
 }
 
-export async function readShares(): Promise<bigint[]> {
-  const { stocks } = deployment();
-  const me = getSession().account.address;
-  const handles = await Promise.all(
-    stocks.map((contract) =>
-      publicClient.readContract({ address: contract, abi: confidentialAbi, functionName: "confidentialBalanceOf", args: [me] }),
-    ),
-  );
-  const known = handles.flatMap((handle, i) => (handle === zeroHash ? [] : [{ handle, contract: stocks[i] }]));
-  if (known.length === 0) return STOCKS.map(() => 0n);
-  const values = await decrypt(known);
-  return handles.map((handle) => (handle === zeroHash ? 0n : values[known.findIndex((k) => k.handle === handle)]));
+export interface Holding {
+  stock: number;
+  shares: bigint;
+}
+
+/** The stocks this account owns, in the order of the list. */
+export async function readShares(): Promise<Holding[]> {
+  const [stocks, tokens, balances] = await publicClient.readContract({
+    address: deployment().shelves,
+    abi: shelvesAbi,
+    functionName: "balancesOf",
+    args: [getSession().account.address],
+  });
+  if (stocks.length === 0) return [];
+  // Three of the four stocks of an opened gift are an encrypted zero. Only this account finds out which.
+  const shares = await decrypt(balances.map((handle, i) => ({ handle, contract: tokens[i] })));
+  return stocks
+    .map((stock, i) => ({ stock: Number(stock), shares: shares[i] }))
+    .filter((holding) => holding.shares > 0n)
+    .sort((a, b) => a.stock - b.stock);
 }
 
 export function formatUnits6(value: bigint, digits = 2): string {

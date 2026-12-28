@@ -6,6 +6,13 @@ import type { NextConfig } from "next";
 const chainId = process.env.NEXT_PUBLIC_CHAIN_ID ?? "97";
 const file = path.join(process.cwd(), "../../packages/contracts", "deployments", `${chainId}.json`);
 
+/** Deployments from before all stocks were added have no shelves. This app cannot talk to those contracts. */
+function deployment(): string {
+  const found = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+  if (found && !found.shelves) console.warn(`${file} is from older contracts. Run the deploy script again.`);
+  return found?.shelves ? JSON.stringify(found) : "";
+}
+
 const rpc = process.env.NEXT_PUBLIC_RPC_URL || (chainId === "31337" ? "http://127.0.0.1:8545" : "https://bsc-testnet-rpc.publicnode.com");
 
 /** Even a compromised package could only talk to these, so it cannot easily send keys elsewhere. */
@@ -51,7 +58,7 @@ const csp = [
 const config: NextConfig = {
   env: {
     NEXT_PUBLIC_CHAIN_ID: chainId,
-    NEXT_PUBLIC_DEPLOYMENT: existsSync(file) ? JSON.stringify(JSON.parse(readFileSync(file, "utf8"))) : "",
+    NEXT_PUBLIC_DEPLOYMENT: deployment(),
   },
   poweredByHeader: false,
   transpilePackages: ["@hushare/shared"],

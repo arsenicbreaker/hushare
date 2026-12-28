@@ -10,9 +10,10 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {ConfidentialToken} from "../src/ConfidentialToken.sol";
 import {HushareGift} from "../src/HushareGift.sol";
-import {IPriceFeed} from "../src/IPriceFeed.sol";
+import {IStockShelves} from "../src/IStockShelves.sol";
+import {MockShelves} from "../src/MockShelves.sol";
+import {MockStock} from "../src/MockStock.sol";
 import {MockERC20} from "../src/MockERC20.sol";
-import {MockPriceFeed} from "../src/MockPriceFeed.sol";
 import {TestnetOnly} from "../src/TestnetOnly.sol";
 
 contract HushareGiftTest is TestFhevm {
@@ -24,8 +25,10 @@ contract HushareGiftTest is TestFhevm {
     HushareGift internal gift;
     MockERC20 internal dollar;
     ConfidentialToken internal usd;
-    ConfidentialToken[] internal stock;
-    IPriceFeed[] internal feeds;
+    /// The stocks of the shelf that most tests use.
+    IERC7984[4] internal stock;
+    uint16 internal constant SHELF = 1;
+    MockShelves internal shelves;
     address internal owner = makeAddr("owner");
 
     address internal ani;
@@ -49,21 +52,15 @@ contract HushareGiftTest is TestFhevm {
 
         dollar = new MockERC20("USD", "USD", 6);
         usd = new ConfidentialToken(dollar, "cUSD", "cUSD");
-        IERC7984[] memory tokens = new IERC7984[](STOCK_COUNT);
-        uint16[4] memory prices = [200, 125, 400, 50];
-        MockERC20[] memory shares = new MockERC20[](STOCK_COUNT);
-        for (uint256 i; i < STOCK_COUNT; ++i) {
-            shares[i] = new MockERC20("Mock", "M", 18);
-            stock.push(new ConfidentialToken(shares[i], "cM", "cM"));
-            tokens[i] = stock[i];
-            feeds.push(new MockPriceFeed(int256(uint256(prices[i])) * 1e8));
-        }
-        gift = new HushareGift(owner, usd, tokens, feeds, 1 hours);
-        for (uint256 i; i < STOCK_COUNT; ++i) {
-            shares[i].mint(address(this), 1e9 ether);
-            shares[i].approve(address(stock[i]), 1e9 ether);
-            stock[i].wrap(address(gift), 1e9 ether);
-        }
+        shelves = new MockShelves(address(this));
+        shelves.addStocks(bytes.concat(_entry("OTHER", 9900), _entry("B", 100), _entry("C", 100), _entry("D", 100)));
+        shelves.addStocks(
+            bytes.concat(_entry("AAA", 20000), _entry("BBB", 12500), _entry("LONGTICKR", 40000), _entry("DDD", 5000))
+        );
+        gift = new HushareGift(owner, usd, shelves, 1 hours);
+        shelves.setVault(address(gift));
+        shelves.prepare(SHELF);
+        stock = shelves.tokensOf(SHELF);
         dollar.mint(address(this), 1e15);
         dollar.approve(address(usd), 1e15);
         usd.wrap(ani, START);
@@ -263,9 +260,9 @@ contract HushareGiftTest is TestFhevm {
         bytes memory long = new bytes(gift.MAX_CARD() + 1);
         vm.startPrank(ani);
         vm.expectRevert(HushareGift.InvalidEphemeral.selector);
-        gift.create(claimKey, deadline, 4, EPHEMERAL, CARD, pick, proof);
+        gift.create(claimKey, deadline, 4, EPHEMERAL, CARD, SHELF, pick, proof);
         vm.expectRevert(HushareGift.CardTooLong.selector);
-        gift.create(claimKey, deadline, 2, EPHEMERAL, long, pick, proof);
+        gift.create(claimKey, deadline, 2, EPHEMERAL, long, SHELF, pick, proof);
         vm.stopPrank();
     }
 
@@ -287,9 +284,9 @@ contract HushareGiftTest is TestFhevm {
         (externalEuint8 pick, bytes memory proof) = encryptUint8(1, address(gift), ani);
         vm.startPrank(ani);
         vm.expectRevert(HushareGift.InvalidDeadline.selector);
-        gift.create(claimKey, uint64(block.timestamp + 9 minutes), 2, EPHEMERAL, CARD, pick, proof);
+        gift.create(claimKey, uint64(block.timestamp + 9 minutes), 2, EPHEMERAL, CARD, SHELF, pick, proof);
         vm.expectRevert(HushareGift.InvalidDeadline.selector);
-        gift.create(claimKey, uint64(block.timestamp + 31 days), 2, EPHEMERAL, CARD, pick, proof);
+        gift.create(claimKey, uint64(block.timestamp + 31 days), 2, EPHEMERAL, CARD, SHELF, pick, proof);
         vm.stopPrank();
     }
 
@@ -398,7 +395,7 @@ contract HushareGiftTest is TestFhevm {
         (externalEuint8 pick, bytes memory proof) = encryptUint8(1, address(gift), ani);
         vm.prank(ani);
         vm.expectRevert(Pausable.EnforcedPause.selector);
-        gift.create(claimKey, uint64(block.timestamp + 1 days), 2, EPHEMERAL, CARD, pick, proof);
+        gift.create(claimKey, uint64(block.timestamp + 1 days), 2, EPHEMERAL, CARD, SHELF, pick, proof);
         (externalEuint64 amount, bytes memory amountProof) = encryptUint64(1e6, address(usd), citra);
         vm.prank(citra);
         vm.expectRevert(Pausable.EnforcedPause.selector);
@@ -447,18 +444,18 @@ contract HushareGiftTest is TestFhevm {
         address treasury = _user("treasury");
         vm.prank(owner);
         vm.expectRevert(Pausable.ExpectedPause.selector);
-        gift.withdrawStock(1, treasury);
+        gift.withdrawStock(SHELF * 4 + 1, treasury);
         _open(5e6);
         vm.startPrank(owner);
         gift.pause();
         vm.expectRevert(HushareGift.TooFewClaims.selector);
-        gift.withdrawStock(1, treasury);
+        gift.withdrawStock(SHELF * 4 + 1, treasury);
         gift.unpause();
         vm.stopPrank();
         for (uint256 i = 1; i < gift.MIN_BATCH(); ++i) _open(5e6);
         vm.startPrank(owner);
         gift.pause();
-        gift.withdrawStock(1, treasury);
+        gift.withdrawStock(SHELF * 4 + 1, treasury);
         vm.stopPrank();
         assertEq(_balance(stock[1], treasury), 1e15 - 0.04e6 * gift.MIN_BATCH());
     }
@@ -487,22 +484,51 @@ contract HushareGiftTest is TestFhevm {
     }
 
     function test_badConfigurationsAreRefused() public {
-        IERC7984[] memory one = new IERC7984[](1);
-        IPriceFeed[] memory feed = new IPriceFeed[](1);
-        (one[0], feed[0]) = (stock[0], feeds[0]);
-        _expectBadConfig(one, new IPriceFeed[](0), 1 hours);
-        _expectBadConfig(new IERC7984[](0), new IPriceFeed[](0), 1 hours);
-        _expectBadConfig(new IERC7984[](5), new IPriceFeed[](5), 1 hours);
-        _expectBadConfig(one, feed, 0);
-        _expectBadConfig(one, feed, 7 days);
-        one[0] = usd;
-        _expectBadConfig(one, feed, 1 hours);
-        one[0] = new ConfidentialToken(new MockERC20("Two decimals", "T", 2), "T", "T");
-        _expectBadConfig(one, feed, 1 hours);
-        IERC7984[] memory twice = new IERC7984[](2);
-        IPriceFeed[] memory two = new IPriceFeed[](2);
-        (twice[0], twice[1], two[0], two[1]) = (stock[0], stock[0], feeds[0], feeds[0]);
-        _expectBadConfig(twice, two, 1 hours);
+        _expectBadConfig(usd, new MockShelves(owner), 1 hours); // no stocks yet
+        _expectBadConfig(usd, shelves, 0);
+        _expectBadConfig(usd, shelves, 7 days);
+        _expectBadConfig(new ConfidentialToken(new MockERC20("Two decimals", "T", 2), "T", "T"), shelves, 1 hours);
+    }
+
+    /// The first gift from a shelf also creates its four tokens, in the same transaction.
+    function test_aNewShelfWorksFromItsFirstGift() public {
+        vm.expectRevert(abi.encodeWithSelector(MockShelves.NotPrepared.selector, 0));
+        shelves.tokensOf(0);
+        resetHCU();
+        uint256 id = _createFrom(0, 0, 1 days);
+        FhevmHCUMeter memory hcu = lastHCU();
+        emit log_named_uint("create with a new shelf, HCU", hcu.transaction);
+        emit log_named_uint("deepest HCU", hcu.maxHandle);
+        assertLt(hcu.transaction, 20_000_000);
+        assertLt(hcu.maxHandle, 5_000_000);
+        assertEq(gift.gifts(id).shelf, 0);
+        disableHCULimits(); // the rest is many transactions
+
+        _give(ani, id, 99e6);
+        gift.claim(id, maya, _sign(id, maya));
+        IERC7984[4] memory tokens = shelves.tokensOf(0);
+        assertEq(_balance(tokens[0], maya), 1e6);
+        assertEq(_balance(tokens[1], maya), 0);
+        assertFalse(FHE.isInitialized(stock[0].confidentialBalanceOf(maya))); // the other shelf is not touched
+
+        uint256 next = _create(1, 1 days);
+        _give(ani, next, 125e6);
+        gift.claim(next, maya, _sign(next, maya));
+        (uint256[] memory stocks, , euint64[] memory balances) = shelves.balancesOf(maya);
+        assertEq(stocks.length, 8);
+        assertEq(balances.length, 8);
+        assertEq(stocks[0], 4); // in the order the shelves were first used
+        assertEq(stocks[4], 0);
+        assertEq(decrypt(balances[1], address(shelves.tokenOf(5)), keyFor[maya]), 1e6);
+        (stocks, , ) = shelves.balancesOf(eve);
+        assertEq(stocks.length, 0);
+    }
+
+    function test_aShelfThatDoesNotExistIsRefused() public {
+        (externalEuint8 pick, bytes memory proof) = encryptUint8(1, address(gift), ani);
+        vm.prank(ani);
+        vm.expectRevert(HushareGift.InvalidShelf.selector);
+        gift.create(claimKey, uint64(block.timestamp + 1 days), 2, EPHEMERAL, CARD, 2, pick, proof);
     }
 
     function test_mocksCannotBeDeployedOnAMainnet() public {
@@ -510,7 +536,9 @@ contract HushareGiftTest is TestFhevm {
         vm.expectRevert(TestnetOnly.NotATestnet.selector);
         new MockERC20("Fake", "FAKE", 18);
         vm.expectRevert(TestnetOnly.NotATestnet.selector);
-        new MockPriceFeed(1e8);
+        new MockShelves(owner);
+        vm.expectRevert(TestnetOnly.NotATestnet.selector);
+        new MockStock();
     }
 
     function test_onlyTheDollarTokenCanReportContributions() public {
@@ -523,7 +551,7 @@ contract HushareGiftTest is TestFhevm {
     function testFuzz_shareMath(uint64 dollars, uint8 pick) public {
         dollars = uint64(bound(dollars, 1, START));
         pick = uint8(bound(pick, 0, STOCK_COUNT - 1));
-        (, uint64[] memory prices) = gift.stocks();
+        (, uint64[4] memory prices) = gift.shelfOf(SHELF);
         uint256 id = _create(pick, 1 days);
         _give(ani, id, dollars);
         gift.claim(id, maya, _sign(id, maya));
@@ -536,8 +564,7 @@ contract HushareGiftTest is TestFhevm {
         uint256 id = _create(1, 1 days);
         _give(ani, id, 50e6);
 
-        (IERC7984[] memory tokens, ) = gift.stocks();
-        HushareGift other = new HushareGift(owner, usd, tokens, feeds, 1 hours);
+        HushareGift other = new HushareGift(owner, usd, shelves, 1 hours);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(claimPk, other.claimDigest(id, maya));
         vm.expectRevert(HushareGift.InvalidSignature.selector);
         gift.claim(id, maya, abi.encodePacked(r, s, v));
@@ -598,7 +625,7 @@ contract HushareGiftTest is TestFhevm {
         }
         assertEq(dollars, 3 * START);
 
-        (, uint64[] memory prices) = gift.stocks();
+        (, uint64[4] memory prices) = gift.shelfOf(SHELF);
         uint256 inDollars;
         for (uint256 i; i < 2; ++i) {
             uint256 paid;
@@ -626,30 +653,34 @@ contract HushareGiftTest is TestFhevm {
         } catch {}
     }
 
+    /// Changes one price on the shelf. The other three stay good.
     function _setPrice(uint256 index, int256 answer, uint256 updatedAt) internal {
-        vm.mockCall(
-            address(feeds[index]),
-            abi.encodeCall(IPriceFeed.latestRoundData, ()),
-            abi.encode(uint80(1), answer, updatedAt, updatedAt, uint80(1))
-        );
+        vm.clearMockedCalls();
+        (int256[4] memory answers, uint256[4] memory times) = shelves.pricesOf(SHELF);
+        (answers[index], times[index]) = (answer, updatedAt);
+        vm.mockCall(address(shelves), abi.encodeCall(IStockShelves.pricesOf, (SHELF)), abi.encode(answers, times));
+    }
+
+    function _entry(bytes9 ticker, uint32 cents) internal pure returns (bytes memory) {
+        return abi.encodePacked(ticker, cents);
     }
 
     function _expectNoPrice(uint256 id, bytes memory signature) internal {
-        vm.expectRevert(abi.encodeWithSelector(HushareGift.PriceUnavailable.selector, 2));
+        vm.expectRevert(abi.encodeWithSelector(HushareGift.PriceUnavailable.selector, SHELF * 4 + 2));
         gift.claim(id, maya, signature);
-        vm.expectRevert(abi.encodeWithSelector(HushareGift.PriceUnavailable.selector, 2));
-        gift.stocks();
+        vm.expectRevert(abi.encodeWithSelector(HushareGift.PriceUnavailable.selector, SHELF * 4 + 2));
+        gift.shelfOf(SHELF);
     }
 
-    function _expectBadConfig(IERC7984[] memory tokens, IPriceFeed[] memory from, uint256 age) internal {
+    function _expectBadConfig(IERC7984 dollars, IStockShelves from, uint256 age) internal {
         vm.expectRevert(HushareGift.InvalidConfig.selector);
-        new HushareGift(owner, usd, tokens, from, age);
+        new HushareGift(owner, dollars, from, age);
     }
 
     function _withdrawStock(uint256 index) internal {
         vm.startPrank(owner);
         gift.pause();
-        gift.withdrawStock(index, owner);
+        gift.withdrawStock(SHELF * 4 + index, owner);
         gift.unpause();
         vm.stopPrank();
     }
@@ -668,9 +699,13 @@ contract HushareGiftTest is TestFhevm {
     }
 
     function _create(uint8 pick, uint256 duration) internal returns (uint256) {
+        return _createFrom(SHELF, pick, duration);
+    }
+
+    function _createFrom(uint16 shelf, uint8 pick, uint256 duration) internal returns (uint256) {
         (externalEuint8 handle, bytes memory proof) = encryptUint8(pick, address(gift), ani);
         vm.prank(ani);
-        return gift.create(claimKey, uint64(block.timestamp + duration), 2, EPHEMERAL, CARD, handle, proof);
+        return gift.create(claimKey, uint64(block.timestamp + duration), 2, EPHEMERAL, CARD, shelf, handle, proof);
     }
 
     function _give(address who, uint256 id, uint64 amount) internal {
@@ -688,7 +723,7 @@ contract HushareGiftTest is TestFhevm {
         return decrypt(gift.paidBy(id, who), address(gift), keyFor[who]);
     }
 
-    function _balance(ConfidentialToken token, address who) internal returns (uint256) {
+    function _balance(IERC7984 token, address who) internal returns (uint256) {
         return decrypt(token.confidentialBalanceOf(who), address(token), keyFor[who]);
     }
 }

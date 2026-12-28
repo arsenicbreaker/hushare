@@ -1,8 +1,8 @@
 import { parseAbi } from "viem";
 
 export const giftAbi = parseAbi([
-  "struct Gift { address creator; uint64 deadline; uint8 status; uint24 givers; address claimKey; uint8 ephemeralPrefix; bytes32 ephemeralX; bytes32 pick; bytes32 total; bytes card; }",
-  "function create(address claimKey, uint64 deadline, uint8 ephemeralPrefix, bytes32 ephemeralX, bytes card, bytes32 pick, bytes inputProof) returns (uint256 id)",
+  "struct Gift { address creator; uint64 deadline; uint8 status; uint24 givers; address claimKey; uint8 ephemeralPrefix; uint16 shelf; bytes32 ephemeralX; bytes32 pick; bytes32 total; bytes card; }",
+  "function create(address claimKey, uint64 deadline, uint8 ephemeralPrefix, bytes32 ephemeralX, bytes card, uint16 shelf, bytes32 pick, bytes inputProof) returns (uint256 id)",
   "function claim(uint256 id, address to, bytes signature)",
   "function cancel(uint256 id)",
   "function refund(uint256 id, address giver)",
@@ -14,6 +14,7 @@ export const giftAbi = parseAbi([
   "function giftCount() view returns (uint256)",
   "event GiftCreated(uint256 indexed id, address indexed creator, address claimKey, uint64 deadline)",
   "event GiftContributed(uint256 indexed id, address indexed giver)",
+  "error InvalidShelf()",
   "error InvalidClaimKey()",
   "error InvalidEphemeral()",
   "error CardTooLong()",
@@ -25,8 +26,13 @@ export const giftAbi = parseAbi([
   "error NotCreator()",
   "error NotRefundable()",
   "error NothingToRefund()",
-  "error PriceUnavailable(uint256 index)",
+  "error PriceUnavailable(uint256 stock)",
   "error EnforcedPause()",
+]);
+
+export const shelvesAbi = parseAbi([
+  "function tokensOf(uint256 shelf) view returns (address[4])",
+  "function balancesOf(address account) view returns (uint256[] stocks, address[] tokens, bytes32[] balances)",
 ]);
 
 export const registryAbi = parseAbi([

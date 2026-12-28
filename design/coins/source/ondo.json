@@ -1,0 +1,2936 @@
+[
+ {
+  "symbol": "AAPL",
+  "name": "Apple",
+  "address": "0x390a684EF9cADE28A7AD0DFa61AB1Eb3842618c4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aaplon_160x160.png"
+ },
+ {
+  "symbol": "ABNB",
+  "name": "Airbnb",
+  "address": "0xEf80743f78d98FC2B47a2253B293152ce8B879ba",
+  "logo": "https://cdn.ondo.finance/tokens/logos/abnbon_160x160.png"
+ },
+ {
+  "symbol": "ABT",
+  "name": "Abbott",
+  "address": "0x5a20886b575058dd7299785f0Ea9b1172942a3E0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/abton_160x160.png"
+ },
+ {
+  "symbol": "ACN",
+  "name": "Accenture",
+  "address": "0x7aF44d51d1fb88c5b74Fc71d3cba649Bb8099D14",
+  "logo": "https://cdn.ondo.finance/tokens/logos/acnon_160x160.png"
+ },
+ {
+  "symbol": "ADBE",
+  "name": "Adobe",
+  "address": "0xcB22Db0EcB6fe58B7B47db443dCFdfDFbF729CEf",
+  "logo": "https://cdn.ondo.finance/tokens/logos/adbeon_160x160.png"
+ },
+ {
+  "symbol": "AGG",
+  "name": "iShares Core US Aggregate Bond ETF",
+  "address": "0x08cE97F3D5Cf11E577D091ab048bC5e2EaE3FABB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aggon_160x160.png"
+ },
+ {
+  "symbol": "AMD",
+  "name": "AMD",
+  "address": "0x9f16E46c73b43BDB70861247d537bEE4eA18F639",
+  "logo": "https://cdn.ondo.finance/tokens/logos/amdon_160x160.png"
+ },
+ {
+  "symbol": "AMZN",
+  "name": "Amazon",
+  "address": "0x4553cFe1C09f37f38b12dC509F676964e392F8Fc",
+  "logo": "https://cdn.ondo.finance/tokens/logos/amznon_160x160.png"
+ },
+ {
+  "symbol": "APO",
+  "name": "Apollo Global Management",
+  "address": "0x5630B5741A33371D9d935283849A16dC808f7F3A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/apoon_160x160.png"
+ },
+ {
+  "symbol": "APP",
+  "name": "AppLovin",
+  "address": "0xEDB3124e96c64C177Eb709CbC64F9977dB40Ea74",
+  "logo": "https://cdn.ondo.finance/tokens/logos/appon_160x160.png"
+ },
+ {
+  "symbol": "ARM",
+  "name": "Arm Holdings plc",
+  "address": "0x527C6436E1eAa4f2065CDE4090F798Cb5D031dD6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/armon_160x160.png"
+ },
+ {
+  "symbol": "ASML",
+  "name": "ASML Holding NV",
+  "address": "0xb034f6Cb52b7f2Fd5a7EeeffCa6b9aDCD6b9A6F6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/asmlon_160x160.png"
+ },
+ {
+  "symbol": "AVGO",
+  "name": "Broadcom",
+  "address": "0x0ED2E3180EDf393e6bf8Db124bD15DDD54dE150A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/avgoon_160x160.png"
+ },
+ {
+  "symbol": "AXP",
+  "name": "American Express",
+  "address": "0xD803f8777187D6DEe1eA57854aEB957043fb1675",
+  "logo": "https://cdn.ondo.finance/tokens/logos/axpon_160x160.png"
+ },
+ {
+  "symbol": "BABA",
+  "name": "Alibaba",
+  "address": "0xd5964f3fcee8D649995AB88F04b8982539c282D2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/babaon_160x160.png"
+ },
+ {
+  "symbol": "BA",
+  "name": "Boeing",
+  "address": "0xf21132A811Ad1A878E21Af60F64d4e690C9DaA42",
+  "logo": "https://cdn.ondo.finance/tokens/logos/baon_160x160.png"
+ },
+ {
+  "symbol": "BIDU",
+  "name": "Baidu",
+  "address": "0x467e59ce5D5fe01686D4A80dd1E1DAE13549AA6c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/biduon_160x160.png"
+ },
+ {
+  "symbol": "BLK",
+  "name": "Blackrock, Inc.",
+  "address": "0x24F5471183eA549987f245D6ce236B6108869C92",
+  "logo": "https://cdn.ondo.finance/tokens/logos/blkon_160x160.png"
+ },
+ {
+  "symbol": "CMG",
+  "name": "Chipotle",
+  "address": "0xAed5985afC12aA09d87F55B4b1e6bC3B8f7B0208",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cmgon_160x160.png"
+ },
+ {
+  "symbol": "COIN",
+  "name": "Coinbase",
+  "address": "0xf8589b526FdD65F7F301c605a6e04F0F1b4B3620",
+  "logo": "https://cdn.ondo.finance/tokens/logos/coinon_160x160.png"
+ },
+ {
+  "symbol": "COST",
+  "name": "Costco",
+  "address": "0x34375f826fD3dD4E15F883d4F4786bB45eb705ac",
+  "logo": "https://cdn.ondo.finance/tokens/logos/coston_160x160.png"
+ },
+ {
+  "symbol": "CRCL",
+  "name": "Circle Internet Group",
+  "address": "0x992879Cd8ce0c312d98648875B5A8D6D042cbF34",
+  "logo": "https://cdn.ondo.finance/tokens/logos/crclon_160x160.png"
+ },
+ {
+  "symbol": "CRM",
+  "name": "Salesforce",
+  "address": "0xD04a2BB053277721a8321d7441eEd5b42FDF7250",
+  "logo": "https://cdn.ondo.finance/tokens/logos/crmon_160x160.png"
+ },
+ {
+  "symbol": "CSCO",
+  "name": "Cisco Systems",
+  "address": "0x34304f2f7cC487eb4186e6D69F5905A613474aA2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cscoon_160x160.png"
+ },
+ {
+  "symbol": "CVX",
+  "name": "Chevron",
+  "address": "0xD3113A0AD20a46F6a662C63fe8E637f7713E59c7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cvxon_160x160.png"
+ },
+ {
+  "symbol": "DASH",
+  "name": "DoorDash",
+  "address": "0x7567c2a46BCE46373b454682F3d95e6535BDe144",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dashon_160x160.png"
+ },
+ {
+  "symbol": "DIS",
+  "name": "Disney",
+  "address": "0xeEe9eeE593cB8f7946260B4066CBa7907f40ACFa",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dison_160x160.png"
+ },
+ {
+  "symbol": "EEM",
+  "name": "iShares MSCI Emerging Markets ETF",
+  "address": "0x00c81d35edDF44c75d4Db9E07bDCdC236eB0ebcf",
+  "logo": "https://cdn.ondo.finance/tokens/logos/eemon_160x160.png"
+ },
+ {
+  "symbol": "EFA",
+  "name": "iShares MSCI EAFE ETF",
+  "address": "0x38B9A53bfDc5dba58a29bD6992341927C2fca637",
+  "logo": "https://cdn.ondo.finance/tokens/logos/efaon_160x160.png"
+ },
+ {
+  "symbol": "EQIX",
+  "name": "Equinix",
+  "address": "0xE4E12c9CEc3e8cAE405202A97f66AFA695075fa0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/eqixon_160x160.png"
+ },
+ {
+  "symbol": "FIG",
+  "name": "Figma",
+  "address": "0x93fac02b22B6743423381D163aec418178019B7a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/figon_160x160.png"
+ },
+ {
+  "symbol": "FUTU",
+  "name": "Futu Holdings",
+  "address": "0x5acf40056ED51C8bBCD1b125Ef803581Ac89A627",
+  "logo": "https://cdn.ondo.finance/tokens/logos/futuon_160x160.png"
+ },
+ {
+  "symbol": "GE",
+  "name": "General Electric",
+  "address": "0x5151A22421Ed4277F1e4ca4785a07b035D548a36",
+  "logo": "https://cdn.ondo.finance/tokens/logos/geon_160x160.png"
+ },
+ {
+  "symbol": "GME",
+  "name": "GameStop",
+  "address": "0xdABb9afF4cf02f26D2014e4cA9f94aC6fe6572a3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gmeon_160x160.png"
+ },
+ {
+  "symbol": "GOOGL",
+  "name": "Alphabet Class A",
+  "address": "0x091FC7778e6932d4009B087B191D1EE3bac5729A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/googlon_160x160.png"
+ },
+ {
+  "symbol": "GS",
+  "name": "Goldman Sachs",
+  "address": "0x0D4f9b25F81163Fb4840BA4F434672543823000C",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gson_160x160.png"
+ },
+ {
+  "symbol": "HIMS",
+  "name": "Hims & Hers Health",
+  "address": "0x4693f6F5EF257381a28afd0673e64d8b32d5C6aD",
+  "logo": "https://cdn.ondo.finance/tokens/logos/himson_160x160.png"
+ },
+ {
+  "symbol": "HOOD",
+  "name": "Robinhood Markets",
+  "address": "0x19601179A60f55Ff6636F5D1A8b6671053Bd60a8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hoodon_160x160.png"
+ },
+ {
+  "symbol": "HYG",
+  "name": "iBoxx $ High Yield Corporate Bond ETF",
+  "address": "0x0DAE81A905b645a3D1E67129b89CD0Acda224E9A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hygon_160x160.png"
+ },
+ {
+  "symbol": "IAU",
+  "name": "iShares Gold Trust",
+  "address": "0xcB2a0F46f67dC4c58a316F1c008EDef5c2311795",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iauon_160x160.png"
+ },
+ {
+  "symbol": "IBM",
+  "name": "IBM",
+  "address": "0xE8ff70859Ce4cbd72E4352b4fb45F5BF39d07464",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ibmon_160x160.png"
+ },
+ {
+  "symbol": "IEFA",
+  "name": "iShares Core MSCI EAFE ETF",
+  "address": "0x918008C3d29496C37b478b611967BeaCA365aF36",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iefaon_160x160.png"
+ },
+ {
+  "symbol": "IEMG",
+  "name": "iShares Core MSCI Emerging Markets ETF",
+  "address": "0x22092c94a91d019Ad15536725598B0A6BE0a73C0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iemgon_160x160.png"
+ },
+ {
+  "symbol": "IJH",
+  "name": "iShares Core S&P MidCap ETF",
+  "address": "0x167E93A849A0cc479769132552B99aa1cFA0948c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ijhon_160x160.png"
+ },
+ {
+  "symbol": "INTC",
+  "name": "Intel",
+  "address": "0xA528CaaA2f96090e379d43F90834C75dF54D6E74",
+  "logo": "https://cdn.ondo.finance/tokens/logos/intcon_160x160.png"
+ },
+ {
+  "symbol": "INTU",
+  "name": "Intuit",
+  "address": "0x6E3e077A6C0E3c27fD6D00B97387D9b7Bd451BAB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/intuon_160x160.png"
+ },
+ {
+  "symbol": "ITOT",
+  "name": "iShares Core S&P Total US Stock Market ETF",
+  "address": "0xcf9CAf83053213c44dd7027Db3e1E4aC98E55f8f",
+  "logo": "https://cdn.ondo.finance/tokens/logos/itoton_160x160.png"
+ },
+ {
+  "symbol": "IVV",
+  "name": "iShares Core S&P 500 ETF",
+  "address": "0x1104EB7e85E25eB45F88e638b0C27A06C1A91CB2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ivvon_160x160.png"
+ },
+ {
+  "symbol": "IWF",
+  "name": "iShares Russell 1000 Growth ETF",
+  "address": "0x40755F06aB7F8dE1ab3a9413b1ef562d63DE19B1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iwfon_160x160.png"
+ },
+ {
+  "symbol": "IWM",
+  "name": "iShares Russell 2000 ETF",
+  "address": "0x500EAFc69b68Acd6F27064f9B75F1C7d91CC4d9F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iwmon_160x160.png"
+ },
+ {
+  "symbol": "IWN",
+  "name": "iShares Russell 2000 Value ETF",
+  "address": "0xF54b94eA21e1Da5d51eF00fd4502225e5394F874",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iwnon_160x160.png"
+ },
+ {
+  "symbol": "JD",
+  "name": "JD.com",
+  "address": "0xE92bE960aE64F6a914Ca77014CaC9E56DE7f36C1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/jdon_160x160.png"
+ },
+ {
+  "symbol": "JPM",
+  "name": "JPMorgan Chase",
+  "address": "0x317bF42b43A394860718266Dec445DCC9FD9dA49",
+  "logo": "https://cdn.ondo.finance/tokens/logos/jpmon_160x160.png"
+ },
+ {
+  "symbol": "KO",
+  "name": "Coca-Cola",
+  "address": "0x405F38B90beBF1259062CF29Da299f3398662bcb",
+  "logo": "https://cdn.ondo.finance/tokens/logos/koon_160x160.png"
+ },
+ {
+  "symbol": "LIN",
+  "name": "Linde plc",
+  "address": "0xE1743616f705954620aa351465c8885fBDE5A8A9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/linon_160x160.png"
+ },
+ {
+  "symbol": "LLY",
+  "name": "Eli Lilly",
+  "address": "0x341D31b2be1Fee9C00e395A62bA41837F4322EEd",
+  "logo": "https://cdn.ondo.finance/tokens/logos/llyon_160x160.png"
+ },
+ {
+  "symbol": "LMT",
+  "name": "Lockheed",
+  "address": "0xd09F7B75b9659b864C6F82bb00Ff096f9D277998",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lmton_160x160.png"
+ },
+ {
+  "symbol": "MARA",
+  "name": "MARA Holdings",
+  "address": "0xd226d8170EE38793430C7Dec6903df4B818BB74C",
+  "logo": "https://cdn.ondo.finance/tokens/logos/maraon_160x160.png"
+ },
+ {
+  "symbol": "MA",
+  "name": "Mastercard",
+  "address": "0x25FfDA07F585c39848dB6573E533D7585679C52d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/maon_160x160.png"
+ },
+ {
+  "symbol": "MCD",
+  "name": "McDonald's",
+  "address": "0x995ADd4bA29a628A57930a8a185c62cA044eC090",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mcdon_160x160.png"
+ },
+ {
+  "symbol": "MELI",
+  "name": "MercadoLibre",
+  "address": "0x60a8f8e05200fF73aFde9E2caE819bF1605f0BdD",
+  "logo": "https://cdn.ondo.finance/tokens/logos/melion_160x160.png"
+ },
+ {
+  "symbol": "META",
+  "name": "Meta Platforms",
+  "address": "0xD7dF5863A3e742F0c767768cDfcb63f09E0422f6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/metaon_160x160.png"
+ },
+ {
+  "symbol": "MRVL",
+  "name": "Marvell Technology",
+  "address": "0x1501EC83FFEf405B4331CC4f73277a40fb0C627d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mrvlon_160x160.png"
+ },
+ {
+  "symbol": "MSFT",
+  "name": "Microsoft",
+  "address": "0x6Bfe75D1ad432050eA973C3A3DcD88F02e2444C3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/msfton_160x160.png"
+ },
+ {
+  "symbol": "MSTR",
+  "name": "MicroStrategy",
+  "address": "0x7313EA16493b2f55054Df0131A3A14B043ec8992",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mstron_160x160.png"
+ },
+ {
+  "symbol": "MU",
+  "name": "Micron Technology",
+  "address": "0x8b6ACf6041A81567f012Ff6A4C6D96d5818d74bF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/muon_160x160.png"
+ },
+ {
+  "symbol": "NFLX",
+  "name": "Netflix",
+  "address": "0x7048F5227b032326cC8DBC53cF3FdDD947a2c757",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nflxon_160x160.png"
+ },
+ {
+  "symbol": "NKE",
+  "name": "Nike",
+  "address": "0x04b5E199F2eC84f78B111035F57b16BeE448dB6F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nkeon_160x160.png"
+ },
+ {
+  "symbol": "NOW",
+  "name": "ServiceNow",
+  "address": "0xeb19c13c54B1cD48AFc62F6503375e92D5f1e856",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nowon_160x160.png"
+ },
+ {
+  "symbol": "NVDA",
+  "name": "NVIDIA",
+  "address": "0xA9eE28C80f960B889dFbd1902055218cBa016F75",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nvdaon_160x160.png"
+ },
+ {
+  "symbol": "NVO",
+  "name": "Novo Nordisk",
+  "address": "0x08a513779f46FFb7A34F16094a94016d010128a8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nvoon_160x160.png"
+ },
+ {
+  "symbol": "ORCL",
+  "name": "Oracle",
+  "address": "0x03E4bd1Ea53f1da84513da0319D1f03dD1BBCf93",
+  "logo": "https://cdn.ondo.finance/tokens/logos/orclon_160x160.png"
+ },
+ {
+  "symbol": "PANW",
+  "name": "Palo Alto Networks",
+  "address": "0x0eAa1a75bd682A5669AB2371A559fBD039C6b9Eb",
+  "logo": "https://cdn.ondo.finance/tokens/logos/panwon_160x160.png"
+ },
+ {
+  "symbol": "PBR",
+  "name": "Petrobras",
+  "address": "0x2b1d5cDeCC356530a746C5754231EfaEAca64022",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pbron_160x160.png"
+ },
+ {
+  "symbol": "PEP",
+  "name": "PepsiCo",
+  "address": "0xf99F8f3a95257d82006183bd524efa7aaCc9Ef7A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pepon_160x160.png"
+ },
+ {
+  "symbol": "PFE",
+  "name": "Pfizer",
+  "address": "0x8A83C31D6751833B4940b6e871c48d9A15a07b46",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pfeon_160x160.png"
+ },
+ {
+  "symbol": "PG",
+  "name": "Procter & Gamble",
+  "address": "0x400F1e257f86D25578A0928C94dC95115F09d5c9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pgon_160x160.png"
+ },
+ {
+  "symbol": "PLTR",
+  "name": "Palantir Technologies",
+  "address": "0x9351AbD19f42101dD36025E495B98E910b255d78",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pltron_160x160.png"
+ },
+ {
+  "symbol": "PYPL",
+  "name": "PayPal",
+  "address": "0x374D03A6c0d5bd4bE0A5117eBE1B49D52aC8a53F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pyplon_160x160.png"
+ },
+ {
+  "symbol": "QBTS",
+  "name": "D-Wave Quantum",
+  "address": "0x8C7Bf0ED6bc778bde1489De1592C1aAd3E66371d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/qbtson_160x160.png"
+ },
+ {
+  "symbol": "QCOM",
+  "name": "Qualcomm",
+  "address": "0xfBD4D681C92ead6Af0E49950c8B2e47EeAcbB2dB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/qcomon_160x160.png"
+ },
+ {
+  "symbol": "QQQ",
+  "name": "Invesco QQQ",
+  "address": "0x0cdE6936d305d5B34667fC46425E852efd73559a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/qqqon_160x160.png"
+ },
+ {
+  "symbol": "RDDT",
+  "name": "Reddit",
+  "address": "0x4DA12f47578ef89c76179b760C778E70b668f80b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rddton_160x160.png"
+ },
+ {
+  "symbol": "RIOT",
+  "name": "Riot Platforms",
+  "address": "0xC4a88a72B848255Fd24Da3C1aD6755D980535FB1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rioton_160x160.png"
+ },
+ {
+  "symbol": "SBET",
+  "name": "SharpLink Gaming",
+  "address": "0x99e01F02d66455Bb106D91D469c9EAF6aB4904f6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sbeton_160x160.png"
+ },
+ {
+  "symbol": "SBUX",
+  "name": "Starbucks",
+  "address": "0x94d7754541B829A87321d56121Bc544167Ac490D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sbuxon_160x160.png"
+ },
+ {
+  "symbol": "SHOP",
+  "name": "Shopify",
+  "address": "0x43d0B380c33cD004a6A69aBD61843881a2de4113",
+  "logo": "https://cdn.ondo.finance/tokens/logos/shopon_160x160.png"
+ },
+ {
+  "symbol": "SLV",
+  "name": "iShares Silver Trust",
+  "address": "0x8b872732b07be325a8803CDB480D9d20B6f8d11B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/slvon_160x160.png"
+ },
+ {
+  "symbol": "SMCI",
+  "name": "Super Micro Computer",
+  "address": "0xC142ba8ccD36d80C3a001342fb83E4C3d218A873",
+  "logo": "https://cdn.ondo.finance/tokens/logos/smcion_160x160.png"
+ },
+ {
+  "symbol": "SNOW",
+  "name": "Snowflake",
+  "address": "0x138ED6833ff4E8811E1FEa0D005E13726c8886F9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/snowon_160x160.png"
+ },
+ {
+  "symbol": "SPGI",
+  "name": "S&P Global",
+  "address": "0x55B370B704240a914f42B5bBB3195431C031f9f8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/spgion_160x160.png"
+ },
+ {
+  "symbol": "SPOT",
+  "name": "Spotify",
+  "address": "0x50356167a4DbC38BeA6779C045e24E25fAcEdfdc",
+  "logo": "https://cdn.ondo.finance/tokens/logos/spoton_160x160.png"
+ },
+ {
+  "symbol": "SPY",
+  "name": "SPDR S&P 500 ETF",
+  "address": "0x6a708EAD771238919D85930b5a0f10454E1C331a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/spyon_160x160.png"
+ },
+ {
+  "symbol": "TIP",
+  "name": "iShares TIPS Bond ETF",
+  "address": "0x2Ac26EC236df5D1d2Ad1A6Dd4E448A90E45DC35D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tipon_160x160.png"
+ },
+ {
+  "symbol": "TLT",
+  "name": "iShares 20+ Year Treasury Bond ETF",
+  "address": "0xf69e40069aC227C11459E3f4e8a446b3401616b6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tlton_160x160.png"
+ },
+ {
+  "symbol": "TM",
+  "name": "Toyota",
+  "address": "0xECC1299F183b6a720A6F4729Bf24F82Cd8D50828",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tmon_160x160.png"
+ },
+ {
+  "symbol": "TSLA",
+  "name": "Tesla",
+  "address": "0x2494b603319d4D9F9715c9f4496d9E0364B59d93",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tslaon_160x160.png"
+ },
+ {
+  "symbol": "TSM",
+  "name": "Taiwan Semiconductor Manufacturing",
+  "address": "0xC37042A7a4fa510D8884a433762aB87257B91965",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tsmon_160x160.png"
+ },
+ {
+  "symbol": "UBER",
+  "name": "Uber",
+  "address": "0xDE9D6036FCA870f7efc5A82722Ae694c371Ac909",
+  "logo": "https://cdn.ondo.finance/tokens/logos/uberon_160x160.png"
+ },
+ {
+  "symbol": "UNH",
+  "name": "UnitedHealth",
+  "address": "0x3385Cb29cCA0aC66f5d2354d13ef977b49A2510f",
+  "logo": "https://cdn.ondo.finance/tokens/logos/unhon_160x160.png"
+ },
+ {
+  "symbol": "V",
+  "name": "Visa",
+  "address": "0x1CdE419faE0Ef7f7931aE3E29e5f411C8C5E5Fa1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/von_160x160.png"
+ },
+ {
+  "symbol": "WFC",
+  "name": "Wells Fargo",
+  "address": "0x629520dEE1620dEf11596F84E85de9F1Ff653012",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wfcon_160x160.png"
+ },
+ {
+  "symbol": "WMT",
+  "name": "Walmart",
+  "address": "0xa7d1e886acf66Ec0656DF2DECB4B7C893A3bAb4C",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wmton_160x160.png"
+ },
+ {
+  "symbol": "AAL",
+  "name": "American Airlines Group",
+  "address": "0x02D608506Ca0048d0d991a11f1e7FB8CaD1E44f8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aalon_160x160.png"
+ },
+ {
+  "symbol": "ABBV",
+  "name": "AbbVie",
+  "address": "0x8677abad7B458Bf16A0Fb2676Dfc7D3F55aC202a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/abbvon_160x160.png"
+ },
+ {
+  "symbol": "ACHR",
+  "name": "Archer Aviation",
+  "address": "0x91C62325F901ee29da8E521cFe68980332A4cA06",
+  "logo": "https://cdn.ondo.finance/tokens/logos/achron_160x160.png"
+ },
+ {
+  "symbol": "ADI",
+  "name": "Analog Devices",
+  "address": "0x0e246e05212DbbD78A354c072A92b4e5723B2fA0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/adion_160x160.png"
+ },
+ {
+  "symbol": "AMAT",
+  "name": "Applied Materials",
+  "address": "0x5EcC352c4640f1d26bD231dBbD171F40F7d0eeC6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/amaton_160x160.png"
+ },
+ {
+  "symbol": "AMC",
+  "name": "AMC Entertainment",
+  "address": "0x1D7B5e06fDBe4fd33f5C64C081E32b5D539751d0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/amcon_160x160.png"
+ },
+ {
+  "symbol": "AMGN",
+  "name": "Amgen",
+  "address": "0xFBdF0366F800CC79D6663dA26bC0BF21fB455AA6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/amgnon_160x160.png"
+ },
+ {
+  "symbol": "ANET",
+  "name": "Arista Networks",
+  "address": "0x538e2838f9EBC9B891399df4a8dcc42890D9dC20",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aneton_160x160.png"
+ },
+ {
+  "symbol": "BAC",
+  "name": "Bank of America",
+  "address": "0xd615468088B19FB9D4f03cB3ce9e33876fF3dB99",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bacon_160x160.png"
+ },
+ {
+  "symbol": "BBAI",
+  "name": "BigBear.ai Holdings",
+  "address": "0x7Ba995f1662a01F3BE0dc299CE94bB7E9C7075F5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bbaion_160x160.png"
+ },
+ {
+  "symbol": "BILI",
+  "name": "Bilibili",
+  "address": "0x91Fc7371D6de682A1E8CFcb4eb7da693312a03a4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bilion_160x160.png"
+ },
+ {
+  "symbol": "BINC",
+  "name": "iShares Flexible Income Active ETF",
+  "address": "0x940F442746D9ae699e63C378d52c4494EA02684F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bincon_160x160.png"
+ },
+ {
+  "symbol": "BLSH",
+  "name": "Bullish",
+  "address": "0xFbE22d27b6E153244882FD7BdFE7C6109918281B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/blshon_160x160.png"
+ },
+ {
+  "symbol": "BMNR",
+  "name": "BitMine Immersion Technologies",
+  "address": "0x52AD57a7eA642E99a892AfC79E937B383f1B59E9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bmnron_160x160.png"
+ },
+ {
+  "symbol": "BTG",
+  "name": "B2Gold",
+  "address": "0xE2Ac868f2fd097086d83Bc939248E5aE08d35da4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/btgon_160x160.png"
+ },
+ {
+  "symbol": "BZ",
+  "name": "Kanzhun",
+  "address": "0xc2C7FCdDC37f6737CA2481EbDA6B81ee279fe20c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bzon_160x160.png"
+ },
+ {
+  "symbol": "CAT",
+  "name": "Caterpillar",
+  "address": "0x274b0cB6dB9473245a31Cdea9b789786f4108e4B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/caton_160x160.png"
+ },
+ {
+  "symbol": "CEG",
+  "name": "Constellation Energy",
+  "address": "0x65D84F0990b7394209D591380C2952c83D778Aa3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cegon_160x160.png"
+ },
+ {
+  "symbol": "CIFR",
+  "name": "Cipher Mining",
+  "address": "0xDAD07d0ca26ED4109BC00893dBEe3eD4cE8ce2A4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cifron_160x160.png"
+ },
+ {
+  "symbol": "CLOA",
+  "name": "iShares AAA CLO Active ETF",
+  "address": "0x4EF383F521e803863a33FCa8F3f861e53EF9ef9B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cloaon_160x160.png"
+ },
+ {
+  "symbol": "CLOI",
+  "name": "VanEck CLO ETF",
+  "address": "0xD7E3317D54473dAb04135Fb0676623F237ff5ca9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cloion_160x160.png"
+ },
+ {
+  "symbol": "COF",
+  "name": "Capital One",
+  "address": "0x53A8C5fC5643b437779742f494691E6B7C660a8B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cofon_160x160.png"
+ },
+ {
+  "symbol": "COPX",
+  "name": "Global X Copper Miners ETF",
+  "address": "0xEc93fE7fF4B09CA3CcafBc4CC9615E62BE412780",
+  "logo": "https://cdn.ondo.finance/tokens/logos/copxon_160x160.png"
+ },
+ {
+  "symbol": "COP",
+  "name": "ConocoPhillips",
+  "address": "0x0D586B51a90DC999f9bB6a0506da7F034A1D3A2E",
+  "logo": "https://cdn.ondo.finance/tokens/logos/copon_160x160.png"
+ },
+ {
+  "symbol": "CPNG",
+  "name": "Coupang",
+  "address": "0x19904Bc04C09E5D29ed216ddd105bdf103A0Ba2D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cpngon_160x160.png"
+ },
+ {
+  "symbol": "CRWD",
+  "name": "CrowdStrike",
+  "address": "0xE6837794FBC6DD024733a1A31F86061296fa2752",
+  "logo": "https://cdn.ondo.finance/tokens/logos/crwdon_160x160.png"
+ },
+ {
+  "symbol": "CVNA",
+  "name": "Carvana",
+  "address": "0xc145DC2eBDBe8Ead1fEcdEBF46C76EB1fDD0104D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cvnaon_160x160.png"
+ },
+ {
+  "symbol": "C",
+  "name": "Citigroup",
+  "address": "0x8ddB97556F6ae98B4D408C56b167139fE1Cbe3e8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/con_160x160.png"
+ },
+ {
+  "symbol": "DBC",
+  "name": "Invesco DB Commodity Index Tracking Fund",
+  "address": "0xFC2067E3E6a289c205151d96ef67A032F339566D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dbcon_160x160.png"
+ },
+ {
+  "symbol": "DE",
+  "name": "Deere",
+  "address": "0x90ccBB75d61cB65cd73a3abb5dF04A75961612b7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/deon_160x160.png"
+ },
+ {
+  "symbol": "DGRW",
+  "name": "WisdomTree US Quality Dividend Growth Fund",
+  "address": "0x1cd89241b26fCdc421FD02907d6504c8ABbfE1bC",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dgrwon_160x160.png"
+ },
+ {
+  "symbol": "DNN",
+  "name": "Denison Mines",
+  "address": "0x70bd780076e25d087ED9c35f4E4A540522abe8cF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dnnon_160x160.png"
+ },
+ {
+  "symbol": "FIGR",
+  "name": "Figure Technology Solutions",
+  "address": "0x620477782cEA4C4171165396f8014eDef83A13da",
+  "logo": "https://cdn.ondo.finance/tokens/logos/figron_160x160.png"
+ },
+ {
+  "symbol": "FTGC",
+  "name": "First Trust Global Tactical Commodity Strategy Fund",
+  "address": "0xE96F94e10f1265dCC15f83D251F1F6758d2CD67d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ftgcon_160x160.png"
+ },
+ {
+  "symbol": "F",
+  "name": "Ford Motor",
+  "address": "0xb1ABa049C42B6Fe811766EBa61f51F11C57ACC4b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fon_160x160.png"
+ },
+ {
+  "symbol": "GEMI",
+  "name": "Gemini Space Station",
+  "address": "0x817942d5dE16092656568e9f67f54cCb462f8989",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gemion_160x160.png"
+ },
+ {
+  "symbol": "GLD",
+  "name": "SPDR Gold Shares",
+  "address": "0xfA9A1e901085e269F6d428F79cD5252d8b919344",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gldon_160x160.png"
+ },
+ {
+  "symbol": "GRAB",
+  "name": "Grab Holdings",
+  "address": "0xab2F74804C022c5249d52e743aF4340e42F5F3B6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/grabon_160x160.png"
+ },
+ {
+  "symbol": "GRND",
+  "name": "Grindr",
+  "address": "0x20CCe48d767eD68cbba7727c4c504eFE5BCB626c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/grndon_160x160.png"
+ },
+ {
+  "symbol": "HD",
+  "name": "Home Depot",
+  "address": "0x31daBf49E4Bc1Af1456c1819cb6A2562154e92f3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hdon_160x160.png"
+ },
+ {
+  "symbol": "IREN",
+  "name": "IREN",
+  "address": "0x8fD70eE385F470c8d6FDa2d93A4e49c849bAC6a6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/irenon_160x160.png"
+ },
+ {
+  "symbol": "ISRG",
+  "name": "Intuitive Surgical",
+  "address": "0x784584933C2192Caa062E90D8140d94768ce62d8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/isrgon_160x160.png"
+ },
+ {
+  "symbol": "JAAA",
+  "name": "Janus Henderson AAA CLO ETF",
+  "address": "0x84719a1082ED487c7EeaC7d69885e3Cc2009ea78",
+  "logo": "https://cdn.ondo.finance/tokens/logos/jaaaon_160x160.png"
+ },
+ {
+  "symbol": "JNJ",
+  "name": "Johnson & Johnson",
+  "address": "0xD1f799Cb9F5D0A02951b0755bEcED6c43882712f",
+  "logo": "https://cdn.ondo.finance/tokens/logos/jnjon_160x160.png"
+ },
+ {
+  "symbol": "KLAC",
+  "name": "KLA",
+  "address": "0xfC263946439B0D802Bf4C5A6fcD34E2885259F91",
+  "logo": "https://cdn.ondo.finance/tokens/logos/klacon_160x160.png"
+ },
+ {
+  "symbol": "LI",
+  "name": "Li Auto",
+  "address": "0x9810BeAc9Af3C30D14CfB61cdd557E160f60fd50",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lion_160x160.png"
+ },
+ {
+  "symbol": "LOW",
+  "name": "Lowe's",
+  "address": "0x2Ec46eeD30c94cAa5979E6A0395abe824138335f",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lowon_160x160.png"
+ },
+ {
+  "symbol": "LRCX",
+  "name": "Lam Research",
+  "address": "0x35895A1fa1aFf7Fb3204fb01257409FD75AcB24c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lrcxon_160x160.png"
+ },
+ {
+  "symbol": "MP",
+  "name": "MP Materials",
+  "address": "0x4bAf4Dc56CF6a525A0874E25CC6372a6a8915135",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mpon_160x160.png"
+ },
+ {
+  "symbol": "MRK",
+  "name": "Merck",
+  "address": "0x869027261075c3C239d6a26842579B93802606f4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mrkon_160x160.png"
+ },
+ {
+  "symbol": "MRNA",
+  "name": "Moderna",
+  "address": "0x01486675Da0764eE780EA7cB65C33062E9b2d28c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mrnaon_160x160.png"
+ },
+ {
+  "symbol": "MTZ",
+  "name": "MasTec",
+  "address": "0xF49046aae76EaEB7ffD3Ef116Ce0f7Cd0F52D93e",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mtzon_160x160.png"
+ },
+ {
+  "symbol": "NEE",
+  "name": "NextEra Energy",
+  "address": "0xe9d43f7e6B2237e8873A7003B3F43c6B03160bE5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/neeon_160x160.png"
+ },
+ {
+  "symbol": "NIKL",
+  "name": "Sprott Nickel Miners ETF",
+  "address": "0xe23f03D2907CdC38a10F6CCdc1A157bF1aFE51De",
+  "logo": "https://cdn.ondo.finance/tokens/logos/niklon_160x160.png"
+ },
+ {
+  "symbol": "NIO",
+  "name": "NIO",
+  "address": "0xC6f9EDbEE6042A237D72493bBdA3eE2c3c62F708",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nioon_160x160.png"
+ },
+ {
+  "symbol": "NTES",
+  "name": "NetEase",
+  "address": "0x282973969118F9fE39bF2Ff3D8dd1EFEe82ccB11",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nteson_160x160.png"
+ },
+ {
+  "symbol": "OKLO",
+  "name": "Oklo",
+  "address": "0xAF6C03AcF72355ce98d0741302b78870b376428c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/okloon_160x160.png"
+ },
+ {
+  "symbol": "ONDS",
+  "name": "Ondas Holdings",
+  "address": "0xd85D4cE29b4cA361Ff72ef0E53d6236E334c5Db6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ondson_160x160.png"
+ },
+ {
+  "symbol": "ON",
+  "name": "ON Semiconductor",
+  "address": "0xb35a9EaB5d25282F4e668798b629A9294e9A47aA",
+  "logo": "https://cdn.ondo.finance/tokens/logos/onon_160x160.png"
+ },
+ {
+  "symbol": "OPEN",
+  "name": "Opendoor Technologies",
+  "address": "0xA09699fC0cBB1F85128450A0FF6a3C4D3a7e7b9b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/openon_160x160.png"
+ },
+ {
+  "symbol": "OPRA",
+  "name": "Opera",
+  "address": "0x88672043905bDD272dF55A5a7bB1b7E1e693CbC5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/opraon_160x160.png"
+ },
+ {
+  "symbol": "OSCR",
+  "name": "Oscar Health",
+  "address": "0xb0752AA50B089EE6EA9Acd51373207Fa460e87bb",
+  "logo": "https://cdn.ondo.finance/tokens/logos/oscron_160x160.png"
+ },
+ {
+  "symbol": "OXY",
+  "name": "Occidental Petroleum",
+  "address": "0x01b5a4Ac600be98448dBeFBB78bCDF38262552cC",
+  "logo": "https://cdn.ondo.finance/tokens/logos/oxyon_160x160.png"
+ },
+ {
+  "symbol": "PALL",
+  "name": "abrdn Physical Palladium Shares ETF",
+  "address": "0x3FCd741646a9790635b938Cdb69Af5df356cBaAB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pallon_160x160.png"
+ },
+ {
+  "symbol": "PCG",
+  "name": "PG&E",
+  "address": "0x47b36DDB9dd12a8411F78226F55e8C3f0d65481F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pcgon_160x160.png"
+ },
+ {
+  "symbol": "PDBC",
+  "name": "Invesco Optimum Yld Dvsfd Cmd Str No K-1 ETF",
+  "address": "0xcf3E84e62002CA459dB81b2032d7fe13715BAd51",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pdbcon_160x160.png"
+ },
+ {
+  "symbol": "PDD",
+  "name": "PDD Holdings",
+  "address": "0xf3E82Ea164Cb344B2B11BAD4c24b0ea4f7BA4714",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pddon_160x160.png"
+ },
+ {
+  "symbol": "PINS",
+  "name": "Pinterest",
+  "address": "0xCfD1F0DF84300ea1a4E2Ba5238043A2FA5A7237C",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pinson_160x160.png"
+ },
+ {
+  "symbol": "PLUG",
+  "name": "Plug Power",
+  "address": "0x4752AE8f910b25E64e4406EAAD50C1b4e8De7E6D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/plugon_160x160.png"
+ },
+ {
+  "symbol": "PSQ",
+  "name": "ProShares Short QQQ",
+  "address": "0x3802dc739ef9E226F36421a9C15efa519153BbbE",
+  "logo": "https://cdn.ondo.finance/tokens/logos/psqon_160x160.png"
+ },
+ {
+  "symbol": "REMX",
+  "name": "VanEck Rare Earth and Strategic Metals ETF",
+  "address": "0xc16f47c4a7Ed39372b9a0E3e2016CEdE9b4cB83A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/remxon_160x160.png"
+ },
+ {
+  "symbol": "RGTI",
+  "name": "Rigetti Computing",
+  "address": "0xEd2A500eb2b66679E0Bbd76E51A60049ae5f3271",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rgtion_160x160.png"
+ },
+ {
+  "symbol": "RIVN",
+  "name": "Rivian Automotive",
+  "address": "0x277E1FA8704c5511Fed7e30BC691f922AA30101b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rivnon_160x160.png"
+ },
+ {
+  "symbol": "RTX",
+  "name": "RTX",
+  "address": "0x44FdE2C6Bc2C2b54962c69fcef57a2A50121dbD7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rtxon_160x160.png"
+ },
+ {
+  "symbol": "SCHW",
+  "name": "Charles Schwab",
+  "address": "0xE5ba472C98B7e4695bd856290DE66BdeDAffC123",
+  "logo": "https://cdn.ondo.finance/tokens/logos/schwon_160x160.png"
+ },
+ {
+  "symbol": "SGOV",
+  "name": "iShares 0-3 Month Treasury Bond ETF",
+  "address": "0xC008C5F579EC1450F20099c39F587547e27C7523",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sgovon_160x160.png"
+ },
+ {
+  "symbol": "SNAP",
+  "name": "Snap",
+  "address": "0xf325884d9bCAc457271FE7F7b6Be1765348fccA2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/snapon_160x160.png"
+ },
+ {
+  "symbol": "SOFI",
+  "name": "SoFi Technologies",
+  "address": "0x71507068E98049CbA81e9bBc8D901E4a2F4222eB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sofion_160x160.png"
+ },
+ {
+  "symbol": "SOUN",
+  "name": "SoundHound AI",
+  "address": "0xEDCf71B2E2217064038ADCb54A3C3a5FC3488ef1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sounon_160x160.png"
+ },
+ {
+  "symbol": "SO",
+  "name": "Southern",
+  "address": "0xD7a6353A23Ed2c4fcAc29a63cBBE3f65ffef41F5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/soon_160x160.png"
+ },
+ {
+  "symbol": "SQQQ",
+  "name": "ProShares UltraPro Short QQQ",
+  "address": "0x17515B68378D86C38f394C666e79907dA05dCBa9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sqqqon_160x160.png"
+ },
+ {
+  "symbol": "TCOM",
+  "name": "Trip.com Group",
+  "address": "0x6459303F58244fF1e7a42b90aa3782Dfb6ca6969",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tcomon_160x160.png"
+ },
+ {
+  "symbol": "TLN",
+  "name": "Talen Energy",
+  "address": "0xBbe4dFe7a349fb72AEc6f52D5CD9BDd78ae8F313",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tlnon_160x160.png"
+ },
+ {
+  "symbol": "TMO",
+  "name": "Thermo Fisher Scientific",
+  "address": "0xBCF7D958791152128710565A5FC6f68342ed71c8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tmoon_160x160.png"
+ },
+ {
+  "symbol": "TMUS",
+  "name": "T-Mobile US",
+  "address": "0x2588F20bAd92dA8dcCe7fac8311B5F8ab4690E43",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tmuson_160x160.png"
+ },
+ {
+  "symbol": "TQQQ",
+  "name": "ProShares UltraPro QQQ",
+  "address": "0xE42CFb20e00912409b77a602b5BDCFf3C7ACc5f4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tqqqon_160x160.png"
+ },
+ {
+  "symbol": "TXN",
+  "name": "Texas Instruments",
+  "address": "0xCA3A5C955f1F01f20AAcF9501b03E4aA235e478b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/txnon_160x160.png"
+ },
+ {
+  "symbol": "T",
+  "name": "AT&T",
+  "address": "0x4255279af47cF10EfB9A5c8839F90170F4ef759F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ton_160x160.png"
+ },
+ {
+  "symbol": "USFR",
+  "name": "WisdomTree Floating Rate Treasury Fund",
+  "address": "0xf4FD75764A5c086FB12f822BE2cA318B3A362DC3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/usfron_160x160.png"
+ },
+ {
+  "symbol": "USO",
+  "name": "United States Oil Fund",
+  "address": "0x94174E3d1335DB402Dd03A092f7Aa7AC2cB32BE4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/usoon_160x160.png"
+ },
+ {
+  "symbol": "VRT",
+  "name": "Vertiv",
+  "address": "0x9cEa8a7be1ab0320b709d368aD60D8500F55995f",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vrton_160x160.png"
+ },
+ {
+  "symbol": "VST",
+  "name": "Vistra",
+  "address": "0xF2C24C47805F4F72d3919c8674BfDd401505794b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vston_160x160.png"
+ },
+ {
+  "symbol": "VTI",
+  "name": "Vanguard Total Stock Market ETF",
+  "address": "0x158734153f354cB326EE690c3D55F810Dcb0fC90",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vtion_160x160.png"
+ },
+ {
+  "symbol": "VTV",
+  "name": "Vanguard Value ETF",
+  "address": "0xc2dd31b1b3a2F515CE0D48De712C6744C3475170",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vtvon_160x160.png"
+ },
+ {
+  "symbol": "VZ",
+  "name": "Verizon",
+  "address": "0xA3b089c886E6D721F49DeF8E050F3b9d4362560B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vzon_160x160.png"
+ },
+ {
+  "symbol": "WULF",
+  "name": "Terawulf",
+  "address": "0xad56701D9e57957e28e546db7Db508a16d4f86CC",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wulfon_160x160.png"
+ },
+ {
+  "symbol": "XOM",
+  "name": "Exxon Mobil",
+  "address": "0x4D209d275e3492AC08497a7a42915899c4DD5e86",
+  "logo": "https://cdn.ondo.finance/tokens/logos/xomon_160x160.png"
+ },
+ {
+  "symbol": "XYZ",
+  "name": "Block",
+  "address": "0xe778a2E5D953c82Eb9475CF3B87654226A867344",
+  "logo": "https://cdn.ondo.finance/tokens/logos/xyzon_160x160.png"
+ },
+ {
+  "symbol": "BTGO",
+  "name": "BitGo Holdings",
+  "address": "0x5fA699c0c1319b8D86489AF77dFDe4Fa97B47DF8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/btgoon_160x160.png"
+ },
+ {
+  "symbol": "ALB",
+  "name": "Albemarle",
+  "address": "0x0B790ABd6594918DE1022233b7cc79baDB84d92a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/albon_160x160.png"
+ },
+ {
+  "symbol": "APLD",
+  "name": "Applied Digital",
+  "address": "0x18De24acb876C0B8392d9C55583Bb21c0355980b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/apldon_160x160.png"
+ },
+ {
+  "symbol": "ASTS",
+  "name": "AST SpaceMobile",
+  "address": "0x45Abf29515bc23F8c0Ed2a06584444cE473A75FB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/astson_160x160.png"
+ },
+ {
+  "symbol": "BNO",
+  "name": "US Brent Oil Fund",
+  "address": "0x5f2d37192576a6804F44722eB828E280D5FB43Dc",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bnoon_160x160.png"
+ },
+ {
+  "symbol": "CAPR",
+  "name": "Capricor Therapeutics",
+  "address": "0x812Fc2943371C952c6c8Daf99Fe665Eb0e40Cd27",
+  "logo": "https://cdn.ondo.finance/tokens/logos/capron_160x160.png"
+ },
+ {
+  "symbol": "CIBR",
+  "name": "First Trust NASDAQ Cybersecurity ETF",
+  "address": "0xDcd4536508060dab8F43C334B3a6C72c39528DA5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cibron_160x160.png"
+ },
+ {
+  "symbol": "COHR",
+  "name": "Coherent",
+  "address": "0x0585756aAFB241b0f8A9Df62Db26c566091Bde0b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cohron_160x160.png"
+ },
+ {
+  "symbol": "CRWV",
+  "name": "CoreWeave",
+  "address": "0x76E39171Cb665a35981e744e2CEB7012F76caEAc",
+  "logo": "https://cdn.ondo.finance/tokens/logos/crwvon_160x160.png"
+ },
+ {
+  "symbol": "ECH",
+  "name": "iShares MSCI Chile ETF",
+  "address": "0x551f8Db0da800C910E12Cf991eac306714481685",
+  "logo": "https://cdn.ondo.finance/tokens/logos/echon_160x160.png"
+ },
+ {
+  "symbol": "ENLV",
+  "name": "Enlivex Therapeutics",
+  "address": "0x5A9D924FC336A5EC8cf3B1909aA660533B50b015",
+  "logo": "https://cdn.ondo.finance/tokens/logos/enlvon_160x160.png"
+ },
+ {
+  "symbol": "ENPH",
+  "name": "Enphase Energy",
+  "address": "0x30938154E2697694F41592C2e48459287dEBe4BF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/enphon_160x160.png"
+ },
+ {
+  "symbol": "ETN",
+  "name": "Eaton",
+  "address": "0x4697b2A050f7B5A8e1ebc27c325f9D78D094f041",
+  "logo": "https://cdn.ondo.finance/tokens/logos/etnon_160x160.png"
+ },
+ {
+  "symbol": "EWJ",
+  "name": "iShares MSCI Japan ETF",
+  "address": "0x82715299f3f132FB85f3De1F7e8fAfd3d79f3eB5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ewjon_160x160.png"
+ },
+ {
+  "symbol": "EWY",
+  "name": "iShares MSCI South Korea ETF",
+  "address": "0x12B7aDC48416A103F63E7e6210f62C81dfB91fD0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ewyon_160x160.png"
+ },
+ {
+  "symbol": "EWZ",
+  "name": "iShares MSCI Brazil ETF",
+  "address": "0x9876F4b879cDe9Aa49Ffd260034A0698B7B33A49",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ewzon_160x160.png"
+ },
+ {
+  "symbol": "EXOD",
+  "name": "Exodus Movement",
+  "address": "0x92d504158A8Dc69de989dB5EDe3230D958fb8630",
+  "logo": "https://cdn.ondo.finance/tokens/logos/exodon_160x160.png"
+ },
+ {
+  "symbol": "FCX",
+  "name": "Freeport-McMoRan",
+  "address": "0xE3b17E6D290A0F28bd32aF4064637057627004D5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fcxon_160x160.png"
+ },
+ {
+  "symbol": "FFOG",
+  "name": "Franklin Focused Growth ETF",
+  "address": "0xEA130432a9feE9ca1A7eDa84028650d38Bd0E232",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ffogon_160x160.png"
+ },
+ {
+  "symbol": "FGDL",
+  "name": "Franklin Responsibly Sourced Gold ETF",
+  "address": "0xee0d57462f20434030B8262204c00c0eA0399C41",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fgdlon_160x160.png"
+ },
+ {
+  "symbol": "FLHY",
+  "name": "Franklin High Yield Corporate ETF",
+  "address": "0x240Eb4859B4537D250cf784cc758c404dA5Fe4bd",
+  "logo": "https://cdn.ondo.finance/tokens/logos/flhyon_160x160.png"
+ },
+ {
+  "symbol": "FLQL",
+  "name": "Franklin US Large Cap Multifactor Index ETF",
+  "address": "0x48187890D16aEE64798E02C5BeD510f4dB5694A9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/flqlon_160x160.png"
+ },
+ {
+  "symbol": "FXI",
+  "name": "iShares China Large-Cap ETF",
+  "address": "0x9b8E987e6fEc8Cf1380C4dcA7071e2C7853AEEA1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fxion_160x160.png"
+ },
+ {
+  "symbol": "GEV",
+  "name": "GE Vernova",
+  "address": "0x2Aea1D415D45CCF3EaBE565d45DcaF4ea2035b9c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gevon_160x160.png"
+ },
+ {
+  "symbol": "GLTR",
+  "name": "abrdn Physical Precious Metals Basket Shares ETF",
+  "address": "0x15580092796f69825CFf4738Cac55D05D41eaa42",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gltron_160x160.png"
+ },
+ {
+  "symbol": "GLXY",
+  "name": "Galaxy Digital",
+  "address": "0xF98B89825233808CD37706A53D2b4Ae3e359d442",
+  "logo": "https://cdn.ondo.finance/tokens/logos/glxyon_160x160.png"
+ },
+ {
+  "symbol": "HYS",
+  "name": "PIMCO 0-5 Year High Yield Corporate Bond Index ETF",
+  "address": "0x75E9D68e99e76714ed1a7663ab48ba3AaBd7A6c5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hyson_160x160.png"
+ },
+ {
+  "symbol": "IEF",
+  "name": "iShares 7-10 Year Treasury Bond ETF",
+  "address": "0xA486a0A05250E8621bA3B26C3bbc517145eba619",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iefon_160x160.png"
+ },
+ {
+  "symbol": "INCE",
+  "name": "Franklin Income Equity Focus ETF",
+  "address": "0x5e24DB6DE4C21E2C8f9E81bAcfCedFBAC2DeE4aa",
+  "logo": "https://cdn.ondo.finance/tokens/logos/inceon_160x160.png"
+ },
+ {
+  "symbol": "INDA",
+  "name": "iShares MSCI India ETF",
+  "address": "0xdB0748297fbEf0B33dF89e86519A0BD3adAf6459",
+  "logo": "https://cdn.ondo.finance/tokens/logos/indaon_160x160.png"
+ },
+ {
+  "symbol": "IONQ",
+  "name": "IonQ",
+  "address": "0x40d8E1fbaf69173c47fa493FeB50a84eeC6b57eE",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ionqon_160x160.png"
+ },
+ {
+  "symbol": "ITA",
+  "name": "iShares US Aerospace and Defense ETF",
+  "address": "0x88B90f45bd6a4F97f7D85d280eD64A40880e4935",
+  "logo": "https://cdn.ondo.finance/tokens/logos/itaon_160x160.png"
+ },
+ {
+  "symbol": "KWEB",
+  "name": "KraneShares CSI China Internet ETF",
+  "address": "0x7437203800140BA7d9081ddE8cEF09EE40E3Bf03",
+  "logo": "https://cdn.ondo.finance/tokens/logos/kwebon_160x160.png"
+ },
+ {
+  "symbol": "LUNR",
+  "name": "Intuitive Machines",
+  "address": "0xA3b7B7cfEb023a6C4f444f5ca9a3Fc85809Ece15",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lunron_160x160.png"
+ },
+ {
+  "symbol": "NBIS",
+  "name": "Nebius Group",
+  "address": "0xee268780473E7a0e47baC41547C6E01512555A16",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nbison_160x160.png"
+ },
+ {
+  "symbol": "NEM",
+  "name": "Newmont",
+  "address": "0x5E63232993789601CE362e0240a299C1DfCBfbEc",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nemon_160x160.png"
+ },
+ {
+  "symbol": "NOC",
+  "name": "Northrop Grumman",
+  "address": "0x4D3442D884202584F1729bCA20Db05472B886B52",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nocon_160x160.png"
+ },
+ {
+  "symbol": "OIH",
+  "name": "VanEck Oil Services ETF",
+  "address": "0x31D6011023D6c7695Efc29bB016830F3F36De40a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/oihon_160x160.png"
+ },
+ {
+  "symbol": "PAVE",
+  "name": "Global X US Infrastructure Development ETF",
+  "address": "0x6f28Cb07790c1049ecd7482d09Fd13B977B47201",
+  "logo": "https://cdn.ondo.finance/tokens/logos/paveon_160x160.png"
+ },
+ {
+  "symbol": "PPLT",
+  "name": "abrdn Physical Platinum Shares ETF",
+  "address": "0x3EC23F52F6573FC0587A0631dd8C3b107f6bcb35",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pplton_160x160.png"
+ },
+ {
+  "symbol": "QUBT",
+  "name": "Quantum Computing",
+  "address": "0x82E07C1017032cFd889b1Ca81EBe722c4D4de825",
+  "logo": "https://cdn.ondo.finance/tokens/logos/qubton_160x160.png"
+ },
+ {
+  "symbol": "RDW",
+  "name": "Redwire",
+  "address": "0x23e39D94807a8bb7e3f8294b4911D04EE26DcE39",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rdwon_160x160.png"
+ },
+ {
+  "symbol": "REGN",
+  "name": "Regeneron Pharmaceuticals",
+  "address": "0x30BD85fD4286c5c9857679F5B188f737B4a7B8C0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/regnon_160x160.png"
+ },
+ {
+  "symbol": "RKLB",
+  "name": "Rocket Lab",
+  "address": "0xb4D695569236273745B4CD54B539b1b9Cc1513af",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rklbon_160x160.png"
+ },
+ {
+  "symbol": "SCCO",
+  "name": "Southern Copper",
+  "address": "0xF15B8f7465b92799F6EE440F86B3CAB5A4dbc65A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sccoon_160x160.png"
+ },
+ {
+  "symbol": "SEDG",
+  "name": "SolarEdge Technologies",
+  "address": "0x8755c5C39b1AA9053a83AC731242a2cf4D04B0Fe",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sedgon_160x160.png"
+ },
+ {
+  "symbol": "SHY",
+  "name": "iShares 1-3 Year Treasury Bond ETF",
+  "address": "0xf95e50BE5Efc96117c28775F80C7Cdb41Ebc4888",
+  "logo": "https://cdn.ondo.finance/tokens/logos/shyon_160x160.png"
+ },
+ {
+  "symbol": "SNDK",
+  "name": "SanDisk",
+  "address": "0x4Fd67CB8CFEdc718BAc984b5936abE3330d0a2A4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sndkon_160x160.png"
+ },
+ {
+  "symbol": "SOXX",
+  "name": "iShares Semiconductor ETF",
+  "address": "0x2A3cbF64C8181DB4a25D41D4d7a7Db9984C59DAC",
+  "logo": "https://cdn.ondo.finance/tokens/logos/soxxon_160x160.png"
+ },
+ {
+  "symbol": "STX",
+  "name": "Seagate",
+  "address": "0x966EbCBA3c51E81f5CF159a1EaBeFd2327aB5E8D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/stxon_160x160.png"
+ },
+ {
+  "symbol": "UEC",
+  "name": "Uranium Energy",
+  "address": "0xE7ddF606841ee278A30E5C90486681e68ddd8cbF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/uecon_160x160.png"
+ },
+ {
+  "symbol": "UNG",
+  "name": "US Natural Gas Fund",
+  "address": "0xA5351C9bf08055E03642b6b8649A0f7e895501BF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ungon_160x160.png"
+ },
+ {
+  "symbol": "UNP",
+  "name": "Union Pacific Corporation",
+  "address": "0xfe9aA194E3C4604f3872f220eb41C33A287FCD90",
+  "logo": "https://cdn.ondo.finance/tokens/logos/unpon_160x160.png"
+ },
+ {
+  "symbol": "URA",
+  "name": "Global X Uranium ETF",
+  "address": "0xc7806943663158D68740a14ab0B270bD60BDe87D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/uraon_160x160.png"
+ },
+ {
+  "symbol": "VFS",
+  "name": "VinFast Auto",
+  "address": "0x1D2EaAF0aE00382893aa4318Bd88d1Cd0e9B858A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vfson_160x160.png"
+ },
+ {
+  "symbol": "VNQ",
+  "name": "Vanguard Real Estate ETF",
+  "address": "0x10b58A3d9DCeC59bB1c3bf6b9c9414eAfCE711C9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vnqon_160x160.png"
+ },
+ {
+  "symbol": "VRTX",
+  "name": "Vertex Pharmaceuticals",
+  "address": "0x8c9979Dc208f74a5602c38691aa920F121e2f863",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vrtxon_160x160.png"
+ },
+ {
+  "symbol": "WDC",
+  "name": "Western Digital",
+  "address": "0xcEb29848d04Ad3Cb46E1fE8E45B82ffAc39D797d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wdcon_160x160.png"
+ },
+ {
+  "symbol": "WM",
+  "name": "Waste Management",
+  "address": "0xCE0466Bae0e867239719dC386CA84b1F3eFE6914",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wmon_160x160.png"
+ },
+ {
+  "symbol": "IBIT",
+  "name": "iShares Bitcoin Trust",
+  "address": "0x68B07cEf227Cea1b2b6683921C8c825cd5C69Ec7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ibiton_160x160.png"
+ },
+ {
+  "symbol": "ETHA",
+  "name": "iShares Ethereum Trust ETF",
+  "address": "0x04B16ff1F9673146F68AA5d5F57aA45AdcF068E1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ethaon_160x160.png"
+ },
+ {
+  "symbol": "FSOL",
+  "name": "Fidelity Solana Fund",
+  "address": "0x54B92Fd77229269Ff6484942C123cCa72f2D6fEC",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fsolon_160x160.png"
+ },
+ {
+  "symbol": "STRC",
+  "name": "Strategy Stretch Preferred",
+  "address": "0x71E9dc9DEbc18650BD2342B93623B88C2aD00c89",
+  "logo": "https://cdn.ondo.finance/tokens/logos/strcon_160x160.png"
+ },
+ {
+  "symbol": "GLW",
+  "name": "Corning",
+  "address": "0x25a4DbAE9a0Cd8C75656D6b50FFDf4900CC20d8f",
+  "logo": "https://cdn.ondo.finance/tokens/logos/glwon_160x160.png"
+ },
+ {
+  "symbol": "LITE",
+  "name": "Lumentum Holdings",
+  "address": "0x0fAcaFB97ffDbA3cAe88512070AF49bd30674cD9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/liteon_160x160.png"
+ },
+ {
+  "symbol": "AAOI",
+  "name": "Applied Optoelectronics",
+  "address": "0x149Bda9e7251DC36f536d1fE7F92A5ea203F4F3D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aaoion_160x160.png"
+ },
+ {
+  "symbol": "AXTI",
+  "name": "AXT",
+  "address": "0x0C50323AF81D5C33822c6Add256Fb9093D42BC74",
+  "logo": "https://cdn.ondo.finance/tokens/logos/axtion_160x160.png"
+ },
+ {
+  "symbol": "NVT",
+  "name": "nVent Electric",
+  "address": "0x484Ce83BB55b50D70236C7D1E29E0Ba7524f905B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nvton_160x160.png"
+ },
+ {
+  "symbol": "LASR",
+  "name": "nLIGHT",
+  "address": "0x476a2caD3197Df68186b61bC36296E8d3d2d1b85",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lasron_160x160.png"
+ },
+ {
+  "symbol": "FORM",
+  "name": "FormFactor",
+  "address": "0xD678F3F86436Ee298d28A3C414c367aDFeD65337",
+  "logo": "https://cdn.ondo.finance/tokens/logos/formon_160x160.png"
+ },
+ {
+  "symbol": "MKSI",
+  "name": "MKS Inc.",
+  "address": "0xd41699aA1BfC1c5f172c27f387372bd30717a5db",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mksion_160x160.png"
+ },
+ {
+  "symbol": "ICHR",
+  "name": "Ichor Holdings",
+  "address": "0xFb836dc42EBDfF6aA8DB9339336899061D1C4f3F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ichron_160x160.png"
+ },
+ {
+  "symbol": "AEHR",
+  "name": "Aehr Test Systems",
+  "address": "0xdCE0957E22F7baf2AA1a50d854e03cEe6f215004",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aehron_160x160.png"
+ },
+ {
+  "symbol": "CAMT",
+  "name": "Camtek",
+  "address": "0xc2f65e745Fd13af1d00d5c81dD33F762FB81C264",
+  "logo": "https://cdn.ondo.finance/tokens/logos/camton_160x160.png"
+ },
+ {
+  "symbol": "WOLF",
+  "name": "Wolfspeed",
+  "address": "0x55b56CC2cdcbC2C58668F72663bE7599a46Ed79F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wolfon_160x160.png"
+ },
+ {
+  "symbol": "POWI",
+  "name": "Power Integrations",
+  "address": "0x5417b7CFDb8a187004067297EbF1491c8D6D5C09",
+  "logo": "https://cdn.ondo.finance/tokens/logos/powion_160x160.png"
+ },
+ {
+  "symbol": "TEL",
+  "name": "TE Connectivity",
+  "address": "0x5C50fFD365c852f5e72BFBc2c1aE621e2ACa5Ece",
+  "logo": "https://cdn.ondo.finance/tokens/logos/telon_160x160.png"
+ },
+ {
+  "symbol": "HUBB",
+  "name": "Hubbell",
+  "address": "0x1C42C07257F936a7c4f84B8D756c95817E23631A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hubbon_160x160.png"
+ },
+ {
+  "symbol": "WS",
+  "name": "Worthington Steel",
+  "address": "0x50e66EDb7D0b79Ee988f098754A27aFaa643B4f5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wson_160x160.png"
+ },
+ {
+  "symbol": "ATKR",
+  "name": "Atkore",
+  "address": "0xaFAA2087093b7B396ADAB8216506D9066c6A6F13",
+  "logo": "https://cdn.ondo.finance/tokens/logos/atkron_160x160.png"
+ },
+ {
+  "symbol": "NET",
+  "name": "Cloudflare",
+  "address": "0xfEb0793EEa97585Eb3a541F3FD53450D225b2B87",
+  "logo": "https://cdn.ondo.finance/tokens/logos/neton_160x160.png"
+ },
+ {
+  "symbol": "USAR",
+  "name": "USA Rare Earth",
+  "address": "0x2206E07410A8fE9Ef595e7184B2E9d160fdb7211",
+  "logo": "https://cdn.ondo.finance/tokens/logos/usaron_160x160.png"
+ },
+ {
+  "symbol": "HIMX",
+  "name": "Himax Technologies",
+  "address": "0x6cF3b84f0Ba4d86d9f6987812A11Db2c447D9483",
+  "logo": "https://cdn.ondo.finance/tokens/logos/himxon_160x160.png"
+ },
+ {
+  "symbol": "MXL",
+  "name": "MaxLinear",
+  "address": "0x5Cb7671740877723c9aD55348a751D7B57052E07",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mxlon_160x160.png"
+ },
+ {
+  "symbol": "ONTO",
+  "name": "Onto Innovation",
+  "address": "0x2F79d36184DfE7968C9d23f87cAe1aB72447c1e5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ontoon_160x160.png"
+ },
+ {
+  "symbol": "OUST",
+  "name": "Ouster",
+  "address": "0x30033A17ea24E90631532582a1917c64AFBF87Af",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ouston_160x160.png"
+ },
+ {
+  "symbol": "TER",
+  "name": "Teradyne",
+  "address": "0x6F040fC3061374304BddbfdAe9d688d7C868c785",
+  "logo": "https://cdn.ondo.finance/tokens/logos/teron_160x160.png"
+ },
+ {
+  "symbol": "NOK",
+  "name": "Nokia",
+  "address": "0xE9518CB0010C717DB69001F1418EFF9e97330137",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nokon_160x160.png"
+ },
+ {
+  "symbol": "PL",
+  "name": "Planet Labs",
+  "address": "0xf9015E0b3AB4ddd216F522D6150dB826c9BE83f8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/plon_160x160.png"
+ },
+ {
+  "symbol": "ENB",
+  "name": "Enbridge",
+  "address": "0x5397cB3f1E419050D9d7160756dE0f4eD4f5f898",
+  "logo": "https://cdn.ondo.finance/tokens/logos/enbon_160x160.png"
+ },
+ {
+  "symbol": "MYRG",
+  "name": "MYR Group",
+  "address": "0x93b83111c54aa3993B2De5FCcD4c70B26c522D5d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/myrgon_160x160.png"
+ },
+ {
+  "symbol": "ENTG",
+  "name": "Entegris",
+  "address": "0xfB4a89A077B9020C7101b1Af760BEB708F37a416",
+  "logo": "https://cdn.ondo.finance/tokens/logos/entgon_160x160.png"
+ },
+ {
+  "symbol": "HPE",
+  "name": "Hewlett Packard Enterprise",
+  "address": "0x492E678c1ea048C70eDc635047cdBB87FF5362a2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hpeon_160x160.png"
+ },
+ {
+  "symbol": "BOT",
+  "name": "RoboStrategy",
+  "address": "0xC43Ae29aFE58bf90dA6Fe3Edd570C2E735fb2850",
+  "logo": "https://cdn.ondo.finance/tokens/logos/boton_160x160.png"
+ },
+ {
+  "symbol": "AOSL",
+  "name": "Alpha and Omega Semiconductor",
+  "address": "0x55B8cc618C4209A97250Dff926d3d708814d36aa",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aoslon_160x160.png"
+ },
+ {
+  "symbol": "BE",
+  "name": "Bloom Energy",
+  "address": "0x17D03aE104a9D12E9E5794Efb109B817Dd7f3404",
+  "logo": "https://cdn.ondo.finance/tokens/logos/beon_160x160.png"
+ },
+ {
+  "symbol": "SMR",
+  "name": "NuScale Power",
+  "address": "0xf4b674D4E33c36F8db4b928A5eEC4E1F87b386e3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/smron_160x160.png"
+ },
+ {
+  "symbol": "STM",
+  "name": "STMicroelectronics",
+  "address": "0x8B46599e0E80a34F37e97DF58E741ca904cdfaBd",
+  "logo": "https://cdn.ondo.finance/tokens/logos/stmon_160x160.png"
+ },
+ {
+  "symbol": "EQT",
+  "name": "EQT",
+  "address": "0x9A1C88ac479906A7f03e76605b15B72DF10d8E51",
+  "logo": "https://cdn.ondo.finance/tokens/logos/eqton_160x160.png"
+ },
+ {
+  "symbol": "SAP",
+  "name": "SAP",
+  "address": "0x111f6F2B9F1C5f3Ec841690e1deEc606086727dA",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sapon_160x160.png"
+ },
+ {
+  "symbol": "WMB",
+  "name": "Williams",
+  "address": "0x7B7AbD762a400c9768CDeeEF3C01DaE39e0B8427",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wmbon_160x160.png"
+ },
+ {
+  "symbol": "NNE",
+  "name": "NANO Nuclear Energy",
+  "address": "0x3c276Dd9f9Eab5510f9eAfD3a6Ea54879b27CA3D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nneon_160x160.png"
+ },
+ {
+  "symbol": "FLNC",
+  "name": "Fluence Energy",
+  "address": "0xF1a96d4B591E446445600789D60C73Dd636B357c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/flncon_160x160.png"
+ },
+ {
+  "symbol": "CBRS",
+  "name": "Cerebras Systems",
+  "address": "0x441a4D4Fc23f17F4cf23E3d60F12d2BD6F176728",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cbrson_160x160.png"
+ },
+ {
+  "symbol": "DELL",
+  "name": "Dell Technologies",
+  "address": "0xf26518958935654878De15BE7bC79A26971583Ba",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dellon_160x160.png"
+ },
+ {
+  "symbol": "TSEM",
+  "name": "Tower Semiconductor",
+  "address": "0x343324170C91c4D8Cf4D439B3E5a619F50621aE7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tsemon_160x160.png"
+ },
+ {
+  "symbol": "CIEN",
+  "name": "Ciena",
+  "address": "0x89a9F7114bE6b220fAe645ba0cbB720889867415",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cienon_160x160.png"
+ },
+ {
+  "symbol": "FN",
+  "name": "Fabrinet",
+  "address": "0xA1DaaB37dA2a29A1eC721922b55962eB8B481001",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fnon_160x160.png"
+ },
+ {
+  "symbol": "ARQQ",
+  "name": "Arqit Quantum",
+  "address": "0x1161989389A991532dCE453D04d6346C2581c907",
+  "logo": "https://cdn.ondo.finance/tokens/logos/arqqon_160x160.png"
+ },
+ {
+  "symbol": "ALAB",
+  "name": "Astera Labs",
+  "address": "0x573e11CC667A8E5BE0c7Af2410403371088D3d0D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/alabon_160x160.png"
+ },
+ {
+  "symbol": "CRDO",
+  "name": "Credo Technology Group Holding",
+  "address": "0xf157481bEBd0C0686780fd0F61806C900A6137e8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/crdoon_160x160.png"
+ },
+ {
+  "symbol": "MTSI",
+  "name": "MACOM Technology Solutions Holdings",
+  "address": "0x1dCd320C5d7b84CD407437c58d56CbbDd0D9d8f3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mtsion_160x160.png"
+ },
+ {
+  "symbol": "LWLG",
+  "name": "Lightwave Logic",
+  "address": "0x8aC67002282EeA816aFA0160d22a8d27f05BA07B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lwlgon_160x160.png"
+ },
+ {
+  "symbol": "PENG",
+  "name": "Penguin Solutions",
+  "address": "0x2144d620E3471441b12Bf256E01a09EAA5ea7F12",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pengon_160x160.png"
+ },
+ {
+  "symbol": "FCEL",
+  "name": "FuelCell Energy",
+  "address": "0x47Bfe4921Bd74C66c6B0C35C517aBdFB5E3BAFb3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fcelon_160x160.png"
+ },
+ {
+  "symbol": "VPG",
+  "name": "Vishay Precision Group",
+  "address": "0xAd8920aFa9d158F5eBAb77c9FfcAD650D72e473D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vpgon_160x160.png"
+ },
+ {
+  "symbol": "LPTH",
+  "name": "LightPath Technologies",
+  "address": "0x6AD19E0A57Cfea0bC521A12C6c82372852842933",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lpthon_160x160.png"
+ },
+ {
+  "symbol": "ROK",
+  "name": "Rockwell Automation",
+  "address": "0x95F7423c51Eab71cBD00ca855B0B2B2153F14184",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rokon_160x160.png"
+ },
+ {
+  "symbol": "MBLY",
+  "name": "Mobileye Global",
+  "address": "0xCC977B493f52B4b6B6a0c3594530f2BaEe565E96",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mblyon_160x160.png"
+ },
+ {
+  "symbol": "AUR",
+  "name": "Aurora Innovation",
+  "address": "0x66a1409FE303d00209202933e3d31eE43AaAB39d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/auron_160x160.png"
+ },
+ {
+  "symbol": "CLS",
+  "name": "Celestica",
+  "address": "0x7b695132b165cb6703F0212bBB1e91A782526156",
+  "logo": "https://cdn.ondo.finance/tokens/logos/clson_160x160.png"
+ },
+ {
+  "symbol": "KOPN",
+  "name": "Kopin",
+  "address": "0xED5615c5280E897241b9e4f019562A581cD49390",
+  "logo": "https://cdn.ondo.finance/tokens/logos/kopnon_160x160.png"
+ },
+ {
+  "symbol": "GNRC",
+  "name": "Generac Holdings",
+  "address": "0x237c9F794EDAaA0071cDF64a41c25EB76771754b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gnrcon_160x160.png"
+ },
+ {
+  "symbol": "TT",
+  "name": "Trane Technologies",
+  "address": "0x0Afa28A7Ac4E44b1F771515c200F4d67B1f5e8d0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tton_160x160.png"
+ },
+ {
+  "symbol": "VCX",
+  "name": "Fundrise Innovation Fund",
+  "address": "0xC8206bB42EC019f7E7Ea060ED887E9F5bB53cBB0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vcxon_160x160.png"
+ },
+ {
+  "symbol": "GFS",
+  "name": "GlobalFoundries",
+  "address": "0xAff6b836d3eBd29aEb0C8b840Add04EF79d79678",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gfson_160x160.png"
+ },
+ {
+  "symbol": "UUUU",
+  "name": "Energy Fuels",
+  "address": "0xD2C06fef2ca2375a9C7ceB4AbcA9DBc2aB6aF981",
+  "logo": "https://cdn.ondo.finance/tokens/logos/uuuuon_160x160.png"
+ },
+ {
+  "symbol": "PWR",
+  "name": "Quanta Services",
+  "address": "0x2418c2e1aE3B8D767594b3974D32610743f88155",
+  "logo": "https://cdn.ondo.finance/tokens/logos/pwron_160x160.png"
+ },
+ {
+  "symbol": "CORZ",
+  "name": "Core Scientific",
+  "address": "0x25eD86472cf3012607DC6576c58e6432968255C2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/corzon_160x160.png"
+ },
+ {
+  "symbol": "HUT",
+  "name": "Hut 8",
+  "address": "0x3A82f1C847cc55e52e597fD81c63a812C6722541",
+  "logo": "https://cdn.ondo.finance/tokens/logos/huton_160x160.png"
+ },
+ {
+  "symbol": "VICR",
+  "name": "Vicor",
+  "address": "0xa59469D91563CaeedDd2ffC731f41215E7b691ef",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vicron_160x160.png"
+ },
+ {
+  "symbol": "APH",
+  "name": "Amphenol",
+  "address": "0x70AfC3a600f843d2018dF16B0b316E4BC9c603E9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aphon_160x160.png"
+ },
+ {
+  "symbol": "POWL",
+  "name": "Powell Industries",
+  "address": "0xD381aec27DAAcCC87F102FF4Ad6652F8b5F20bA0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/powlon_160x160.png"
+ },
+ {
+  "symbol": "CLF",
+  "name": "Cleveland-Cliffs",
+  "address": "0xaC38a6608868e2f487d7993EA7339C69e5AB077b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/clfon_160x160.png"
+ },
+ {
+  "symbol": "CCJ",
+  "name": "Cameco",
+  "address": "0xa75F08b9a91439DAac9cc7072857cC0a98Cf527A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ccjon_160x160.png"
+ },
+ {
+  "symbol": "NVTS",
+  "name": "Navitas Semiconductor",
+  "address": "0xB56B7C2F9988448790B0F78697F405aB5e8597E6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nvtson_160x160.png"
+ },
+ {
+  "symbol": "BRLN",
+  "name": "iShares Floating Rate Loan Active ETF",
+  "address": "0xD41829Dec8b51119176Ee0a6b73BC8B2718546A9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/brlnon_160x160.png"
+ },
+ {
+  "symbol": "IGEB",
+  "name": "iShares Investment Grade Systematic Bond ETF",
+  "address": "0x9e609E96B688927aa49Dcd9758E2081f0c48ccAB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/igebon_160x160.png"
+ },
+ {
+  "symbol": "QLTA",
+  "name": "iShares Aaa - A Rated Corporate Bond ETF",
+  "address": "0xBC34D36B70E5A256F3D16F9cA9D3ca3838f6cC4F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/qltaon_160x160.png"
+ },
+ {
+  "symbol": "BRHY",
+  "name": "iShares High Yield Active ETF",
+  "address": "0x6860a2f969A8133A23421ddce21397995139D7e8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/brhyon_160x160.png"
+ },
+ {
+  "symbol": "BLCR",
+  "name": "iShares Large Cap Core Active ETF",
+  "address": "0x398aE5B33505f121C359f22B300FbcFa81DB79AE",
+  "logo": "https://cdn.ondo.finance/tokens/logos/blcron_160x160.png"
+ },
+ {
+  "symbol": "INRO",
+  "name": "iShares US Industry Rotation Active ETF",
+  "address": "0x790cFb394B1f399a3543Ba1F835DdE114A387eeb",
+  "logo": "https://cdn.ondo.finance/tokens/logos/inroon_160x160.png"
+ },
+ {
+  "symbol": "DYNF",
+  "name": "iShares US Equity Factor Rotation Active ETF",
+  "address": "0x96A1b43C8146E6D1f6e66B226A3c520CbE3d8a50",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dynfon_160x160.png"
+ },
+ {
+  "symbol": "BAI",
+  "name": "iShares A.I. Innovation and Tech Active ETF",
+  "address": "0x2659Dd96deF34ceD3679901E5500779BE297fE5a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/baion_160x160.png"
+ },
+ {
+  "symbol": "CORO",
+  "name": "iShares International Country Rotation Active ETF",
+  "address": "0x23def658ea0B4081161d9AB8fDfEef5345bcaFBD",
+  "logo": "https://cdn.ondo.finance/tokens/logos/coroon_160x160.png"
+ },
+ {
+  "symbol": "BRTR",
+  "name": "iShares Total Return Active ETF",
+  "address": "0x463196CC72cBad2D1AC1896CDE0766bfBBd64443",
+  "logo": "https://cdn.ondo.finance/tokens/logos/brtron_160x160.png"
+ },
+ {
+  "symbol": "IALT",
+  "name": "iShares Systematic Alternatives Active ETF",
+  "address": "0x879Fc0D8DFdb13b4aF3513d9838f82c4Df8F57E8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ialton_160x160.png"
+ },
+ {
+  "symbol": "OII",
+  "name": "Oceaneering International",
+  "address": "0x4321366277d4a6E170F1f28148C93E8c47636c14",
+  "logo": "https://cdn.ondo.finance/tokens/logos/oiion_160x160.png"
+ },
+ {
+  "symbol": "IRDM",
+  "name": "Iridium Communications",
+  "address": "0x3cE678692a60Fb5F31963b05CB158F0cE0Ff1736",
+  "logo": "https://cdn.ondo.finance/tokens/logos/irdmon_160x160.png"
+ },
+ {
+  "symbol": "DRS",
+  "name": "Leonardo DRS",
+  "address": "0x2A0A317660F497d4c4836d1ef5fAF5970e69437b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/drson_160x160.png"
+ },
+ {
+  "symbol": "HII",
+  "name": "Huntington Ingalls Industries",
+  "address": "0x4Dc8dCeE22a56fEECa930dfF45581aa9A14D5E05",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hiion_160x160.png"
+ },
+ {
+  "symbol": "GD",
+  "name": "General Dynamics",
+  "address": "0x5d1a9d8aa362a6424b65Fcb601e52FefcE5b4EFA",
+  "logo": "https://cdn.ondo.finance/tokens/logos/gdon_160x160.png"
+ },
+ {
+  "symbol": "VDE",
+  "name": "Vanguard Energy ETF",
+  "address": "0x9e23662f540C6bc117AdF91230730D9B2FDF5643",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vdeon_160x160.png"
+ },
+ {
+  "symbol": "URNM",
+  "name": "Sprott Uranium Miners ETF",
+  "address": "0xCa626a74420aAaf285987Da23d829f9159Ab867c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/urnmon_160x160.png"
+ },
+ {
+  "symbol": "CPER",
+  "name": "US Copper Index Fund",
+  "address": "0x0888EDfeC4C0A66FCE074796CF4F6509c00f6c49",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cperon_160x160.png"
+ },
+ {
+  "symbol": "AG",
+  "name": "First Majestic Silver",
+  "address": "0xa2a97e3d6140e8ccD058f3b84230F3E1a349b1a3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/agon_160x160.png"
+ },
+ {
+  "symbol": "SLB",
+  "name": "SLB",
+  "address": "0xfaDdE620010736a5074a4269894Cb52B0a9a91DE",
+  "logo": "https://cdn.ondo.finance/tokens/logos/slbon_160x160.png"
+ },
+ {
+  "symbol": "HAL",
+  "name": "Halliburton",
+  "address": "0x7A18bB5FD6Ba6343180AfDCf6Dc406eF17F7fC04",
+  "logo": "https://cdn.ondo.finance/tokens/logos/halon_160x160.png"
+ },
+ {
+  "symbol": "QTUM",
+  "name": "Defiance Quantum ETF",
+  "address": "0x467C7cF9AF95765C1Bd6542FfD516BF9603A19b9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/qtumon_160x160.png"
+ },
+ {
+  "symbol": "SWKS",
+  "name": "Skyworks Solutions",
+  "address": "0x7Bd821eAad82cb92C1eA64DaC1f3bB2E787E959A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/swkson_160x160.png"
+ },
+ {
+  "symbol": "UMC",
+  "name": "United Microelectronics",
+  "address": "0x318ddd4d03d84A40cf44772385A0CFB3D4394049",
+  "logo": "https://cdn.ondo.finance/tokens/logos/umcon_160x160.png"
+ },
+ {
+  "symbol": "JBL",
+  "name": "Jabil",
+  "address": "0x8D941EbB4921f8d43CFA65233B14A547f96559fc",
+  "logo": "https://cdn.ondo.finance/tokens/logos/jblon_160x160.png"
+ },
+ {
+  "symbol": "FLEX",
+  "name": "Flex",
+  "address": "0x102138be022f8D142bcB817F7264921d65209608",
+  "logo": "https://cdn.ondo.finance/tokens/logos/flexon_160x160.png"
+ },
+ {
+  "symbol": "SOXQ",
+  "name": "Invesco PHLX Semiconductor ETF",
+  "address": "0x15688f10470dFdDCb4E2d60CD2ACfd3eC418317a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/soxqon_160x160.png"
+ },
+ {
+  "symbol": "SOXL",
+  "name": "Direxion Daily Semi Bull 3X ETF",
+  "address": "0xb943c8a0d77b656Daf5244Da060D647Fd9152289",
+  "logo": "https://cdn.ondo.finance/tokens/logos/soxlon_160x160.png"
+ },
+ {
+  "symbol": "SOXS",
+  "name": "Direxion Daily Semi Bear 3X ETF",
+  "address": "0x335DD4112704f108b5Ddd8F8a44Bd9ed68522a80",
+  "logo": "https://cdn.ondo.finance/tokens/logos/soxson_160x160.png"
+ },
+ {
+  "symbol": "UCTT",
+  "name": "Ultra Clean Holdings",
+  "address": "0xB78ccbcd9DCE42D4fa5fdC835CB6a1aa1095a3b5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/uctton_160x160.png"
+ },
+ {
+  "symbol": "ACLS",
+  "name": "Axcelis Technologies",
+  "address": "0xF2e14fCE9259C8A7903c4be5326058aE2D004FC7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aclson_160x160.png"
+ },
+ {
+  "symbol": "COHU",
+  "name": "Cohu",
+  "address": "0x58cE0De0CED164f2Aeab5FCf81D67f3c61CB562C",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cohuon_160x160.png"
+ },
+ {
+  "symbol": "KEYS",
+  "name": "Keysight Technologies",
+  "address": "0x3de956D959726C448649354C6fBCa92B82dC5Ed7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/keyson_160x160.png"
+ },
+ {
+  "symbol": "IGV",
+  "name": "iShares Expanded Tech-Software ETF",
+  "address": "0xA046C2F0A1Ac0a0E8829eFc12163ae892CEAfAc2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/igvon_160x160.png"
+ },
+ {
+  "symbol": "VRSN",
+  "name": "VeriSign",
+  "address": "0x37fF203Ac221313B620d047eddD7bD6F68d656a6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vrsnon_160x160.png"
+ },
+ {
+  "symbol": "VSH",
+  "name": "Vishay Intertechnology",
+  "address": "0x821aEf7d0F4347bB9EA6f293a98b19d823EEF0C5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/vshon_160x160.png"
+ },
+ {
+  "symbol": "MEI",
+  "name": "Methode Electronics",
+  "address": "0x89C37104aFcee9a72187E05D960a1e09763a126e",
+  "logo": "https://cdn.ondo.finance/tokens/logos/meion_160x160.png"
+ },
+ {
+  "symbol": "RMBS",
+  "name": "Rambus",
+  "address": "0x49ccB157c77AFE5F264C35f0e9178a98D77815Ab",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rmbson_160x160.png"
+ },
+ {
+  "symbol": "AIP",
+  "name": "Arteris",
+  "address": "0xaE922B6cc2371B6Dce592A82Fac15ef890a7D467",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aipon_160x160.png"
+ },
+ {
+  "symbol": "EXTR",
+  "name": "Extreme Networks",
+  "address": "0x1EadA1306DF72A5607827416c1A1307d7056dFFf",
+  "logo": "https://cdn.ondo.finance/tokens/logos/extron_160x160.png"
+ },
+ {
+  "symbol": "WYFI",
+  "name": "WhiteFiber",
+  "address": "0xCe128eDcF46B281b7df8880867B74E11B055E8E7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wyfion_160x160.png"
+ },
+ {
+  "symbol": "DGXX",
+  "name": "Digi Power X",
+  "address": "0x09f5a6ee1b46787dd252827E40502c4980a0285d",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dgxxon_160x160.png"
+ },
+ {
+  "symbol": "BTDR",
+  "name": "Bitdeer Technologies",
+  "address": "0x3A562836AFB1026F5D7A6B6dA1125D27fdfeE372",
+  "logo": "https://cdn.ondo.finance/tokens/logos/btdron_160x160.png"
+ },
+ {
+  "symbol": "KEEL",
+  "name": "Keel Infrastructure",
+  "address": "0x5e3cA19c533C8C0381eac5319624596557C279ED",
+  "logo": "https://cdn.ondo.finance/tokens/logos/keelon_160x160.png"
+ },
+ {
+  "symbol": "HIVE",
+  "name": "HIVE Digital Technologies",
+  "address": "0x3F19A16A401a6AF05150479Ccb76EF2Fb57B0dF3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hiveon_160x160.png"
+ },
+ {
+  "symbol": "TTMI",
+  "name": "TTM Technologies",
+  "address": "0xF400b05AD5A791c65Acc3f905E5aDe5F1B653c8c",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ttmion_160x160.png"
+ },
+ {
+  "symbol": "PRIM",
+  "name": "Primoris Services",
+  "address": "0xD60b0276640a693ece55660afAC0383ca6433882",
+  "logo": "https://cdn.ondo.finance/tokens/logos/primon_160x160.png"
+ },
+ {
+  "symbol": "LECO",
+  "name": "Lincoln Electric",
+  "address": "0x43807bf4ce06F4fbb4FA8DEac37BF274AEa324Da",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lecoon_160x160.png"
+ },
+ {
+  "symbol": "AME",
+  "name": "AMETEK",
+  "address": "0x7a5bD36047A9D15C90FA79b0654De8dd9d6eBbB1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ameon_160x160.png"
+ },
+ {
+  "symbol": "FPS",
+  "name": "Forgent Power Solutions",
+  "address": "0xd8dAFFd168651470cd5397A5D670DD5F8E4b02f5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fpson_160x160.png"
+ },
+ {
+  "symbol": "WCC",
+  "name": "WESCO International",
+  "address": "0x82436bAE31AE373258bA567f32087eeFc32189F2",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wccon_160x160.png"
+ },
+ {
+  "symbol": "BWET",
+  "name": "Breakwave Tanker Shipping ETF",
+  "address": "0x472F46C5D7409C82234701EFf7D4DDA4c28B5a93",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bweton_160x160.png"
+ },
+ {
+  "symbol": "STNG",
+  "name": "Scorpio Tankers",
+  "address": "0x4b1c9087a6fe265A36FBf2C591B0986fE1115F50",
+  "logo": "https://cdn.ondo.finance/tokens/logos/stngon_160x160.png"
+ },
+ {
+  "symbol": "TNK",
+  "name": "Teekay Tankers",
+  "address": "0x2BBF5ab85f9ceb595dD785Db15CC9f2931c6EA64",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tnkon_160x160.png"
+ },
+ {
+  "symbol": "INSW",
+  "name": "International Seaways",
+  "address": "0xE3316F5372559768E14Bc7FfE983891A742987E7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/inswon_160x160.png"
+ },
+ {
+  "symbol": "TEN",
+  "name": "Tsakos Energy Navigation",
+  "address": "0x686F8264625fe4E51F520Db856003A4dD52A49fF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/tenon_160x160.png"
+ },
+ {
+  "symbol": "NAT",
+  "name": "Nordic American Tankers",
+  "address": "0x33F3df3cEA2A8c4828e88f30Be932850cf749739",
+  "logo": "https://cdn.ondo.finance/tokens/logos/naton_160x160.png"
+ },
+ {
+  "symbol": "ECO",
+  "name": "Okeanis Eco Tankers",
+  "address": "0x660ab35bE0f102A1d4d4B60A96Ac3abfd345e038",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ecoon_160x160.png"
+ },
+ {
+  "symbol": "WLK",
+  "name": "Westlake",
+  "address": "0xb3D1a5F9bF92F18da643F2Ada2f2CdfDAE67E9d1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wlkon_160x160.png"
+ },
+ {
+  "symbol": "NUE",
+  "name": "Nucor",
+  "address": "0x2155f5344BA7763f80420dE617Af41E56De0552b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nueon_160x160.png"
+ },
+ {
+  "symbol": "STLD",
+  "name": "Steel Dynamics",
+  "address": "0x90EAa91Af0B4559F1F270258Bb5cDDFafbb62da9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/stldon_160x160.png"
+ },
+ {
+  "symbol": "LSCC",
+  "name": "Lattice Semiconductor",
+  "address": "0x80F03ABCb2BD85237740dD69f87d2F5De3909012",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lsccon_160x160.png"
+ },
+ {
+  "symbol": "CEVA",
+  "name": "CEVA",
+  "address": "0x8B68b3D3173c406D2C5F4f2107D54E6562A23120",
+  "logo": "https://cdn.ondo.finance/tokens/logos/cevaon_160x160.png"
+ },
+ {
+  "symbol": "EMR",
+  "name": "Emerson Electric",
+  "address": "0x60B273bDf00a9A52238Ca706257f61efc55bDeE0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/emron_160x160.png"
+ },
+ {
+  "symbol": "SYM",
+  "name": "Symbotic",
+  "address": "0xc79Fc7aF952c8B41c6b7b7657dd24F44f7C10F2A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/symon_160x160.png"
+ },
+ {
+  "symbol": "TASK",
+  "name": "TaskUs",
+  "address": "0xDB69bEcc323fEc440cA8eb0C3564802E77cE2827",
+  "logo": "https://cdn.ondo.finance/tokens/logos/taskon_160x160.png"
+ },
+ {
+  "symbol": "INOD",
+  "name": "Innodata",
+  "address": "0x517A25e696421C88218B43cbb7EA0f873B6973A6",
+  "logo": "https://cdn.ondo.finance/tokens/logos/inodon_160x160.png"
+ },
+ {
+  "symbol": "HSAI",
+  "name": "Hesai Group",
+  "address": "0x847ef23A3F99aF79A185ce033e1664165b846eEa",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hsaion_160x160.png"
+ },
+ {
+  "symbol": "UAMY",
+  "name": "United States Antimony",
+  "address": "0xf8919fe7D586b11D0A900E987c4A41bC6c3195F5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/uamyon_160x160.png"
+ },
+ {
+  "symbol": "ALOY",
+  "name": "REalloys",
+  "address": "0x941e3a7A6fC97B094C63a0348367cf90D93Ff090",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aloyon_160x160.png"
+ },
+ {
+  "symbol": "ACMR",
+  "name": "ACM Research",
+  "address": "0xC5EFD0c3a8fF6D9816DA7B56625aB4C398Eb9e08",
+  "logo": "https://cdn.ondo.finance/tokens/logos/acmron_160x160.png"
+ },
+ {
+  "symbol": "NVMI",
+  "name": "Nova",
+  "address": "0x8a5f83A4b3AD2B9604F53c4dDf8DcE1329f9d433",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nvmion_160x160.png"
+ },
+ {
+  "symbol": "AMKR",
+  "name": "Amkor Technology",
+  "address": "0xb84e150A1d18380cFeEeBCdE8756368dD489A1A3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/amkron_160x160.png"
+ },
+ {
+  "symbol": "AAON",
+  "name": "AAON",
+  "address": "0x0B61036b5182A29A228d8eD9e647a16f62baD1bC",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aaonon_160x160.png"
+ },
+ {
+  "symbol": "HLIT",
+  "name": "Harmonic",
+  "address": "0xfF6f45B2D761CDE4dAb7F5d7A1A5f691F52F3bC3",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hliton_160x160.png"
+ },
+ {
+  "symbol": "DRAM",
+  "name": "Roundhill Memory ETF",
+  "address": "0x087b5761b161429013d41eA54cd2fb6022A21564",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dramon_160x160.png"
+ },
+ {
+  "symbol": "ARGT",
+  "name": "Global X MSCI Argentina ETF",
+  "address": "0x2b08f1c28Cb1EdE3b11D397929F00215fA97ecFA",
+  "logo": "https://cdn.ondo.finance/tokens/logos/argton_160x160.png"
+ },
+ {
+  "symbol": "PURR",
+  "name": "Hyperliquid Strategies",
+  "address": "0x89CC700F308a4C59889fBF3286216554C53B0601",
+  "logo": "https://cdn.ondo.finance/tokens/logos/purron_160x160.png"
+ },
+ {
+  "symbol": "SHLD",
+  "name": "Global X Defense Tech ETF",
+  "address": "0xe5ca1585c6053EE891027fD0A2548cB3B27D7f01",
+  "logo": "https://cdn.ondo.finance/tokens/logos/shldon_160x160.png"
+ },
+ {
+  "symbol": "BOTZ",
+  "name": "Global X Robotics & Artificial Intelligence ETF",
+  "address": "0xb42f5597EAdd424de67b46Fe5d1EC4b61367A4e5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/botzon_160x160.png"
+ },
+ {
+  "symbol": "LIT",
+  "name": "Global X Lithium & Battery Tech ETF",
+  "address": "0xfd7778D5d4e804b5B512471Df36d60C465199A52",
+  "logo": "https://cdn.ondo.finance/tokens/logos/liton_160x160.png"
+ },
+ {
+  "symbol": "DTCR",
+  "name": "Global X Data Center & Digital Infrastructure ETF",
+  "address": "0xEc4C1944682B8c7ba6c825e9A8B2B32Cb5EcacE5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/dtcron_160x160.png"
+ },
+ {
+  "symbol": "ORBX",
+  "name": "Global X Space Tech ETF",
+  "address": "0x2bC97B1c5F83F080798ee9E38Da5FBF621454FCf",
+  "logo": "https://cdn.ondo.finance/tokens/logos/orbxon_160x160.png"
+ },
+ {
+  "symbol": "EUHY",
+  "name": "iShares Euro High Yield Corporate Bond USD Hedged ETF",
+  "address": "0x93eb8376ec73dD07F46ba7ae1EE9b0bbD937Ad93",
+  "logo": "https://cdn.ondo.finance/tokens/logos/euhyon_160x160.png"
+ },
+ {
+  "symbol": "LEMB",
+  "name": "iShares J.P. Morgan EM Local Currency Bond ETF",
+  "address": "0x653156b9a46E21906Dddc82414871bBDB0261319",
+  "logo": "https://cdn.ondo.finance/tokens/logos/lembon_160x160.png"
+ },
+ {
+  "symbol": "IDEF",
+  "name": "iShares Defense Industrials Active ETF",
+  "address": "0x5Fb339393773414039295ea97A92614fed85D556",
+  "logo": "https://cdn.ondo.finance/tokens/logos/idefon_160x160.png"
+ },
+ {
+  "symbol": "GGOV",
+  "name": "iShares Global Government Bond USD Hedged Active ETF",
+  "address": "0x8Dd51E233E2344498F876c231a3Bd962E9750a6C",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ggovon_160x160.png"
+ },
+ {
+  "symbol": "QYLD",
+  "name": "Global X NASDAQ 100 Covered Call ETF",
+  "address": "0x64E023411215C3b75b9F339B7B77F179cd04C527",
+  "logo": "https://cdn.ondo.finance/tokens/logos/qyldon_160x160.png"
+ },
+ {
+  "symbol": "SIL",
+  "name": "Global X Silver Miners ETF",
+  "address": "0x6A4c1B7aA18638fac4C8e0d1961405E27C25baf1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/silon_160x160.png"
+ },
+ {
+  "symbol": "AIQ",
+  "name": "Global X Artificial Intelligence & Technology ETF",
+  "address": "0x333932F15E6E14f4a630163D3224548a721DdfA4",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aiqon_160x160.png"
+ },
+ {
+  "symbol": "BKCH",
+  "name": "Global X Blockchain ETF",
+  "address": "0x2291E5361F4ef7bB0d6703377bF497bFe4325152",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bkchon_160x160.png"
+ },
+ {
+  "symbol": "EFV",
+  "name": "iShares MSCI EAFE Value ETF",
+  "address": "0x40375E3Dd70232eaF264706e5662b90A079e3D31",
+  "logo": "https://cdn.ondo.finance/tokens/logos/efvon_160x160.png"
+ },
+ {
+  "symbol": "IJS",
+  "name": "iShares S&P Small-Cap 600 Value ETF",
+  "address": "0x9609f804FD90440Dd3F4AfA1E0a4D57DFd580Ce8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ijson_160x160.png"
+ },
+ {
+  "symbol": "IYW",
+  "name": "iShares US Technology ETF",
+  "address": "0xbEeEF4361F6603eDAceF5205b343C6bb6473A099",
+  "logo": "https://cdn.ondo.finance/tokens/logos/iywon_160x160.png"
+ },
+ {
+  "symbol": "XYLD",
+  "name": "Global X S&P 500 Covered Call ETF",
+  "address": "0x1FE12ABDF560C753aCbC63533519d74801E04958",
+  "logo": "https://cdn.ondo.finance/tokens/logos/xyldon_160x160.png"
+ },
+ {
+  "symbol": "BIL",
+  "name": "SPDR Bloomberg 1-3 Month T-Bill ETF",
+  "address": "0x03f09E2EF6e64D804a5579E21E7b519db174cf54",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bilon_160x160.png"
+ },
+ {
+  "symbol": "IEI",
+  "name": "iShares 3-7 Year Treasury Bond ETF",
+  "address": "0x4E07B55E62f443859706E03aeA0b3fe3a1bfEA8B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ieion_160x160.png"
+ },
+ {
+  "symbol": "YEAR",
+  "name": "AB Ultra Short Income ETF",
+  "address": "0x4277d20430e901092E259bA9CF7164C37077aAF1",
+  "logo": "https://cdn.ondo.finance/tokens/logos/yearon_160x160.png"
+ },
+ {
+  "symbol": "SATA",
+  "name": "Strive Preferred",
+  "address": "0x732823512Ba98D1BCDE471ca023ee2A0C9f117b7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sataon_160x160.png"
+ },
+ {
+  "symbol": "SPCX",
+  "name": "SpaceX",
+  "address": "0xd0a58BC9D88D3FF48C0294Cb7e45937d0E41A928",
+  "logo": "https://cdn.ondo.finance/tokens/logos/spcxon_160x160.png"
+ },
+ {
+  "symbol": "SKHY",
+  "name": "SK Hynix",
+  "address": "0x4268F2Bfb23A7496504AA5eD1Ee325248586299F",
+  "logo": "https://cdn.ondo.finance/tokens/logos/skhyon_160x160.png"
+ },
+ {
+  "symbol": "SYSB",
+  "name": "iShares Systematic Bond ETF",
+  "address": "0xeBe1408A7cce4f38dE15467e5139C3D82E4641F8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/sysbon_160x160.png"
+ },
+ {
+  "symbol": "SECU",
+  "name": "iShares Securitized Income Active ETF",
+  "address": "0xB0D7D4b65A654d43F91272Bb94E011Ce6812A2eF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/secuon_160x160.png"
+ },
+ {
+  "symbol": "HYGW",
+  "name": "iShares High Yield Corporate Bond BuyWrite Strategy ETF",
+  "address": "0x85b53A9344884ae428E0E15f05A1819D280D4bE7",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hygwon_160x160.png"
+ },
+ {
+  "symbol": "HYDB",
+  "name": "iShares High Yield Systematic Bond ETF",
+  "address": "0x97B2FD5fC2F3e0dfD72D45734e360961528B6c63",
+  "logo": "https://cdn.ondo.finance/tokens/logos/hydbon_160x160.png"
+ },
+ {
+  "symbol": "USHY",
+  "name": "iShares Broad USD High Yield Corporate Bond ETF",
+  "address": "0xc992e5f8dA1b99cB941B0a259bE9014CFfE89Ccf",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ushyon_160x160.png"
+ },
+ {
+  "symbol": "NEAR",
+  "name": "iShares Short Duration Bond Active ETF",
+  "address": "0x031d85943ba7ca0304323195e7086a76c35366fB",
+  "logo": "https://cdn.ondo.finance/tokens/logos/nearon_160x160.png"
+ },
+ {
+  "symbol": "GOOG",
+  "name": "Alphabet Inc. Class C",
+  "address": "0x817f1f6780F99BCaAc394A59CB0261962df5Da8b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/googon_160x160.png"
+ },
+ {
+  "symbol": "RXRX",
+  "name": "Recursion Pharmaceuticals",
+  "address": "0xCB6D74afF24AFc94514727eE0FCDA6bb6B64f3F9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/rxrxon_160x160.png"
+ },
+ {
+  "symbol": "HTZ",
+  "name": "Hertz Global Holdings",
+  "address": "0xB18C6A83490DDDbc9A83b011173b5B2Fb5dC1272",
+  "logo": "https://cdn.ondo.finance/tokens/logos/htzon_160x160.png"
+ },
+ {
+  "symbol": "WEN",
+  "name": "Wendy's",
+  "address": "0x79ed7f4d9668E8e7AaadD12A711d19064840B9A5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/wenon_160x160.png"
+ },
+ {
+  "symbol": "AI",
+  "name": "C3.ai",
+  "address": "0xBb8c10f7E828E3279df8CC3397A5212F845C509b",
+  "logo": "https://cdn.ondo.finance/tokens/logos/aion_160x160.png"
+ },
+ {
+  "symbol": "MAG7X",
+  "name": "Ondo Magnificent 7 and Crypto Portfolio",
+  "address": "0x50436eC45316A98E72b03Ead5752E8543f11ec09",
+  "logo": "https://cdn.ondo.finance/tokens/logos/mag7xon_160x160.png"
+ },
+ {
+  "symbol": "BRAIN",
+  "name": "Ondo AI Leaders Portfolio",
+  "address": "0x0574e53f8214d0402C8388B4402113a74354d1b0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/brainon_160x160.png"
+ },
+ {
+  "symbol": "YLD5",
+  "name": "Ondo 5 Targeted Income TR Portfolio",
+  "address": "0x0Cfd1030E2431E0fA15D4cc3F3E43076FE93F8f9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/yld5on_160x160.png"
+ },
+ {
+  "symbol": "YLD8",
+  "name": "Ondo 8 Targeted Income TR Portfolio",
+  "address": "0x2f20d5dfbAFfa3e6351E06B8b18059747CD7ee72",
+  "logo": "https://cdn.ondo.finance/tokens/logos/yld8on_160x160.png"
+ },
+ {
+  "symbol": "BLKHI",
+  "name": "Ondo High Income Powered by BlackRock",
+  "address": "0xf78155dC15B838b7577002bc53bBe1041cA48622",
+  "logo": "https://cdn.ondo.finance/tokens/logos/blkhion_160x160.png"
+ },
+ {
+  "symbol": "BLKDIG",
+  "name": "Ondo Diversified Growth Powered by BlackRock",
+  "address": "0xe658C62195f32bc53226e7E2642e3D76B4382FB8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/blkdigon_160x160.png"
+ },
+ {
+  "symbol": "BLKGRW",
+  "name": "Ondo High Growth Powered by BlackRock",
+  "address": "0xE4Bd77247671746CaA3119E9FEAA146F8a4EE237",
+  "logo": "https://cdn.ondo.finance/tokens/logos/blkgrwon_160x160.png"
+ },
+ {
+  "symbol": "ZJAN",
+  "name": "Innovator ZJAN ETF",
+  "address": "0x7b5D01D315485280e6C4FE620405fB9c2E226a33",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zjanon_160x160.png"
+ },
+ {
+  "symbol": "ZFEB",
+  "name": "Innovator ZFEB ETF",
+  "address": "0x6E2BE4514B705c9faD357E6E556c67C710190bb9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zfebon_160x160.png"
+ },
+ {
+  "symbol": "ZMAR",
+  "name": "Innovator ZMAR ETF",
+  "address": "0xc83075d19dfBA5FB16DfCC7e1901127797B41804",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zmaron_160x160.png"
+ },
+ {
+  "symbol": "ZAPR",
+  "name": "Innovator ZAPR ETF",
+  "address": "0x7c2494b59500aeb76EB942579a0f2c080da4bDa0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zapron_160x160.png"
+ },
+ {
+  "symbol": "ZMAY",
+  "name": "Innovator ZMAY ETF",
+  "address": "0xB41d89c61Aa53097184E2f47aBCB23Cc15aC266e",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zmayon_160x160.png"
+ },
+ {
+  "symbol": "ZJUN",
+  "name": "Innovator ZJUN ETF",
+  "address": "0xC5337e92BB8ec00722985F85287C928961Bd82df",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zjunon_160x160.png"
+ },
+ {
+  "symbol": "ZJUL",
+  "name": "Innovator ZJUL ETF",
+  "address": "0x16b384878990f94Fe3A6A18E5E46a5Eff1A50A08",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zjulon_160x160.png"
+ },
+ {
+  "symbol": "ZAUG",
+  "name": "Innovator ZAUG ETF",
+  "address": "0x11b664414291512f3b13C7127768bA16fBEa35a5",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zaugon_160x160.png"
+ },
+ {
+  "symbol": "ZSEP",
+  "name": "Innovator ZSEP ETF",
+  "address": "0x2c4846bB54b2D232D89F9ce763005F0861c72921",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zsepon_160x160.png"
+ },
+ {
+  "symbol": "ZOCT",
+  "name": "Innovator ZOCT ETF",
+  "address": "0x4F1a7E696E2550FFFd3C241FfAFa3cfbe603078a",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zocton_160x160.png"
+ },
+ {
+  "symbol": "ZNOV",
+  "name": "Innovator ZNOV ETF",
+  "address": "0xb041e45025eF1d3d149F37B984191Faf9AF55Dea",
+  "logo": "https://cdn.ondo.finance/tokens/logos/znovon_160x160.png"
+ },
+ {
+  "symbol": "ZDEK",
+  "name": "Innovator ZDEK ETF",
+  "address": "0xB5f44eb9e3f97254fE9Fe4Bbb20A32d683fdC529",
+  "logo": "https://cdn.ondo.finance/tokens/logos/zdekon_160x160.png"
+ },
+ {
+  "symbol": "TWST",
+  "name": "Twist Bioscience",
+  "address": "0x820f09C2EBe7852E14a1310008BF7aF4d29d4F09",
+  "logo": "https://cdn.ondo.finance/tokens/logos/twston_160x160.png"
+ },
+ {
+  "symbol": "INSM",
+  "name": "Insmed",
+  "address": "0xaC0919D699eE1725d30d5ceD86cfd553C33DC36A",
+  "logo": "https://cdn.ondo.finance/tokens/logos/insmon_160x160.png"
+ },
+ {
+  "symbol": "ERAS",
+  "name": "Erasca",
+  "address": "0x56Bb3F07aB727D9a68c77eB132BCbbF294177222",
+  "logo": "https://cdn.ondo.finance/tokens/logos/erason_160x160.png"
+ },
+ {
+  "symbol": "BNTX",
+  "name": "BioNTech",
+  "address": "0x0f3931104d9ce770fE33b1032bedF32D67273fE0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bntxon_160x160.png"
+ },
+ {
+  "symbol": "PTGX",
+  "name": "Protagonist Therapeutics",
+  "address": "0x6a28d66cD0dB1730c1227465F03848E295a34b21",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ptgxon_160x160.png"
+ },
+ {
+  "symbol": "NTRA",
+  "name": "Natera",
+  "address": "0x452248f839755c7b777bbC0f6Aa49D7F05EB8020",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ntraon_160x160.png"
+ },
+ {
+  "symbol": "BMRN",
+  "name": "BioMarin Pharmaceutical",
+  "address": "0x14315F0Dd6765935EbD9642242aA4F52cB975FEF",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bmrnon_160x160.png"
+ },
+ {
+  "symbol": "ROIV",
+  "name": "Roivant Sciences",
+  "address": "0x71C63cB88cc3538437560CD1F87dAcA82Db0Fc79",
+  "logo": "https://cdn.ondo.finance/tokens/logos/roivon_160x160.png"
+ },
+ {
+  "symbol": "BITA",
+  "name": "iShares Bitcoin Premium Income ETF",
+  "address": "0xa3e7b4Ee9Ae8DFE8c9EB7e4E58FDB042F6D179f9",
+  "logo": "https://cdn.ondo.finance/tokens/logos/bitaon_160x160.png"
+ },
+ {
+  "symbol": "ASST",
+  "name": "Strive",
+  "address": "0x80D672ea969ea634345618312C8ccF4322F0675C",
+  "logo": "https://cdn.ondo.finance/tokens/logos/asston_160x160.png"
+ },
+ {
+  "symbol": "SATS",
+  "name": "Strive SATS Preferred",
+  "address": "0x3A5cC5222ea69bCB47CbEb5dA2427568244A1f69",
+  "logo": "https://cdn.ondo.finance/tokens/logos/satson_160x160.png"
+ },
+ {
+  "symbol": "CAI",
+  "name": "Caris Life Sciences",
+  "address": "0x3f41bCF043a07Ca9DC734f24b0a77C01CBfA0E8D",
+  "logo": "https://cdn.ondo.finance/tokens/logos/caion_160x160.png"
+ },
+ {
+  "symbol": "SPYSHIELD",
+  "name": "Ondo US 500 Capital Shielded Portfolio",
+  "address": "0x5821C1EcbC33341709EF1Dd01FE1A8145BC248A8",
+  "logo": "https://cdn.ondo.finance/tokens/logos/spyshieldon_160x160.png"
+ },
+ {
+  "symbol": "BIG5",
+  "name": "Ondo Big 5 Core Allocation Portfolio",
+  "address": "0xbA4530bf12EE2741154685D857B99FEe2B9b538B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/big5on_160x160.png"
+ },
+ {
+  "symbol": "ANT",
+  "name": "Anthropic",
+  "address": "0x343ccbc9f8409f862008b7abebFFf20ECf935C75",
+  "logo": "https://cdn.ondo.finance/tokens/logos/anton_160x160.png"
+ },
+ {
+  "symbol": "TTWO",
+  "name": "Take-Two Interactive Software",
+  "address": "0xf095607F8aB6F8f813a1F93F70047ec2f0A8bd85",
+  "logo": "https://cdn.ondo.finance/tokens/logos/ttwoon_160x160.png"
+ },
+ {
+  "symbol": "FBEQ",
+  "name": "Franklin US Equity Bitcoin DRIP Index ETF",
+  "address": "0x2429a99b26630F3b71799ECC8d007390CaE95273",
+  "logo": "https://cdn.ondo.finance/tokens/logos/fbeqon_160x160.png"
+ },
+ {
+  "symbol": "USPX",
+  "name": "Franklin US Equity Index ETF",
+  "address": "0x894866bde9335bef347784E66ECB9BF0E942ffC0",
+  "logo": "https://cdn.ondo.finance/tokens/logos/uspxon_160x160.png"
+ },
+ {
+  "symbol": "FLCB",
+  "name": "Franklin US Core Bond ETF",
+  "address": "0xeA62BA54EA274b090C7BdECC3E74910Edb5a7E77",
+  "logo": "https://cdn.ondo.finance/tokens/logos/flcbon_160x160.png"
+ },
+ {
+  "symbol": "FLGV",
+  "name": "Franklin US Treasury Bond ETF",
+  "address": "0xc939B2B442E79C6240a4F7C8b6CF6D71EC31bB2B",
+  "logo": "https://cdn.ondo.finance/tokens/logos/flgvon_160x160.png"
+ }
+]

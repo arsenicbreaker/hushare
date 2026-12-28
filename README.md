@@ -10,7 +10,7 @@ The full documentation is part of the site, at `/docs`. Its text is in `apps/web
 
 1. **Wrap.** Five short screens: who it is for (a name for a gift link, or an `@handle`), the stock, a card, your own part, and a check. The stock, the card and the amount are encrypted.
 2. **Chip in.** Each friend opens the friends link and adds demo dollars. The amount is encrypted in the browser, and the contract adds amounts up without seeing them.
-3. **Open.** The recipient signs with the gift key and we pay the gas. The contract sends one transfer of every stock. Three are encrypted zeros, so an observer cannot tell which one is real.
+3. **Open.** The recipient signs with the gift key and we pay the gas. The contract sends one transfer of each of the four stocks on its shelf. Three are encrypted zeros, so an observer cannot tell which one is real.
 4. **Never opened?** After the deadline, or if the creator cancels, every giver gets back exactly what they put in.
 
 ## What is private
@@ -19,6 +19,7 @@ The full documentation is part of the site, at `/docs`. Its text is in `apps/web
 | --- | --- |
 | One giver's amount | Only that giver |
 | Which stock is inside | The creator, then the recipient |
+| The shelf of four stocks it is from | **Public** |
 | Total before opening | Nobody |
 | Shares received | Only the recipient |
 | Card design and note | People with the gift key. The server stores it encrypted |
@@ -77,7 +78,7 @@ Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chr
 
 ## Status and limits
 
-- Live on BSC testnet since 27 December 2026. Three gifts went through every step with Zama's real network: see [docs/TESTNET.md](docs/TESTNET.md). The automatic tests run on a local chain with Zama's local stack.
+- Live on BSC testnet, deployed again on 28 December 2026 with all 1,752 stocks. A gift went from wrapping to opening with Zama's real network: see [docs/TESTNET.md](docs/TESTNET.md). The automatic tests run on a local chain with Zama's local stack.
 - Accounts live in the browser. A recovery code at `/account` moves one to another browser, and a password encrypts both. Without the code, clearing site data deletes the account. Login with Google or email is optional: set `NEXT_PUBLIC_PRIVY_APP_ID` to an app from [Privy](https://dashboard.privy.io) and add the address of the site to its allowed origins. The account keys come from a signature of the embedded wallet, so the same login opens the same account anywhere.
 - One person can put at most $10,000 of demo dollars in a gift.
 - The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total. Opening and refunding also work without it: the contract lets any wallet pay the gas.

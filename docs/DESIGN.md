@@ -188,7 +188,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Pilihan.** Daftar berkelompok seperti Pengaturan iOS: satu bidang, garis pemisah, dan centang di baris yang dipilih.
 
-**Koin saham.** Koin glossy dengan logo perusahaan berwarna asli, tanpa tulisan. Kode saham dan kata "testnet mock" ada di teks sebelahnya. Semua koin ada di satu file `coins.webp`, supaya server nggak tahu saham mana yang dipilih. Halaman perkenalan dan Help menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).
+**Koin saham.** Koin kaca berwarna dengan logo timbul, satu untuk masing-masing dari 1.752 saham dan reksa dana. Nggak ada tulisan tambahan di koin. Kode saham dan kata "testnet mock" ada di teks sebelahnya. Warnanya diambil dari logo. Empat koin satu rak ada di satu file `coins/<rak>.webp`. Rak memang publik, jadi server nggak tahu saham mana yang dipilih. Cara membuatnya ada di [design/coins](../design/coins/README.md). Halaman perkenalan dan Help menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).
 
 **Ubin tindakan.** Dua ubin di bawah saldo. Yang utama violet.
 

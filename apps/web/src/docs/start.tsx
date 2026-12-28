@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DEMO_DOLLARS, GIFT_CAP } from "@/lib/config";
-import { STOCKS } from "@hushare/shared/deployment";
+import { priceOf, STOCKS } from "@hushare/shared/stocks";
 import { Flow, Note, Out, Table, To, type DocPage } from "./parts";
 
 export const START: DocPage[] = [
@@ -57,7 +57,14 @@ export const START: DocPage[] = [
             Hushare runs on BSC testnet, chain 97. It is a demo, so nothing in it has real value. New accounts get $
             {DEMO_DOLLARS} of demo dollars to play with.
           </p>
-          <Table head={["Mock stock", "Company", "Demo price"]} rows={STOCKS.map(({ symbol, company, price }) => [symbol, company, `$${price}`])} />
+          <p>
+            There are {STOCKS.length.toLocaleString("en-US")} mock stocks and funds, one for each that bStocks, xStocks and Ondo
+            had on BNB Chain on 28 December 2026. A few of them:
+          </p>
+          <Table
+            head={["Mock stock", "Company", "Demo price"]}
+            rows={STOCKS.slice(0, 8).map((stock) => [stock.symbol, stock.company, priceOf(stock)])}
+          />
           <Note title="Not real shares">
             The stocks and dollars are mock tokens. The contracts have been reviewed by the team that wrote them, not by an
             outside auditor. Do not send real money to any address you find here.
@@ -201,7 +208,7 @@ export const START: DocPage[] = [
           rows={[
             ["Most one person can put in a gift", `$${GIFT_CAP.toLocaleString("en-US")}`],
             ["Demo dollars for a new account", `$${DEMO_DOLLARS}`],
-            ["Stocks to choose from", String(STOCKS.length)],
+            ["Stocks to choose from", STOCKS.length.toLocaleString("en-US")],
             ["Longest note on a card", "500 characters"],
             ["Deadlines in the app", "15 minutes, 1 day, 3 days, 1 week or 4 weeks"],
             ["Deadlines the contract accepts", "10 minutes to 30 days"],
