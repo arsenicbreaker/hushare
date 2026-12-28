@@ -82,13 +82,19 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 /* Pages with their own button at the bottom keep the menu away. */
 .flow :is(.tabs, .tabs-blur) { display: none; }
 /* What scrolls under the menu is fully blurred at the bottom of the screen and sharp again above the
-   menu. One element has one blur, so each layer blurs more than the last and ends lower. */
+   menu. One element has one blur, so each layer blurs more than the last and ends lower. A layer is
+   only as high as the part that shows, because phones redraw all of it whenever the bubble moves. */
 .tabs-blur { position: fixed; z-index: 19; inset: auto 0 0; width: 100%; max-width: var(--app); height: calc(132px + var(--tabs-gap)); margin: 0 auto; pointer-events: none; }
-.tabs-blur i { position: absolute; inset: 0; backdrop-filter: blur(var(--by)); mask-image: linear-gradient(to top, #000 var(--full), transparent var(--none)); }
-.tabs-blur i:nth-child(1) { --by: 0.8px; --full: 50%; --none: 100%; }
-.tabs-blur i:nth-child(2) { --by: 1.5px; --full: 24%; --none: 66%; }
-.tabs-blur i:nth-child(3) { --by: 5px; --full: 8%; --none: 34%; }
-.tabs-blur i:nth-child(4) { --by: 14px; --full: 0%; --none: 16%; }
+.tabs-blur i { position: absolute; inset: auto 0 0; height: var(--high); backdrop-filter: blur(var(--by)); mask-image: linear-gradient(to top, #000 var(--full), transparent); }
+.tabs-blur i:nth-child(1) { --by: 0.8px; --high: 100%; --full: 50%; }
+.tabs-blur i:nth-child(2) { --by: 1.5px; --high: 66%; --full: 36.4%; }
+.tabs-blur i:nth-child(3) { --by: 5px; --high: 34%; --full: 23.5%; }
+.tabs-blur i:nth-child(4) { --by: 14px; --high: 16%; --full: 0%; }
+/* A phone gets one layer for the two weakest, which looks the same. */
+@media (pointer: coarse) {
+  .tabs-blur i:nth-child(1) { display: none; }
+  .tabs-blur i:nth-child(2) { --high: 100%; --full: 24%; }
+}
 /* Clear glass. It does not blur: it lightens what is behind it, so the names stay readable, and bends it
    along the edge. On top lies the light on its rim (::after), which stands still. The capsule carries
    the glass on a layer of its own, because the bubble could not see the page through a parent that has
@@ -104,7 +110,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .capsule a:focus-visible { outline-offset: -3px; }
 .bend { position: absolute; }
 .bubble { position: absolute; inset: 5px auto 5px 5px; width: calc(25% - 2.5px); border-radius: 999px; background: rgb(255 255 255 / 0.26); backdrop-filter: brightness(1.06); box-shadow: var(--rim), 0 4px 10px -5px rgb(23 20 31 / 0.3); translate: calc(var(--at) * 100%) 0; transition: translate 0.5s var(--spring), scale 0.35s var(--spring), background 0.25s, box-shadow 0.25s; }
-.bubble.held { transition-duration: 0.14s, 0.35s, 0.25s, 0.25s; transition-timing-function: var(--ease), var(--spring), ease, ease; }
+/* Under a finger tabs.tsx moves it. A transition would start over at every step, and that shakes. */
+.bubble.held { transition: scale 0.35s var(--spring), background 0.25s, box-shadow 0.25s; }
 /* Pressed, the bubble is a lens that is taller than the capsule. */
 .lifted .bubble { scale: 1.2 1.4; background: rgb(255 255 255 / 0.06); backdrop-filter: var(--bend,) brightness(1.03); box-shadow: var(--rim), 0 10px 22px -8px rgb(23 20 31 / 0.45); }
 .new-gift { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--ink); background: var(--sun); box-shadow: var(--rim), var(--lift); transition: transform 0.25s var(--spring); }
