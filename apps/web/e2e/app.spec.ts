@@ -35,11 +35,59 @@ test("the menu of the landing page opens its lists", async ({ page, isMobile }) 
   await expect(page.getByRole("link", { name: "Share Hushare on X" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(contract).toBeHidden();
-  if (isMobile) return;
+  if (isMobile) {
+    // The menu is a page of its own, and the page behind it comes back at the right place.
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("link", { name: "How it works Wrap" }).click();
+    await expect(contract).toBeHidden();
+    await expect(page.getByRole("heading", { name: "A whole new way to give." })).toBeInViewport();
+    return;
+  }
   await page.mouse.move(0, 0);
   await page.getByRole("button", { name: "Resources" }).press("Enter");
   await page.getByRole("link", { name: "Help Every question answered" }).click();
   await expect(page).toHaveURL(/app\/help/);
+});
+
+test("headings rise as they come into view, and stand still without motion", async ({ page }) => {
+  const heading = page.getByRole("heading", { name: "Details that matter." });
+  await page.goto("/");
+  await expect(heading).toHaveClass(/waits/);
+  await heading.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 300);
+  await expect(heading).not.toHaveClass(/waits/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  expect(await page.locator(".waits .word > span").evaluateAll((all) => all.filter((e) => getComputedStyle(e).transform !== "none").length)).toBe(0);
+});
+
+test("every page of the docs opens, fits, and has no dead links", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: /^Docs/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "What is Hushare?" })).toBeVisible();
+  const paths = await page.locator(".docs-side a").evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
+  expect(paths.length).toBeGreaterThan(10);
+  const ids = new Map<string, string[]>();
+  const links = new Set<string>();
+  for (const path of paths) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const found = await page.locator("[id]").evaluateAll((all) => all.map((e) => e.id));
+    expect(new Set(found).size).toBe(found.length);
+    ids.set(path, found);
+    for (const href of await page.locator("main a, .doc-toc a").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) links.add(href);
+  }
+  for (const link of links) {
+    const { origin, pathname, hash } = new URL(link);
+    if (origin !== new URL(page.url()).origin) continue;
+    if (ids.has(pathname)) expect(!hash || ids.get(pathname)!.includes(hash.slice(1)), link).toBe(true);
+    else expect((await page.request.get(pathname)).ok(), link).toBe(true);
+  }
+  // Reading them leaves nothing behind, like the landing page.
+  expect(await stored(page)).toEqual([]);
+  expect((await page.request.get("/docs/nothing-here")).status()).toBe(404);
 });
 
 test("the app keeps its phone layout on every screen", async ({ page }) => {

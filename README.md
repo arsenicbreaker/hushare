@@ -4,6 +4,8 @@ Friends chip in for one stock gift. Nobody sees who gave how much or which stock
 
 Built with [Zama FHEVM](https://docs.zama.org) for BSC testnet (chain 97). The stocks are **mock tokens at fixed mock prices**. They are not real shares and have no value. The contracts are **unaudited**.
 
+The full documentation is part of the site, at `/docs`. Its text is in `apps/web/src/docs/`.
+
 ## How it works
 
 1. **Wrap.** Five short screens: who it is for (a name for a gift link, or an `@handle`), the stock, a card, your own part, and a check. The stock, the card and the amount are encrypted.
@@ -75,7 +77,7 @@ Set `CHROME_PATH` to use an installed Chrome, or run `npx playwright install chr
 
 ## Status and limits
 
-- Not deployed to BSC testnet yet. The tests run on a local chain with Zama's local stack. Every contract call was also run on a private fork of BSC testnet with real Zama encryption proofs.
+- Live on BSC testnet since 27 December 2026. Three gifts went through every step with Zama's real network: see [docs/TESTNET.md](docs/TESTNET.md). The automatic tests run on a local chain with Zama's local stack.
 - Accounts live in the browser. A recovery code at `/account` moves one to another browser, and a password encrypts both. Without the code, clearing site data deletes the account. Login with Google or email is optional: set `NEXT_PUBLIC_PRIVY_APP_ID` to an app from [Privy](https://dashboard.privy.io) and add the address of the site to its allowed origins. The account keys come from a signature of the embedded wallet, so the same login opens the same account anywhere.
 - One person can put at most $10,000 of demo dollars in a gift.
 - The sponsor wallet pays for gas and new accounts, with daily limits per network address and in total. Opening and refunding also work without it: the contract lets any wallet pay the gas.

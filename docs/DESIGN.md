@@ -118,7 +118,7 @@ Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya 
 
 Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadikan aplikasi mobile. Isinya satu kolom selebar maksimal 520 px di tengah, dengan jarak tepi 20 px. Di layar yang lebih lebar, kolom itu berdiri di atas **Backdrop** `#EDEAE3` yang warnanya selalu tetap, juga waktu aplikasinya jadi violet atau berganti warna di tur pembuka. Halaman perkenalan (`/`) tetap halaman web biasa.
 
-**Menu.** Berupa kapsul di bawah, di ponsel dan di desktop (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu. Halaman perkenalan (`/`) punya kepala sendiri: Developers, Resources, ikon X, "Log in", dan "Open the app". Di ponsel isinya masuk ke satu tombol menu.
+**Menu.** Berupa kapsul di bawah, di ponsel dan di desktop (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu. Halaman perkenalan (`/`) dan dokumentasi (`/docs`) punya kepala sendiri (`components/site.tsx`): logo di kiri, Developers, Resources, dan Docs di tengah, lalu ikon X, "Log in", dan "Open the app" di kanan. Di ponsel isinya masuk ke satu tombol menu yang membuka satu halaman penuh: satu baris per tujuan, dengan tombol utama di bawah.
 
 **Pembuka dan tur.** Membuka `/app` menampilkan Hush di layar violet sebentar. Orang yang belum punya akun lalu melihat empat slide (Next, Next, Next, Get started) dengan satu karakter tiap slide. Slide bisa digeser atau dilewati dengan "Skip", dan tampil sekali per tab.
 
@@ -127,6 +127,7 @@ Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadika
 | Halaman | Yang pertama terlihat |
 | --- | --- |
 | Perkenalan (`/`) | "Gift stocks together, quietly", tombol "Wrap a gift", Hush dan teman-temannya. Di bawahnya: ubin fitur, layar aplikasi asli, cara kerja, cerita, detail, ide ucapan, tanya jawab. Gayanya di `landing.css`, layarnya di `public/screens` |
+| Dokumentasi (`/docs`) | Judul halaman, daftar isi di kiri, bagian halaman ini di kanan. Di ponsel daftar isinya terlipat di bawah menu. Gayanya di `docs.css`, isinya di `src/docs` |
 | Tur pembuka | "Wrap a stock" dan tombol "Next" |
 | Pintu masuk aplikasi | "Welcome to Hushare", tiga cara masuk |
 | Home | Kado yang menunggu, saldo tertutup, ubin "Wrap a gift" |
@@ -152,6 +153,7 @@ Satu momen besar: **tutup kotak terbang** (0,95 detik), lalu kartu berisi jumlah
 
 - Gerak memakai kurva iOS `cubic-bezier(0.32, 0.72, 0, 1)`. Gelembung menu dan centang sedikit memantul.
 - Di halaman perkenalan semua karakter dan hiasan bergerak patah-patah seperti film boneka, sekitar 11 gambar per detik (`components/live.tsx`). Di aplikasi gambarnya masuk sekali lalu diam.
+- Di halaman perkenalan, judul muncul kata per kata dari balik garisnya sendiri (`components/reveal.tsx`), waktu halaman dibuka atau judulnya masuk layar. Isi menu muncul dengan cara yang sama, baris demi baris.
 - Layar langkah masuk dari kanan (0,42 detik). Tombol mengecil sedikit lalu memantul saat ditekan. Karakter melompat masuk, dan hiasan kecil jatuh saat kado terbuka.
 - Proses yang lama menampilkan nama tahap yang sedang berjalan. Jangan pakai persentase palsu.
 - Kalau `prefers-reduced-motion` aktif, semua ini dimatikan. Nggak ada suara.
