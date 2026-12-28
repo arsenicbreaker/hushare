@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Rubik } from "next/font/google";
 import type { ReactNode } from "react";
+import { InstallListener } from "@/components/install";
 import { SITE_URL } from "@/lib/config";
 import "./globals.css";
 
@@ -21,7 +22,10 @@ export const viewport: Viewport = { themeColor: "#e2d9ff", viewportFit: "cover" 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={text.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <InstallListener />
+      </body>
     </html>
   );
 }

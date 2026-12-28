@@ -1,5 +1,6 @@
 "use client";
 import { useHasPassword, useProfile } from "@/components/hooks";
+import { InstallRow } from "@/components/install";
 import { Menu, MenuRow } from "@/components/rows";
 import { Loading } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
@@ -57,6 +58,7 @@ export default function Account() {
       </div>
       <div className="column">
         <Menu title="More">
+          <InstallRow />
           <MenuRow href="/app/help" icon="help" name="Help" note="How gifts, refunds and privacy work" />
           <MenuRow href="/app/restore" icon="wallet" name="Use another account" note="With its recovery code" />
           <MenuRow href="/" icon="globe" name="About Hushare" note="The public website" />
