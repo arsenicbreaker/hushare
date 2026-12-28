@@ -46,14 +46,15 @@ Browser nggak mengirim bagian setelah `#` ke server. `c` nggak bisa membuka kado
 
 ## API
 
-Semua isi memakai JSON dan maksimal 16.000 karakter. Nggak ada sesi login; tiap permintaan yang sensitif dibuktikan dengan tanda tangan.
+Semua isi memakai JSON dan maksimal 16.000 byte. Nggak ada sesi login; tiap permintaan yang sensitif dibuktikan dengan tanda tangan.
 
 | Metode dan alamat | Isi | Pembuktian | Hasil |
 | --- | --- | --- | --- |
 | `POST /api/faucet` | `address` | Batas harian | `ok`, lalu sedikit tBNB dan $500 terenkripsi |
-| `POST /api/handle` | `handle, x, y, signature`, dan `isRotation` buat ganti kunci | Tanda tangan kunci handle yang berlaku, dicek kontrak | `hash` |
+| `POST /api/handle` | `handle, x, y, signature`, dan `newSignature` buat ganti kunci | Tanda tangan kunci handle yang berlaku, dicek kontrak | `hash` |
 | `POST /api/claim` | `id, to, signature` | Tanda tangan kunci kado, dicek kontrak. Batas harian | `hash` |
 | `POST /api/refund` | `id`, dan `giver` kalau diminta seorang pemberi | Uang selalu ke pemberi. Batas harian | `ok`. Pemberi lain menyusul otomatis kalau jumlahnya maksimal 20 |
+| `GET /api/health` | | | `ok` dan status database, blockchain, harga, dan gas. 503 kalau ada yang bermasalah |
 | `GET /api/cron/refunds` | | `CRON_SECRET` di header | Me-refund semua kado yang lewat waktu |
 
 ## Pemeriksaan server
@@ -62,7 +63,8 @@ Semua isi memakai JSON dan maksimal 16.000 karakter. Nggak ada sesi login; tiap 
 - Saldo demo buat satu alamat cuma dikirim sekali. Bagian yang sudah sampai dilewati kalau diulang.
 - Akun baru ditolak kalau gas dompet server tinggal sedikit, supaya kado lama tetap bisa dibuka dan di-refund.
 - Alamat IP diambil dari proxy hosting, bukan dari tulisan pengunjung.
-- Saldo demo dan handle dibatasi 5 per alamat IP dan 300 total per hari. Kalau transaksinya gagal, jatahnya kembali.
+- Saldo demo dan handle dibatasi 5 per alamat IP dan 300 total per hari. Kalau gagal, jatahnya kembali, kecuali sudah ada transaksi yang memakan gas.
+- Satu alamat IP maksimal 60 permintaan per menit, termasuk yang gagal.
 - Claim yang diulang oleh penerima yang sama mengembalikan transaksi pertama.
 - Buka kado dan refund dibatasi 20 per alamat IP dan 300 total per hari, dihitung terpisah. Angka 20 itu 4 kali `DAILY_LIMIT_PER_IP`, karena tamu satu pesta sering berbagi alamat IP.
 - Kalau jatah server habis, kontrak tetap menerima buka kado dan refund dari dompet mana pun yang membayar gas sendiri.
@@ -91,4 +93,4 @@ Kalau pengguna memasang password, data dan kodenya dienkripsi dengan AES-GCM. Ku
 
 Kontrak menyimpan kartu terenkripsi di tiap kado, maksimal 2.600 byte. Isinya JSON `{ design, note }`, diisi sampai 256, 1.024, atau 2.560 byte sebelum dienkripsi supaya panjang catatannya nggak ketahuan.
 
-Beranda penerima memanggil `giftsFrom` per 100 kado dan mencoba kunci handle di tiap kado terbuka. Nomor terakhir yang sudah dicek disimpan di browser, jadi tiap kado cuma dicoba sekali.
+Beranda penerima memanggil `giftsFrom` per 100 kado dan mencoba kunci handle di tiap kado terbuka. Nomor terakhir yang sudah dicek disimpan di browser, jadi tiap kado cuma dicoba sekali. Handle baru mulai mencari dari nomor kado saat handle itu didaftarkan.

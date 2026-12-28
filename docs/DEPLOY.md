@@ -39,6 +39,7 @@ Kalau server jalan lewat systemd dengan `ProtectSystem` atau `ProtectHome`, fold
 
 ## 4. Cek
 
+- `curl -s https://hushare.web.id/api/health` harus menjawab `"ok":true`. Pasang alamat ini di pemantau uptime.
 - Log server setelah dinyalakan nggak boleh berisi "The database did not open" atau "SPONSOR_PRIVATE_KEY is not set".
 - Perintah ini harus menjawab `{"ok":true}`. Gift itu nggak ada, jadi nggak ada transaksi yang dikirim: `curl -s https://hushare.web.id/api/refund -d '{"id":"999999"}'`
 - `curl -sI https://hushare.web.id | grep -o "frame-src [^;]*"` harus menampilkan `https://auth.privy.io`. Kalau isinya `'none'`, App ID belum ikut saat build.

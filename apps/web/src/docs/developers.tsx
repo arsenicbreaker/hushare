@@ -335,7 +335,7 @@ export const DEVELOPERS: DocPage[] = [
   {
     slug: "api",
     name: "Server API",
-    lead: "Four small endpoints that pay gas for people. The app uses them, and they never receive an amount, a stock or a gift key.",
+    lead: "Small endpoints that pay gas for people. The app uses them, and they never receive an amount, a stock or a gift key.",
     sections: [
       [
         "Rules for every request",
@@ -357,6 +357,7 @@ export const DEVELOPERS: DocPage[] = [
             [<code key="a">POST /api/handle</code>, "handle, x, y, signature. Add newSignature to change the key", "hash"],
             [<code key="a">POST /api/claim</code>, "id, to, signature", "hash. Asking again for the same recipient gives the first one"],
             [<code key="a">POST /api/refund</code>, "id, and giver for one person", "ok. The other givers follow by themselves"],
+            [<code key="a">GET /api/health</code>, "", "ok, and whether the database, the chain, the prices and the gas wallet work. 503 when one does not"],
           ]}
         />,
       ],
@@ -379,7 +380,8 @@ export const DEVELOPERS: DocPage[] = [
             ]}
           />
           <p>
-            A failed request does not count. When a limit is reached, the contract still accepts a claim or a refund from any wallet
+            A failed request does not count, unless a transaction already cost gas. On top of that, one network address can send 60
+            requests a minute. When a limit is reached, the contract still accepts a claim or a refund from any wallet
             that pays its own gas. New accounts stop when the sponsor wallet runs low, so that existing gifts can still be opened.
           </p>
         </>,
@@ -392,7 +394,7 @@ export const DEVELOPERS: DocPage[] = [
             ["400", "The input is not valid"],
             ["409", "The contract refused, for example because the gift is no longer open or the handle is taken"],
             ["413", "The body is too large"],
-            ["429", "A daily limit was reached"],
+            ["429", "A daily limit was reached, or too many requests came in one minute"],
             ["500", "Something went wrong on our side"],
             ["503", "The server cannot pay gas right now"],
           ]}
@@ -473,6 +475,8 @@ packages/shared/src/              ABIs, gift keys, cards, stock list`}</Code>,
               [<code key="a">SPONSOR_PRIVATE_KEY</code>, "Secret. A test wallet that pays gas"],
               [<code key="a">DATABASE_URL</code>, "Secret. Postgres, required on Vercel. Without it, a database inside the app is used"],
               [<code key="a">DAILY_LIMIT_PER_IP</code>, "5 by default. Opening and refunds allow four times as many"],
+              [<code key="a">DAILY_LIMIT_TOTAL</code>, "300 by default, for each kind of request. Raise it only with enough gas in the sponsor wallet"],
+              [<code key="a">DATA_DIR</code>, "Optional. Where the built-in database lives when there is no Postgres"],
               [<code key="a">CLIENT_IP_HEADER</code>, "Set it to cf-connecting-ip behind Cloudflare"],
               [<code key="a">CRON_SECRET</code>, "Secret. Protects the daily refund round on Vercel"],
             ]}
@@ -488,6 +492,10 @@ npm start`}</Code>
           <p>
             Keep more than 0.02 tBNB in the sponsor wallet. Below that, the app takes no new accounts. If you use Privy, add the
             address of your site to its allowed origins.
+          </p>
+          <p>
+            Point an uptime monitor at <code>/api/health</code>. It answers 503 when the database, the chain, the prices or the
+            gas wallet stops working.
           </p>
         </>,
       ],

@@ -38,13 +38,14 @@ export const POST = (request: Request) =>
       functionName: "register",
       args: [hash, x, y, toHex(randomBytes(32)), signature],
     } as const;
-    return sponsored(request, kind, hash, async () => {
+    return sponsored(request, kind, hash, async (paid) => {
       // Everything but the first step must already be right, or it is not worth paying for.
       await publicClient.simulateContract(register).catch((error) => {
         if (!isWaiting(error)) throw error;
       });
       const commitment = handleCommitment(hash, x, y, register.args[3]);
       await send(address, registryAbi, "commit", [commitment]);
+      paid();
       await revealable(address, commitment);
       return { hash: await send(address, registryAbi, "register", [...register.args]) };
     });

@@ -9,7 +9,8 @@ import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components
 import { Select } from "@/components/select";
 import { Door } from "@/components/toy";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
-import { contribute, createGift, lookupHandle, parseDollars, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
+import { contribute, createGift, lookupHandle, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
+import { parseDollars } from "@/lib/money";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
 import { normalizeHandle } from "@hushare/shared/keys";

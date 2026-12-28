@@ -20,10 +20,17 @@ export async function refundEveryone(id: bigint): Promise<void> {
   for (let round = 0; round < ROUNDS && (await left()) > 0n; round++) await send(gift, giftAbi, "refundMany", [id, BATCH]);
 }
 
-/** Gifts that need nothing more. Every gift up to `closed` is one of them. */
-const done = new Set<number>();
-let closed = 0;
+/** Gifts that may still need a refund, with their deadlines. Every gift up to `seen` was looked at. */
+const open = new Map<number, bigint>();
+let seen = 0;
+let rereadAt = 0;
 let running: Promise<number> | null = null;
+/**
+ * With many open gifts, reading them all again every minute would be too much for the node. Then only
+ * new and expired gifts are read each minute, and cancelled ones are found in the slower full round.
+ */
+const FEW = 500;
+const REREAD_EVERY = 30 * 60_000;
 
 async function sweep(): Promise<number> {
   const { gift } = deployment();
@@ -32,25 +39,48 @@ async function sweep(): Promise<number> {
     publicClient.readContract({ ...read, functionName: "giftCount" }),
     publicClient.getBlock(),
   ]);
-  let refunded = 0;
-  for (let first = closed + 1; first <= Number(count); first += PAGE) {
-    const page = await publicClient.readContract({ ...read, functionName: "giftsFrom", args: [BigInt(first), BigInt(PAGE)] });
+  const look = async (first: number, size: number) => {
+    const page = await publicClient.readContract({ ...read, functionName: "giftsFrom", args: [BigInt(first), BigInt(size)] });
+    let refunded = 0;
     for (const [i, { status, deadline, givers }] of page.entries()) {
       const id = first + i;
-      if (done.has(id) || (status === GiftStatus.Open && deadline >= timestamp)) continue;
+      if (id <= seen && !open.has(id)) continue; // Finished, and only here because it lies between two others.
+      if (status === GiftStatus.Open && deadline >= timestamp) {
+        open.set(id, deadline);
+        continue;
+      }
       if (status !== GiftStatus.Claimed && givers > 0) {
         try {
           await refundEveryone(BigInt(id));
           refunded++;
         } catch (error) {
           console.error(`Refunding gift ${id} failed`, (error as { shortMessage?: string }).shortMessage ?? error);
-          continue; // Tried again next time.
+          open.set(id, 0n); // Tried again next time.
+          continue;
         }
       }
-      done.add(id);
+      open.delete(id);
     }
+    return { refunded, read: page.length };
+  };
+
+  let refunded = 0;
+  const isFull = open.size <= FEW || Date.now() - rereadAt > REREAD_EVERY;
+  if (isFull) rereadAt = Date.now();
+  // Neighbours go in one call.
+  const ids = [...open].filter(([, deadline]) => isFull || deadline < timestamp).map(([id]) => id).sort((x, y) => x - y);
+  for (let i = 0; i < ids.length; ) {
+    const first = ids[i];
+    let last = first;
+    while (i < ids.length && ids[i] < first + PAGE) last = ids[i++];
+    refunded += (await look(first, last - first + 1)).refunded;
   }
-  while (done.delete(closed + 1)) closed++;
+  while (seen < Number(count)) {
+    const page = await look(seen + 1, PAGE);
+    if (page.read === 0) break; // This node has not seen the newest gifts yet.
+    seen += page.read;
+    refunded += page.refunded;
+  }
   return refunded;
 }
 

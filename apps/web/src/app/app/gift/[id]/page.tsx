@@ -6,7 +6,8 @@ import { useAction, useGift, useProfile } from "@/components/hooks";
 import { Screen } from "@/components/screen";
 import { CopyLink, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
-import { cancelGift, formatDeadline, formatUnits6, giftPaths, refundMe } from "@/lib/actions";
+import { cancelGift, formatDeadline, giftPaths, refundMe } from "@/lib/actions";
+import { formatUnits6 } from "@/lib/money";
 
 /** Everything this browser can do with one of its gifts. Only the most useful step gets the main button. */
 export default function Gift({ params }: { params: Promise<{ id: string }> }) {

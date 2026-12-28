@@ -6,6 +6,7 @@ import { unpackCard, type Card } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/deployment";
 import { CHAIN_ID, DEMO_DOLLARS, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
+import { formatUnits6, UNIT } from "./money";
 import {
   cardContext,
   decoyEphemeral,
@@ -26,7 +27,6 @@ import {
   type GiftKey,
 } from "@hushare/shared/keys";
 
-export const UNIT = 1_000_000n;
 
 async function api<T>(path: string, payload?: object): Promise<T> {
   const response = await fetch(path, payload ? { method: "POST", body: JSON.stringify(payload) } : { cache: "no-store" });
@@ -138,7 +138,11 @@ export async function registerHandle(input: string): Promise<string> {
   if (!existing) {
     const [x, y] = publicKeyToXY(publicKey);
     const signature = await signHandle(handleKey, CHAIN_ID, deployment().registry, handleHash(handle));
+    // Nobody could send a gift to this handle before it existed, so the search for gifts starts here.
+    // Read before registering. A node that is behind only makes the search start a little earlier.
+    const before = Number(await publicClient.readContract({ address: deployment().gift, abi: giftAbi, functionName: "giftCount" }));
     await api("/api/handle", { handle, x, y, signature });
+    updateProfile({ inbox: { next: before + 1, found: [] } });
   }
   updateProfile({ handle });
   return handle;
@@ -450,20 +454,8 @@ export async function readShares(): Promise<bigint[]> {
   return handles.map((handle) => (handle === zeroHash ? 0n : values[known.findIndex((k) => k.handle === handle)]));
 }
 
-export function formatUnits6(value: bigint, digits = 2): string {
-  return (Number(value) / 1e6).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: digits });
-}
-
 export const formatDeadline = (deadline: Date) =>
   deadline.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
-/** "12.50" to 6-decimal units, or null when it is not a positive amount with at most two decimals. */
-export function parseDollars(input: string): bigint | null {
-  const match = /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(input.trim());
-  if (!match) return null;
-  const amount = BigInt(match[1]) * UNIT + BigInt((match[2] ?? "").padEnd(6, "0"));
-  return amount > 0n ? amount : null;
-}
 
 export function friendlyError(error: unknown): string {
   const message = error instanceof Error ? ((error as { shortMessage?: string }).shortMessage ?? error.message) : String(error);

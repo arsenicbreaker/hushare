@@ -31,9 +31,50 @@ const REVERTS: Record<string, string> = {
   PriceUnavailable: "Stock prices are being updated. Your gift is safe, try again later.",
 };
 
+const MAX_BODY = 16_000;
+
+/** Stops reading as soon as it is too much, so a huge body never fills the memory. */
+async function readText(request: Request): Promise<string> {
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  const reader = request.body?.getReader();
+  for (let part = await reader?.read(); part?.value; part = await reader?.read()) {
+    size += part.value.byteLength;
+    if (size > MAX_BODY) {
+      await reader?.cancel();
+      throw new HttpError(413, "Too large.");
+    }
+    text += decoder.decode(part.value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
+const MINUTE = 60_000;
+const LIMIT_PER_MINUTE = 60;
+let recent = new Map<string, number>();
+let recentSince = 0;
+
+/**
+ * Requests that fail cost no gas and do not count for the daily limit, but each one still asks the
+ * node and the database something. This counts all of them, per server process.
+ */
+function slowDown(request: Request): void {
+  const now = Date.now();
+  if (now - recentSince > MINUTE) {
+    recent = new Map();
+    recentSince = now;
+  }
+  const from = visitor(request);
+  if (from === UNKNOWN) return; // Without a proxy everybody looks the same.
+  const count = (recent.get(from) ?? 0) + 1;
+  recent.set(from, count);
+  if (count > LIMIT_PER_MINUTE) throw new HttpError(429, "Too many requests. Wait a minute and try again.");
+}
+
 export async function body(request: Request): Promise<Record<string, unknown>> {
-  const text = await request.text();
-  if (text.length > 16_000) throw new HttpError(413, "Too large.");
+  slowDown(request);
+  const text = await readText(request);
   try {
     const parsed = JSON.parse(text);
     if (parsed && typeof parsed === "object") return parsed;
@@ -59,7 +100,9 @@ export function giftId(value: unknown): bigint {
 const DAILY_LIMIT_PER_IP = Number(process.env.DAILY_LIMIT_PER_IP || 5);
 /** Opening and refunding are cheap, and people at one party share an address. */
 export const LIGHT = 4;
-const DAILY_LIMIT_TOTAL = 300;
+/** For each kind of transaction. Raise it together with the balance of the sponsor wallet. */
+const DAILY_LIMIT_TOTAL = Number(process.env.DAILY_LIMIT_TOTAL || 300);
+const UNKNOWN = "local";
 
 /**
  * The address the hosting proxy saw. Anything the visitor writes in the header themselves is ignored.
@@ -69,7 +112,7 @@ const DAILY_LIMIT_TOTAL = 300;
 function visitor(request: Request): string {
   const header = process.env.CLIENT_IP_HEADER || (process.env.VERCEL ? "x-vercel-forwarded-for" : null);
   const forwarded = header ? request.headers.get(header) : request.headers.get("x-forwarded-for")?.split(",").at(-1);
-  return forwarded?.trim() || "local";
+  return forwarded?.trim() || UNKNOWN;
 }
 
 interface Budget {
@@ -79,12 +122,24 @@ interface Budget {
   once?: boolean;
 }
 
-/** Spends one unit of the sponsor's daily budget, runs `work`, and gives the unit back if it fails. */
+let tidiedAt = 0;
+
+/** Old rows only matter for demo dollars, which each account gets once. The rest would pile up forever. */
+async function tidy(): Promise<void> {
+  if (Date.now() - tidiedAt < 60 * MINUTE) return;
+  tidiedAt = Date.now();
+  await query("DELETE FROM usage WHERE created_at < now() - interval '2 days' AND kind NOT IN ('faucet', 'dollars')");
+}
+
+/**
+ * Spends one unit of the sponsor's daily budget and runs `work`. The unit comes back when that fails,
+ * unless `work` called `paid` because a transaction already cost gas.
+ */
 export async function sponsored<T>(
   request: Request,
   kind: string,
   subject: string,
-  work: () => Promise<T>,
+  work: (paid: () => void) => Promise<T>,
   { ease = 1, once = false }: Budget = {},
 ): Promise<T> {
   const ipHash = createHash("sha256")
@@ -98,6 +153,8 @@ export async function sponsored<T>(
     [kind, entry, ipHash],
   );
   if (taken.length === 0) throw new HttpError(409, "Already done.");
+  await tidy();
+  let isPaid = false;
   try {
     // Counts this unit and those taken before it, so of many requests that arrive together only the
     // first few are served.
@@ -109,9 +166,9 @@ export async function sponsored<T>(
     );
     if (Number(counts.mine) > DAILY_LIMIT_PER_IP * ease) throw new HttpError(429, "Daily limit reached here. Try again tomorrow.");
     if (Number(counts.everyone) > DAILY_LIMIT_TOTAL) throw new HttpError(429, "The demo is out of free gas for today.");
-    return await work();
+    return await work(() => (isPaid = true));
   } catch (error) {
-    await query("DELETE FROM usage WHERE kind = $1 AND subject = $2", [kind, entry]);
+    if (!isPaid) await query("DELETE FROM usage WHERE kind = $1 AND subject = $2", [kind, entry]);
     throw error;
   }
 }

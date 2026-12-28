@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS usage (
   PRIMARY KEY (kind, subject)
 );
 CREATE INDEX IF NOT EXISTS usage_by_ip ON usage (kind, ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS usage_to_wipe ON usage (created_at) WHERE ip_hash <> '';
 CREATE TABLE IF NOT EXISTS nonces (
   address text PRIMARY KEY,
   nonce int NOT NULL,
@@ -57,7 +58,7 @@ async function connect(): Promise<Database> {
   const { mkdirSync } = await import("node:fs");
   const { PGlite } = await import("@electric-sql/pglite");
   // The user that runs the server must be able to write here, and it must survive a new build.
-  const folder = path.join(process.env.DATA_DIR || ".data", String(CHAIN_ID));
+  const folder = path.join(/*turbopackIgnore: true*/ process.env.DATA_DIR || ".data", String(CHAIN_ID));
   mkdirSync(folder, { recursive: true });
   const pg = new PGlite(folder);
   await pg.exec(SCHEMA);

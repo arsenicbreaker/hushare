@@ -12,6 +12,7 @@ export const giftAbi = parseAbi([
   "function giftsFrom(uint256 first, uint256 count) view returns (Gift[])",
   "function paidBy(uint256 id, address giver) view returns (bytes32)",
   "function giftCount() view returns (uint256)",
+  "function stocks() view returns (address[] tokens, uint64[] prices)",
   "event GiftCreated(uint256 indexed id, address indexed creator, address claimKey, uint64 deadline)",
   "event GiftContributed(uint256 indexed id, address indexed giver)",
   "error InvalidClaimKey()",

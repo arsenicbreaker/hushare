@@ -5,7 +5,7 @@ import { useProfile } from "@/components/hooks";
 import { IconTile } from "@/components/icons";
 import { CopyButton, Loading, StockMark } from "@/components/ui";
 import { walletAccount } from "@/lib/account";
-import { formatUnits6 } from "@/lib/actions";
+import { formatUnits6 } from "@/lib/money";
 import { explorer } from "@/lib/config";
 
 const HIDDEN = (
