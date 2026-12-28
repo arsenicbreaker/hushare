@@ -5,8 +5,8 @@ description: Karakter 3D glossy yang imut di atas warna solid, tanpa gradasi. Ka
 colors:
   primary: "#4B2BD6"
   deep: "#33199F"
-  ground: "#F6F5F1"
-  backdrop: "#EDEAE3"
+  ground: "#FBFAF8"
+  backdrop: "#F3F1EC"
   ink: "#17141F"
   soft: "#5A5663"
   lilac: "#CFC2FF"
@@ -85,7 +85,7 @@ components:
 
 # Desain Hushare
 
-Sumbernya `apps/web/src/app/globals.css` per 27 Desember 2026. Yang belum ada di kode diberi tanda **Usulan**.
+Sumbernya `apps/web/src/app/globals.css` per 28 Desember 2026. Yang belum ada di kode diberi tanda **Usulan**.
 
 ## Overview
 
@@ -98,7 +98,7 @@ Satu layar punya satu pekerjaan utama. Cuma ada tema terang.
 ## Colors
 
 - **Violet** `#4B2BD6`: logo, tombol utama, ubin ikon, dan layar momen kado. **Deep** `#33199F` jadi warna violet yang lebih gelap.
-- **Ground** `#F6F5F1`: latar aplikasi. Halaman perkenalan putih, dengan ubin `#F7F6F2`. **Lilac** `#CFC2FF`: kartu saldo dan penanda yang belum aktif.
+- **Ground** `#FBFAF8`: latar aplikasi. Halaman perkenalan putih, dengan ubin `#F7F6F2`. **Lilac** `#CFC2FF`: kartu saldo dan penanda yang belum aktif.
 - **Sun** `#FFC22E`, **Mint** `#7FE0BD`, **Sky** `#8FD2FF`: bidang di belakang karakter. Sun juga jadi tombol utama di atas violet.
 - **Ink** `#17141F`: teks. **Soft** `#5A5663`: teks bantu. **Control** `#878390`: tepi kolom isian.
 - **Bad** `#B3152A`: kesalahan dan peringatan uang saja.
@@ -116,9 +116,11 @@ Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya 
 
 ## Layout
 
-Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadikan aplikasi mobile. Isinya satu kolom selebar maksimal 520 px di tengah, dengan jarak tepi 20 px. Di layar yang lebih lebar, kolom itu berdiri di atas **Backdrop** `#EDEAE3` yang warnanya selalu tetap, juga waktu aplikasinya jadi violet atau berganti warna di tur pembuka. Halaman perkenalan (`/`) tetap halaman web biasa.
+Aplikasinya bergaya aplikasi ponsel di semua ukuran layar, karena nanti dijadikan aplikasi mobile. Isinya satu kolom selebar maksimal 520 px di tengah, dengan jarak tepi 20 px. Di layar yang lebih lebar, kolom itu berdiri di atas **Backdrop** `#F3F1EC` yang warnanya selalu tetap, juga waktu aplikasinya jadi violet atau berganti warna di tur pembuka. Halaman perkenalan (`/`) tetap halaman web biasa.
 
 **Menu.** Berupa kapsul di bawah, di ponsel dan di desktop (Home, Gifts, Wallet, Account) dengan tombol tambah bulat warna Sun terpisah di kanannya, buat bikin kado. Halaman yang punya tombol sendiri di bawah (bikin, patungan, buka, detail kado) nggak menampilkan menu. Halaman perkenalan (`/`) dan dokumentasi (`/docs`) punya kepala sendiri (`components/site.tsx`): logo di kiri, Developers, Resources, dan Docs di tengah, lalu ikon X, "Log in", dan "Open the app" di kanan. Di ponsel isinya masuk ke satu tombol menu yang membuka satu halaman penuh: satu baris per tujuan, dengan tombol utama di bawah.
+
+**Pasang aplikasi.** Di atas kepala halaman bermenu ada pita putih: tombol X, ikon Hushare, dan "Install app". Chrome dan Edge langsung menampilkan jendela pasangnya; di browser lain muncul lembar dari bawah berisi langkahnya (`components/install.tsx`). Setelah ditutup, pilihannya tetap ada di Account. Pita ini hilang kalau aplikasinya sudah terpasang.
 
 **Pembuka dan tur.** Membuka `/app` menampilkan Hush di layar violet sebentar. Orang yang belum punya akun lalu melihat empat slide (Next, Next, Next, Get started) dengan satu karakter tiap slide. Slide bisa digeser atau dilewati dengan "Skip", dan tampil sekali per tab.
 

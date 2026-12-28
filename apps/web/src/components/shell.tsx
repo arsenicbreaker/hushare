@@ -6,6 +6,7 @@ import type { Session } from "@/lib/account";
 import { maybeDeployment } from "@/lib/config";
 import { useSession } from "./hooks";
 import { Icon, type IconName } from "./icons";
+import { InstallBanner } from "./install";
 import { Intro, Splash } from "./intro";
 import { Logo } from "./logo";
 import { Unlock } from "./unlock";
@@ -42,9 +43,10 @@ function Tabs({ path }: { path: string }) {
 /** Pages with their own button at the bottom keep the menu away. */
 const hasMenu = (path: string) => path === "/app/help" || TABS.some(({ href }) => href === path);
 
-export function Frame({ isFlow, tabs, help, children }: { isFlow?: boolean; tabs?: ReactNode; help?: boolean; children: ReactNode }) {
+export function Frame({ isFlow, tabs, help, banner, children }: { isFlow?: boolean; tabs?: ReactNode; help?: boolean; banner?: ReactNode; children: ReactNode }) {
   return (
     <div className={isFlow ? "app flow" : "app"}>
+      {banner}
       <header className="top">
         <Logo href="/app" />
         {help && (
@@ -99,7 +101,7 @@ function Inside({ session, children }: { session: Session | null; children: Reac
     );
   }
   return (
-    <Frame isFlow={!hasMenu(path)} tabs={<Tabs path={path} />} help>
+    <Frame isFlow={!hasMenu(path)} tabs={<Tabs path={path} />} help banner={hasMenu(path) && <InstallBanner />}>
       {children}
     </Frame>
   );
