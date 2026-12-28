@@ -41,7 +41,7 @@ Batasnya 15 Januari 2027, 23:59 UTC. Sumber: [halaman hackathon](https://www.hac
 | R12 | Rendah | Kunci sponsor tanpa awalan `0x` membuat server menjawab error umum | Diterima dengan atau tanpa `0x`, dan kunci yang salah ditulis jelas di log |
 | R13 | Rendah | Halaman yang rusak tampil dengan layar bawaan, dan judul tab sama di semua halaman aplikasi | Ada halaman error dan judul per halaman |
 
-Kontraknya nggak diubah. Nggak ada temuan baru di kontrak di luar daftar terbuka di [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md).
+Setelah audit ini, `main` mendapat kontrak baru untuk semua saham (PR 7). Kontrak baru itu belum diaudit baris per baris di sini. Di versi yang diaudit, kontraknya nggak diubah. Nggak ada temuan baru di kontrak di luar daftar terbuka di [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md).
 
 ## Hasil tes
 

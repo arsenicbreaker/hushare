@@ -1,4 +1,4 @@
-import { giftAbi } from "@hushare/shared/abi";
+import { giftAbi, shelvesAbi } from "@hushare/shared/abi";
 import { deployment } from "@/lib/config";
 import { query } from "@/server/db";
 import { publicClient, sponsor } from "@/server/env";
@@ -18,8 +18,13 @@ const CHECKS: Record<string, () => Promise<boolean>> = {
     return Date.now() / 1000 - Number(timestamp) < MAX_LAG;
   },
   prices: async () => {
-    await publicClient.readContract({ address: deployment().gift, abi: giftAbi, functionName: "stocks" });
-    return true;
+    const { gift, shelves } = deployment();
+    const [maxAge, [answers, updatedAt]] = await Promise.all([
+      publicClient.readContract({ address: gift, abi: giftAbi, functionName: "maxPriceAge" }),
+      publicClient.readContract({ address: shelves, abi: shelvesAbi, functionName: "pricesOf", args: [0n] }),
+    ]);
+    const now = BigInt(Math.floor(Date.now() / 1000));
+    return answers.every((answer) => answer > 0n) && updatedAt.every((at) => now - at <= maxAge);
   },
   gas: async () => {
     const [balance, gasPrice] = await Promise.all([

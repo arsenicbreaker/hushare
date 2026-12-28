@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { STOCKS } from "@hushare/shared/deployment";
 import { Icon } from "./icons";
 import { Screen } from "./screen";
 import { Door } from "./toy";
@@ -54,9 +53,17 @@ export function CopyButton({
   );
 }
 
-/** A coin per stock. They share one file, so loading it does not tell the host which stock was picked. */
+const PER_FILE = 4;
+
+/**
+ * The glass coin of a stock. The four coins of a shelf share one file. Which shelf a gift is from is public,
+ * so loading the file does not tell the host which stock was picked.
+ */
 export const StockMark = ({ index }: { index: number }) => (
-  <span className="coin" style={{ backgroundPositionX: `${(index / (STOCKS.length - 1)) * 100}%` }} aria-hidden />
+  <span className="coin" style={{
+      backgroundImage: `url(/coins/${Math.floor(index / PER_FILE)}.webp)`,
+      backgroundPositionX: `${((index % PER_FILE) / (PER_FILE - 1)) * 100}%`,
+    }} aria-hidden />
 );
 
 /** The wrapped box, in two pictures so the lid can lift. What is inside shows once it is open. */

@@ -41,7 +41,8 @@ export const TRUST: DocPage[] = [
             <b>Money going out.</b> Turning encrypted shares back into normal tokens shows the stock and the amount.
           </li>
           <li>
-            <b>The choice itself.</b> Everyone knows that the gift holds one of four stocks.
+            <b>The choice itself.</b> A gift says in public which shelf of four stocks it is from. Everyone knows that it
+            holds one of those four, but not which one.
           </li>
         </ul>,
       ],

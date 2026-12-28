@@ -68,11 +68,18 @@ export async function encrypt(type: "euint8" | "euint64", value: bigint, contrac
   return { handle: encryptedValues[0] as Hex, inputProof };
 }
 
+/** Small batches, so a large wallet stays below the limits that Zama has on one request. */
+const MOST_AT_ONCE = 8;
+
 /**
  * Decrypts values this account may read. The network needs a few seconds to compute a fresh
  * value and see its permissions, so early refusals are retried for about a minute.
  */
 export async function decrypt(items: { handle: Hex; contract: Address }[]): Promise<bigint[]> {
+  if (items.length > MOST_AT_ONCE) {
+    const first = await decrypt(items.slice(0, MOST_AT_ONCE));
+    return [...first, ...(await decrypt(items.slice(MOST_AT_ONCE)))];
+  }
   const inputs = items.map(({ handle, contract }) => ({ encryptedValue: handle, contractAddress: contract }));
   for (let attempt = 0; ; attempt++) {
     try {

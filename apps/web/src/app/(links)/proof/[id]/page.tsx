@@ -6,7 +6,7 @@ import { LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { giftAbi, GiftStatus } from "@hushare/shared/abi";
 import { walletAccount } from "@/lib/account";
 import { formatUnits6 } from "@/lib/money";
-import { STOCKS } from "@hushare/shared/deployment";
+import { onShelf } from "@hushare/shared/stocks";
 import { deployment, explorer } from "@/lib/config";
 import { decrypt, publicClient } from "@/lib/fhe";
 
@@ -41,13 +41,14 @@ export default function Proof({ params }: { params: Promise<{ id: string }> }) {
         paid ? decrypt([{ handle: paid, contract }]) : null,
       ]);
       setMine({
-        pick: pick ? STOCKS[Number(pick[0])].company : undefined,
+        pick: pick ? onShelf(gift.shelf)[Number(pick[0])].company : undefined,
         paid: amount ? `$${formatUnits6(amount[0])}` : undefined,
       });
     });
 
   const link = explorer("address", deployment().gift);
   const rows: { name: string; chain: string; you: string; sealed: boolean }[] = [
+    { name: "One of these four", chain: onShelf(gift.shelf).map((s) => s.company).join(", "), you: "Public", sealed: false },
     { name: "Stock inside", chain: gift.pick, you: mine?.pick ?? (isCreator ? "You can read this" : "Hidden from you"), sealed: true },
     { name: "Total", chain: gift.total, you: "Hidden from everyone", sealed: true },
     ...(paid ? [{ name: "Your part", chain: paid, you: mine?.paid ?? "You can read this", sealed: true }] : []),

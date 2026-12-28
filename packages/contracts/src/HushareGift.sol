@@ -9,11 +9,12 @@ import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {IERC7984Receiver} from "@openzeppelin/confidential-contracts/interfaces/IERC7984Receiver.sol";
-import {IPriceFeed} from "./IPriceFeed.sol";
+import {IStockShelves} from "./IStockShelves.sol";
 
 /// @title HushareGift
 /// @notice Friends pool confidential dollars into a gift of one stock. Each contribution, the total
-///         and the stock that was picked stay encrypted.
+///         and the stock that was picked stay encrypted. The shelf of four stocks it was picked from
+///         is public.
 /// @dev Not audited by a third party. The stock comes from inventory this contract holds, at the
 ///      price of the moment the gift is opened. When inventory is short, the recipient gets the
 ///      dollars instead.
@@ -22,7 +23,8 @@ import {IPriceFeed} from "./IPriceFeed.sol";
 ///      back unsold stock while paused. The owner can never touch the dollars of a gift that was not
 ///      opened, and can never stop a claim, a cancel or a refund.
 ///
-///      The dollar and stock tokens and the price feeds are trusted and cannot be changed later.
+///      The dollar token and the shelves, with their stock tokens and prices, are trusted and cannot be
+///      changed later. The shelves can grow.
 contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pausable {
     enum Status {
         None,
@@ -39,6 +41,9 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         address claimKey;
         /// Prefix of the compressed ephemeral point, 2 or 3.
         uint8 ephemeralPrefix;
+        /// The four stocks the gift can hold. Public, because Zama's compute limit does not allow a
+        /// claim to go through every stock there is.
+        uint16 shelf;
         /// With the prefix, the public key a recipient needs to find the gift and derive its claim key.
         bytes32 ephemeralX;
         euint8 pick;
@@ -59,8 +64,8 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     /// @dev A withdrawal lets the owner read a sum. After a single gift, that sum would be its total.
     ///      An owner who opens nine gifts of their own can still work out the tenth.
     uint256 public constant MIN_BATCH = 10;
-    /// @notice Most stocks a deployment can offer. More would not fit Zama's compute limit in `claim`.
-    uint256 public constant MAX_STOCKS = 4;
+    /// @notice Stocks on one shelf. More would not fit Zama's compute limit in `claim`.
+    uint256 public constant SHELF_SIZE = 4;
     /// @notice Once any price is this old, its feed counts as shut down and gifts pay out dollars.
     /// @dev Longer than any holiday of a stock exchange, shorter than the longest gift.
     uint256 public constant FEED_STOPPED_AFTER = 7 days;
@@ -70,8 +75,8 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     IERC7984 public immutable usd;
     /// @notice Oldest price, in seconds, that still opens a gift.
     uint256 public immutable maxPriceAge;
-    IERC7984[] private _stocks;
-    IPriceFeed[] private _feeds;
+    /// @notice All stocks a gift can hold, four to a shelf.
+    IStockShelves public immutable shelves;
 
     /// @notice How many gifts were opened at a price. Gifts opened after a feed shut down do not count,
     ///         because nothing of theirs stays here.
@@ -79,7 +84,8 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     /// @dev Dollars of opened gifts that the owner has not collected.
     euint64 private _proceeds;
     uint256 private _claimsAtCollect;
-    mapping(uint256 index => uint256) private _claimsAtWithdrawal;
+    mapping(uint256 shelf => uint256) private _claimsFrom;
+    mapping(uint256 stock => uint256) private _claimsAtWithdrawal;
 
     uint256 public giftCount;
     mapping(uint256 id => Gift) private _gifts;
@@ -94,9 +100,10 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     event GiftCancelled(uint256 indexed id);
     event GiftRefunded(uint256 indexed id, address indexed giver);
     event ProceedsCollected(address indexed to);
-    event StockWithdrawn(uint256 indexed index, address indexed to);
+    event StockWithdrawn(uint256 indexed stock, address indexed to);
 
     error InvalidConfig();
+    error InvalidShelf();
     error InvalidClaimKey();
     error InvalidEphemeral();
     error CardTooLong();
@@ -109,48 +116,36 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     error NotRefundable();
     error NothingToRefund();
     error OnlyUsd();
-    error PriceUnavailable(uint256 index);
+    error PriceUnavailable(uint256 stock);
     error TooFewClaims();
     error OwnerRequired();
 
-    constructor(
-        address owner_,
-        IERC7984 usd_,
-        IERC7984[] memory stocks_,
-        IPriceFeed[] memory feeds_,
-        uint256 maxPriceAge_
-    ) Ownable(owner_) {
+    constructor(address owner_, IERC7984 usd_, IStockShelves shelves_, uint256 maxPriceAge_) Ownable(owner_) {
         require(
-            stocks_.length > 0 &&
-                stocks_.length <= MAX_STOCKS &&
-                stocks_.length == feeds_.length &&
+            shelves_.shelfCount() > 0 &&
                 maxPriceAge_ > 0 &&
                 maxPriceAge_ < FEED_STOPPED_AFTER &&
                 usd_.decimals() == 6,
             InvalidConfig()
         );
         usd = usd_;
+        shelves = shelves_;
         maxPriceAge = maxPriceAge_;
-        _stocks = stocks_;
-        _feeds = feeds_;
-        for (uint256 i; i < stocks_.length; ++i) {
-            require(stocks_[i] != usd_ && stocks_[i].decimals() == 6, InvalidConfig());
-            for (uint256 j; j < i; ++j) require(stocks_[i] != stocks_[j], InvalidConfig());
-            _price(i); // a feed that does not answer now is a wrong address
-        }
     }
 
     /// @notice Open a gift.
     /// @param claimKey Address of the key that can open the gift. It must never hold funds itself.
     /// @param ephemeralPrefix First byte of the compressed ephemeral key. Gifts by link carry a random
     ///        one too, so nobody can tell them from gifts to a handle.
-    /// @param pick Encrypted index into the stock list. An index off the list counts as the first stock.
+    /// @param shelf The shelf the stock is from. Everyone can see it.
+    /// @param pick Encrypted place on that shelf, 0 to 3. Anything else counts as the first stock.
     function create(
         address claimKey,
         uint64 deadline,
         uint8 ephemeralPrefix,
         bytes32 ephemeralX,
         bytes calldata card,
+        uint16 shelf,
         externalEuint8 pick,
         bytes calldata inputProof
     ) external whenNotPaused returns (uint256 id) {
@@ -162,11 +157,9 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
 
         require(ephemeralPrefix == 2 || ephemeralPrefix == 3, InvalidEphemeral());
         require(card.length <= MAX_CARD, CardTooLong());
+        require(shelf < shelves.shelfCount(), InvalidShelf());
+        shelves.prepare(shelf);
 
-        euint8 raw = FHE.fromExternal(pick, inputProof);
-        euint8 index = FHE.select(FHE.lt(raw, uint8(_stocks.length)), raw, FHE.asEuint8(0));
-        FHE.allowThis(index);
-        FHE.allow(index, msg.sender);
         euint64 total = FHE.asEuint64(0);
         FHE.allowThis(total);
 
@@ -178,12 +171,21 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
             givers: 0,
             claimKey: claimKey,
             ephemeralPrefix: ephemeralPrefix,
+            shelf: shelf,
             ephemeralX: ephemeralX,
-            pick: index,
+            pick: _readPick(pick, inputProof),
             total: total,
             card: card
         });
         emit GiftCreated(id, msg.sender, claimKey, deadline);
+    }
+
+    /// @dev A place on the shelf. Its creator can read it again later.
+    function _readPick(externalEuint8 pick, bytes calldata inputProof) private returns (euint8 index) {
+        euint8 raw = FHE.fromExternal(pick, inputProof);
+        index = FHE.select(FHE.lt(raw, uint8(SHELF_SIZE)), raw, FHE.asEuint8(0));
+        FHE.allowThis(index);
+        FHE.allow(index, msg.sender);
     }
 
     /// @notice Contribute by calling `confidentialTransferAndCall(gift, amount, proof, abi.encode(id))`
@@ -226,7 +228,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     }
 
     /// @notice Open the gift. Anyone can pay the gas; the claim key's signature fixes the recipient.
-    /// @dev Every stock and the dollars are transferred. All but one carry an encrypted zero, so the
+    /// @dev All four stocks of the shelf and the dollars are transferred. All but one carry an encrypted zero, so the
     ///      transfers look alike from outside. For the same reason every price has to be fresh, not
     ///      just the one of the picked stock. While a price is missing the gift stays closed. If a
     ///      feed has shut down for good, every gift pays out its dollars, whatever stock was picked.
@@ -238,7 +240,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         require(ECDSA.recover(claimDigest(id, to), signature) == gift.claimKey, InvalidSignature());
         gift.status = Status.Claimed;
 
-        euint64 dollars = _anyFeedStopped() ? gift.total : _payInStock(gift, to);
+        euint64 dollars = _anyFeedStopped(gift.shelf) ? gift.total : _payInStock(gift, to);
         FHE.allowTransient(dollars, address(usd));
         usd.confidentialTransfer(to, dollars);
         emit GiftClaimed(id, to);
@@ -248,17 +250,20 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     ///      stock could not be delivered.
     function _payInStock(Gift storage gift, address to) private returns (euint64 dollars) {
         ++claimCount;
+        ++_claimsFrom[gift.shelf];
+        IERC7984[4] memory tokens = shelves.tokensOf(gift.shelf);
+        uint64[4] memory prices = _pricesOf(gift.shelf);
         euint64 total = gift.total;
         euint128 scaled = FHE.mul(FHE.asEuint128(total), uint128(UNIT));
         euint64 zero = FHE.asEuint64(0);
         euint64 delivered = zero;
-        for (uint256 i; i < _stocks.length; ++i) {
+        for (uint256 i; i < SHELF_SIZE; ++i) {
             // Fits 64 bits: a share costs at least a dollar, so there are never more shares than dollars.
-            euint64 shares = FHE.asEuint64(FHE.div(scaled, uint128(_price(i))));
+            euint64 shares = FHE.asEuint64(FHE.div(scaled, uint128(prices[i])));
             euint64 amount = FHE.select(FHE.eq(gift.pick, uint8(i)), shares, zero);
-            FHE.allowTransient(amount, address(_stocks[i]));
+            FHE.allowTransient(amount, address(tokens[i]));
             // A confidential transfer above the balance moves zero, so count what really moved.
-            delivered = FHE.add(delivered, _stocks[i].confidentialTransfer(to, amount));
+            delivered = FHE.add(delivered, tokens[i].confidentialTransfer(to, amount));
         }
 
         dollars = FHE.select(FHE.eq(delivered, 0), total, zero);
@@ -322,18 +327,20 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     }
 
     /// @notice Take back all unsold inventory of one stock. Gifts that are opened later pay out dollars.
+    /// @param stock Its number over all shelves: four times the shelf, plus its place on it.
     /// @dev Only while paused, so nobody puts money in a gift that can no longer become stock.
-    function withdrawStock(uint256 index, address to) external onlyOwner whenPaused {
+    function withdrawStock(uint256 stock, address to) external onlyOwner whenPaused {
         require(to != address(0) && to != address(this), InvalidRecipient());
         // With no claim in between there is nothing new to learn from the balance.
-        uint256 claims = claimCount - _claimsAtWithdrawal[index];
+        uint256 total = _claimsFrom[stock / SHELF_SIZE];
+        uint256 claims = total - _claimsAtWithdrawal[stock];
         require(claims == 0 || claims >= MIN_BATCH, TooFewClaims());
-        _claimsAtWithdrawal[index] = claimCount;
-        IERC7984 stock = _stocks[index];
-        euint64 amount = stock.confidentialBalanceOf(address(this));
-        FHE.allowTransient(amount, address(stock));
-        stock.confidentialTransfer(to, amount);
-        emit StockWithdrawn(index, to);
+        _claimsAtWithdrawal[stock] = total;
+        IERC7984 token = shelves.tokensOf(stock / SHELF_SIZE)[stock % SHELF_SIZE];
+        euint64 amount = token.confidentialBalanceOf(address(this));
+        FHE.allowTransient(amount, address(token));
+        token.confidentialTransfer(to, amount);
+        emit StockWithdrawn(stock, to);
     }
 
     /// @dev Without an owner, the dollars of opened gifts would be stuck here.
@@ -365,12 +372,10 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         return _paid[id][giver];
     }
 
-    /// @notice The stocks on offer and what one share costs now, in dollars with 6 decimals. Reverts
-    ///         while a price is missing, like `claim` does.
-    function stocks() external view returns (IERC7984[] memory tokens, uint64[] memory prices) {
-        tokens = _stocks;
-        prices = new uint64[](tokens.length);
-        for (uint256 i; i < prices.length; ++i) prices[i] = _price(i);
+    /// @notice The four stocks of a shelf that was used before, and what one share costs now, in dollars
+    ///         with 6 decimals. Reverts while a price is missing, like `claim` does.
+    function shelfOf(uint256 shelf) external view returns (IERC7984[4] memory tokens, uint64[4] memory prices) {
+        return (shelves.tokensOf(shelf), _pricesOf(shelf));
     }
 
     function claimDigest(uint256 id, address to) public view returns (bytes32) {
@@ -386,29 +391,28 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         emit GiftRefunded(id, giver);
     }
 
-    /// @dev Refuses prices that are old, zero, negative, below a dollar or absurdly high.
-    function _price(uint256 index) private view returns (uint64) {
-        IPriceFeed feed = _feeds[index];
-        (, int256 answer, , uint256 updatedAt, ) = feed.latestRoundData();
-        uint8 feedDecimals = feed.decimals();
-        require(
-            answer > 0 &&
-                answer <= type(int128).max &&
-                feedDecimals <= 18 &&
-                updatedAt <= block.timestamp &&
-                block.timestamp - updatedAt <= maxPriceAge,
-            PriceUnavailable(index)
-        );
-        uint256 price = (uint256(answer) * UNIT) / 10 ** feedDecimals;
-        require(price >= UNIT && price <= type(uint64).max, PriceUnavailable(index));
-        return uint64(price);
+    /// @dev Refuses prices that are old, zero, negative, below a dollar or absurdly high. All four have to
+    ///      be good, so a refusal says nothing about the picked stock.
+    function _pricesOf(uint256 shelf) private view returns (uint64[4] memory prices) {
+        (int256[4] memory answers, uint256[4] memory updatedAt) = shelves.pricesOf(shelf);
+        for (uint256 i; i < SHELF_SIZE; ++i) {
+            uint256 price = answers[i] > 0 ? uint256(answers[i]) / 100 : 0; // from 8 decimals to 6
+            require(
+                price >= UNIT &&
+                    price <= type(uint64).max &&
+                    updatedAt[i] <= block.timestamp &&
+                    block.timestamp - updatedAt[i] <= maxPriceAge,
+                PriceUnavailable(shelf * SHELF_SIZE + i)
+            );
+            prices[i] = uint64(price);
+        }
     }
 
-    /// @dev Looks at every feed, so the outcome says nothing about the picked stock.
-    function _anyFeedStopped() private view returns (bool) {
-        for (uint256 i; i < _feeds.length; ++i) {
-            (, , , uint256 updatedAt, ) = _feeds[i].latestRoundData();
-            if (updatedAt < block.timestamp && block.timestamp - updatedAt > FEED_STOPPED_AFTER) return true;
+    /// @dev Looks at the whole shelf, so the outcome says nothing about the picked stock.
+    function _anyFeedStopped(uint256 shelf) private view returns (bool) {
+        (, uint256[4] memory updatedAt) = shelves.pricesOf(shelf);
+        for (uint256 i; i < SHELF_SIZE; ++i) {
+            if (updatedAt[i] < block.timestamp && block.timestamp - updatedAt[i] > FEED_STOPPED_AFTER) return true;
         }
         return false;
     }

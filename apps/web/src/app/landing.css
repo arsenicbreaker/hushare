@@ -143,7 +143,10 @@
 .tone-sky .points { color: #0a63b8; }
 .tone-violet .points { color: var(--violet); }
 .points li { display: flex; align-items: center; gap: 11px; }
-.points .coin { width: 34px; }
+.coin-wall { margin-top: 26px; font-size: 17px; }
+.coin-wall .coins { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; max-width: 420px; }
+.coin-wall .coin { width: 100%; }
+.coin-wall p { margin: 18px 0 0; }
 .next-link { display: flex; align-items: center; gap: 16px; margin-top: 32px; font-size: 15px; line-height: 1.4; color: var(--soft); text-decoration: none; }
 .next-link b { display: block; color: var(--ink); font-size: 17px; }
 .next-link:hover b { text-decoration: underline; text-underline-offset: 4px; }

@@ -17,6 +17,10 @@ packages/contracts/cache/
 packages/contracts/broadcast/
 packages/contracts/deployments/31337.json
 
+# design/coins (logos of the issuers, see fetch.py)
+design/coins/source/logos/
+design/coins/__pycache__/
+
 # design/toys (a link to the packages, and the renders)
 design/toys/node_modules
 design/toys/out/

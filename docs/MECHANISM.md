@@ -26,7 +26,8 @@ stateDiagram-v2
 | `creator` | address | Ya |
 | `claimKey` | address sekali pakai | Ya, tapi nggak menunjuk siapa pun |
 | `deadline`, `status`, `givers` | angka biasa | Ya |
-| `pick` | `euint8` | Nggak. Pembuat boleh baca |
+| `shelfOf(id)` | nomor rak, isinya empat saham | Ya |
+| `pick` | `euint8`, tempat 0 sampai 3 di rak | Nggak. Pembuat boleh baca |
 | `ephemeral` | kunci publik sekali pakai | Ya. Kado lewat link memakai kunci acak, jadi nggak bisa dibedakan |
 | `card` | kartu terenkripsi | Cuma bentuk acaknya |
 | `total` | `euint64` | Nggak. Nggak ada yang diberi izin baca |
@@ -36,9 +37,9 @@ stateDiagram-v2
 
 | Fungsi | Syarat | Hasil |
 | --- | --- | --- |
-| `create(key, deadline, ephemeral, card, pick, proof)` | Batas 10 menit sampai 30 hari | Nomor kado baru. Pilihan di luar daftar jadi saham pertama |
+| `create(key, deadline, ephemeral, card, shelf, pick, proof)` | Batas 10 menit sampai 30 hari, raknya ada | Nomor kado baru. Pilihan di luar rak jadi saham pertama. Kado pertama dari sebuah rak sekalian membuat empat tokennya |
 | `confidentialTransferAndCall` di cUSDCMock | Kado masih terbuka | Catatan pemberi dan total bertambah |
-| `claim(id, to, sig)` | Terbuka, belum lewat waktu, ada pemberi, tanda tangan cocok | Empat transfer saham dan satu transfer dolar ke `to` |
+| `claim(id, to, sig)` | Terbuka, belum lewat waktu, ada pemberi, tanda tangan cocok | Empat transfer saham dari raknya dan satu transfer dolar ke `to` |
 | `cancel(id)` | Pembuat, masih terbuka | Refund terbuka |
 | `refund(id, giver)` | Batal atau lewat waktu, belum pernah refund | Dolar kembali ke `giver` |
 | `refundMany(id, max)` | Batal atau lewat waktu | `max` pemberi berikutnya di-refund, mulai dari yang patungan duluan. Pakai 5 supaya muat di batas hitungan Zama |
@@ -66,7 +67,9 @@ Kalau pengirim nggak punya cukup saldo, token memindahkan nol tanpa menggagalkan
 
 ## Buka kado dan rahasia jenis saham
 
-Untuk tiap saham ke-`i` dengan harga `Pᵢ` dolar (6 desimal):
+Satu transaksi Zama cuma muat empat saham. Karena itu 1.752 saham dibagi ke 438 rak berisi empat. **Rak sebuah kado publik, saham yang mana di rak itu rahasia.** Jadi orang luar bisa menebak dengan peluang 1 dari 4, sama seperti waktu sahamnya cuma empat. Tapi sekarang mereka juga tahu empat saham mana yang mungkin.
+
+Untuk tiap saham ke-`i` di rak itu dengan harga `Pᵢ` dolar (6 desimal):
 
 ```text
 qᵢ = (pick == i) ? T × 10⁶ / Pᵢ : 0
@@ -74,20 +77,22 @@ kirim qᵢ ke penerima, untuk semua i
 kirim T dolar kalau nggak ada saham yang terkirim, selain itu 0
 ```
 
-`Pᵢ` dibaca dari feed harga saat kado dibuka. Semua harga harus segar, bukan cuma harga saham yang dipilih. Kalau tidak, transaksi yang gagal akan membocorkan isi kado.
+`Pᵢ` dibaca dari feed harga saat kado dibuka. Semua harga di rak itu harus segar, bukan cuma harga saham yang dipilih. Kalau tidak, transaksi yang gagal akan membocorkan isi kado.
 
 Harga yang basi menahan semua kado sebentar. Kalau ada harga yang nggak diperbarui lebih dari 7 hari, sumbernya dianggap mati, dan setiap kado dibayar `T` dolar penuh tanpa saham.
 
 Perkalian memakai 128 bit supaya nggak meluap. Hasil dibulatkan ke bawah, dengan sisa maksimal sepersejuta lembar. Penerima mendapat lima transfer terenkripsi dan cuma satu yang bukan nol.
 
-**Contoh:** Ani $50, Budi $30, Citra $45. Total $125. Kalau isinya mAAPL dengan harga tiruan $250, Maya mendapat 0,5 lembar.
+**Contoh:** Ani $50, Budi $30, Citra $45. Total $125. Kalau isinya mAAPL dengan harga demo $346,74, Maya mendapat 0,360500 lembar.
 
 | Saham | Harga tiruan |
 | --- | --- |
-| mAAPL | $250 |
-| mNVDA | $200 |
-| mTSLA | $400 |
-| mMSFT | $500 |
+| mAAPL | $346,74 |
+| mNVDA | $137,96 |
+| mTSLA | $385,09 |
+| mMSFT | $461,98 |
+
+Itu rak pertama. Daftar lengkap ada di `packages/shared/src/stocks.json`, dan nomor saham nggak pernah berubah. Sekitar 320 saham belum punya harga dari penerbitnya, jadi memakai $100.
 
 ## Kunci kado
 
@@ -130,7 +135,7 @@ Orang yang melihat langkah kedua harus membuat komitmen sendiri dan menunggu 10 
 
 ## Biaya
 
-Diukur 26 Desember 2026 di salinan privat (fork) BSC testnet, dengan kontrak Zama asli dan bukti enkripsi asli dari relayer. Angka deploy diperbarui 27 Desember. Angka lain dari sebelum audit kontrak, dan buka kado sekarang sedikit lebih mahal. Perkiraan biaya memakai 0,1 gwei.
+Diukur 26 Desember 2026 di salinan privat (fork) BSC testnet, dengan kontrak Zama asli dan bukti enkripsi asli dari relayer. Angka deploy diperbarui 27 Desember. Angka di tabel ini dari sebelum ada rak saham dan belum diukur ulang di jaringan. Angka lain dari sebelum audit kontrak, dan buka kado sekarang sedikit lebih mahal. Perkiraan biaya memakai 0,1 gwei.
 
 | Aksi | Gas | Perkiraan tBNB |
 | --- | --- | --- |
@@ -155,4 +160,4 @@ Membaca angka terenkripsi belum bisa dites di fork, karena jaringan kunci Zama c
 
 ## Batas model ini
 
-Stok saham tiruan diisi di awal, satu miliar lembar per saham. Kalau stok kurang, penerima mendapat dolar penuh. Dolar dari kado yang sudah dibuka ditarik pemilik kontrak, misalnya buat membeli stok baru. Di testnet, harga dan sahamnya tiruan.
+Stok saham tiruan diisi waktu raknya pertama dipakai. Kalau stok kurang, penerima mendapat dolar penuh. Dolar dari kado yang sudah dibuka ditarik pemilik kontrak, misalnya buat membeli stok baru. Di testnet, harga dan sahamnya tiruan.

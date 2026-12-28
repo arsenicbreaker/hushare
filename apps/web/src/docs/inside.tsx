@@ -69,7 +69,7 @@ export const INSIDE: DocPage[] = [
           head={["Choice", "Reason", "Price"]}
           rows={[
             ["Money stays in dollars until opening", "Refunds are exact", "The number of shares depends on the day of opening"],
-            ["All four stocks are transferred", "Nobody can see which one counts", "Opening costs more gas"],
+            ["All four stocks of a shelf are transferred", "Nobody can see which one counts", "Opening costs more gas"],
             ["One-time keys for gifts to a handle", "The creator cannot take the gift, and strangers cannot see whom it is for", "The recipient has to register first"],
             ["Cards live on the chain", "A gift survives without our server", "Wrapping costs about 735,000 gas"],
             ["The limit is per giver, not per gift", "A limit on the total would let strangers guess it", "A gift has no upper limit"],
@@ -272,8 +272,8 @@ send T dollars if no stock was delivered, otherwise send 0`}</Code>
             ]}
           />
           <p>
-            Opening uses 10.1 million HCU of the 20 million that Zama allows in one transaction. That is why a gift contract can
-            offer four stocks at most.
+            Opening uses 10.1 million HCU of the 20 million that Zama allows in one transaction. That is why the
+            stocks stand on shelves of four, and a gift says in public which shelf it is from.
           </p>
         </>,
       ],

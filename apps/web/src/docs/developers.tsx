@@ -1,5 +1,4 @@
 import { CODE } from "@/components/site";
-import { STOCKS } from "@hushare/shared/deployment";
 import testnet from "../../../../packages/contracts/deployments/97.json";
 import { Address, Code, Note, Out, Table, To, type DocPage } from "./parts";
 
@@ -98,7 +97,7 @@ export const DEVELOPERS: DocPage[] = [
   {
     slug: "contracts",
     name: "Contracts",
-    lead: "Two contracts make up Hushare: HushareGift holds the money and the rules, and HandleRegistry maps handles to keys.",
+    lead: "Three contracts make up Hushare: HushareGift holds the money and the rules, MockShelves lists every stock, and HandleRegistry maps handles to keys.",
     sections: [
       [
         "Addresses",
@@ -111,7 +110,7 @@ export const DEVELOPERS: DocPage[] = [
               ["HandleRegistry", <Address key="a" value={testnet.registry} />],
               ["cUSDCMock, by Zama", <Address key="a" value={testnet.cusdc} />],
               ["USDCMock, by Zama", <Address key="a" value={testnet.usdc} />],
-              ...STOCKS.map(({ symbol }, i) => [`Encrypted ${symbol}`, <Address key="a" value={testnet.stocks[i]!} />]),
+              ...("shelves" in testnet ? [["MockShelves, all stocks", <Address key="a" value={String(testnet.shelves)} />]] : []),
             ]}
           />
           <p>
@@ -127,9 +126,9 @@ export const DEVELOPERS: DocPage[] = [
           head={["Function", "Who can call it", "What it does"]}
           rows={[
             [
-              <code key="a">create(claimKey, deadline, ephemeralPrefix, ephemeralX, card, pick, inputProof)</code>,
+              <code key="a">create(claimKey, deadline, ephemeralPrefix, ephemeralX, card, shelf, pick, inputProof)</code>,
               "Anyone, unless paused",
-              "Makes a gift and returns its number. A pick off the list counts as the first stock.",
+              "Makes a gift and returns its number. The shelf is public. The pick is the encrypted place on it, 0 to 3, and anything else counts as 0. The first gift from a shelf also creates its four tokens.",
             ],
             [<code key="a">claim(id, to, signature)</code>, "Anyone with a valid signature of the gift key", "Opens the gift and pays out to the address in the signature."],
             [<code key="a">cancel(id)</code>, "The creator, while it is open", "Closes the gift. Refunds can start."],
@@ -157,7 +156,8 @@ export const DEVELOPERS: DocPage[] = [
             [<code key="a">giftCount()</code>, "The number of the newest gift"],
             [<code key="a">paidBy(id, giver)</code>, "The encrypted part of one giver"],
             [<code key="a">refundsLeft(id)</code>, "How many givers refundMany still has to look at"],
-            [<code key="a">stocks()</code>, "The stock tokens and their prices with 6 decimals"],
+            [<code key="a">shelfOf(shelf)</code>, "The four stock tokens of a shelf and their prices with 6 decimals"],
+            [<code key="a">shelves()</code>, "The contract with all stocks. Its balancesOf(account) finds every stock of one account"],
             [<code key="a">claimDigest(id, to)</code>, "The hash that the gift key has to sign"],
           ]}
         />,
@@ -170,7 +170,7 @@ export const DEVELOPERS: DocPage[] = [
             [<code key="a">pause()</code>, "Stops new gifts and contributions only"],
             [<code key="a">unpause()</code>, ""],
             [<code key="a">collectProceeds(to)</code>, "Dollars of opened gifts, after at least 10 more were opened"],
-            [<code key="a">withdrawStock(index, to)</code>, "Only while paused, and only when none or at least 10 gifts were opened since the last time"],
+            [<code key="a">withdrawStock(stock, to)</code>, "Only while paused, and only when none or at least 10 gifts were opened since the last time"],
             [<code key="a">transferOwnership(to)</code>, "The new owner has to accept. The role cannot be given up"],
           ]}
         />,
@@ -185,7 +185,7 @@ export const DEVELOPERS: DocPage[] = [
             [<code key="a">MIN_DURATION</code>, "10 minutes"],
             [<code key="a">MAX_DURATION</code>, "30 days"],
             [<code key="a">MIN_BATCH</code>, "10 opened gifts"],
-            [<code key="a">MAX_STOCKS</code>, "4"],
+            [<code key="a">SHELF_SIZE</code>, "4 stocks"],
             [<code key="a">maxPriceAge</code>, "1 hour"],
             [<code key="a">FEED_STOPPED_AFTER</code>, "7 days"],
           ]}
