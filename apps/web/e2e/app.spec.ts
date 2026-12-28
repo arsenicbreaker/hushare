@@ -262,3 +262,47 @@ test("old addresses lead to their new place", async ({ page }) => {
   const back = await page.request.get("/account?privy_oauth_code=x&privy_oauth_state=y", { maxRedirects: 0 });
   expect(back.headers().location).toContain("/app/login?privy_oauth_code=x&privy_oauth_state=y");
 });
+
+test("the offer to install explains itself, closes for good, and stays in Account", async ({ page }) => {
+  await enter(page);
+  const offer = page.getByRole("complementary", { name: "Install the app" });
+  await offer.getByRole("button", { name: "Install app" }).click();
+  const steps = page.getByRole("dialog", { name: /Put Hushare on your/ });
+  await expect(steps.getByRole("listitem").first()).toBeVisible();
+  await steps.getByRole("button", { name: "Got it" }).click();
+  await expect(steps).toBeHidden();
+  await offer.getByRole("button", { name: "Close" }).click();
+  await expect(offer).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Hi there" })).toBeVisible();
+  await expect(offer).toBeHidden();
+  await page.goto("/app/account");
+  await page.getByRole("button", { name: /^Install app/ }).click();
+  await expect(steps).toBeVisible();
+});
+
+test("the browser's own install window is used when it has one, even if it was offered on the landing page", async ({ page }) => {
+  await page.goto("/");
+  const offer = () =>
+    page.evaluate(() => {
+      const event = new Event("beforeinstallprompt", { cancelable: true });
+      Object.assign(event, { prompt: async () => (Object.assign(window, { asked: true }), { outcome: "accepted" }) });
+      return !window.dispatchEvent(event);
+    });
+  // The browser waits longer than this page needs to start listening. The test does not.
+  await expect.poll(offer).toBe(true);
+  await page.getByRole("link", { name: "Open the app" }).first().click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Try it without logging in" }).click();
+  await page.getByRole("button", { name: "Install app" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { asked?: boolean }).asked)).toBe(true);
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(0);
+});
+
+test("the manifest has the icons that browsers ask for", async ({ page }) => {
+  const { icons } = await (await page.request.get("/manifest.webmanifest")).json();
+  expect(icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
+  for (const { src } of icons) expect((await page.request.get(src)).ok()).toBe(true);
+});

@@ -10,8 +10,8 @@
  */
 :root {
   color-scheme: light;
-  --ground: #f6f5f1;
-  --backdrop: #edeae3;
+  --ground: #fbfaf8;
+  --backdrop: #f3f1ec;
   --ink: #17141f;
   --soft: #5a5663;
   --control: #878390;
@@ -112,6 +112,24 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .notice { margin: 10px auto 0; padding: 12px 20px; border-radius: 18px; max-width: calc(100% - 40px); font-size: 15px; background: var(--sun); box-shadow: var(--shine), var(--lift); }
 footer { color: var(--soft); padding: 12px var(--edge) 28px; font-size: 13px; }
 footer p { margin: 0 auto; text-align: center; }
+
+/* The offer to install, above the header, and the sheet with the steps */
+.install { display: flex; align-items: center; gap: 12px; padding: max(10px, env(safe-area-inset-top)) var(--edge) 10px 8px; background: #fff; border-bottom: 1px solid var(--line); }
+.install p { flex: 1; display: grid; font-size: 17px; line-height: 1.25; }
+.install p .soft { font-size: 14px; }
+.install + .top { padding-top: 10px; }
+.install .button { flex: none; }
+.install-close { appearance: none; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; border-radius: 50%; color: var(--soft); background: none; cursor: pointer; }
+.install-close:hover { color: var(--ink); background: var(--fill); }
+.install-icon { flex: none; display: block; border-radius: 24%; }
+.sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: var(--app); max-height: 90dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 36px 36px 0 0; overflow-y: auto; color: var(--ink); background: #fff; }
+.sheet::backdrop { background: rgb(23 20 31 / 0.4); }
+.sheet-body { display: grid; justify-items: center; gap: 20px; padding: 30px 24px max(22px, env(safe-area-inset-bottom)); text-align: center; }
+.sheet .button { width: 100%; }
+.install-steps { list-style: none; counter-reset: step; width: 100%; margin: 0; padding: 0; display: grid; gap: 14px; text-align: left; }
+.install-steps li { counter-increment: step; display: flex; align-items: center; gap: 14px; }
+.install-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 13px; font-weight: 600; background: var(--lilac); }
+.install-note { width: 100%; padding: 14px 18px; border-radius: 18px; text-align: left; font-size: 15px; background: var(--sun); }
 
 .panel { border-radius: 28px; padding: 22px; display: grid; gap: 14px; width: 100%; background: var(--glass); box-shadow: var(--shine), var(--lift); }
 .narrow { padding-top: 12px; display: grid; gap: 20px; }
@@ -302,8 +320,9 @@ textarea { min-height: 104px; resize: vertical; }
 .rows li + li { border-top: 1px solid var(--line); }
 .rows .name { flex: 1; line-height: 1.35; }
 .rows.links li { padding: 0; }
-.rows.links a { flex: 1; display: flex; align-items: center; gap: 14px; padding: 11px 0; text-decoration: none; }
-.rows.links a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rows.links :is(a, li > button) { flex: 1; display: flex; align-items: center; gap: 14px; padding: 11px 0; text-decoration: none; }
+.rows.links :is(a, li > button):hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rows.links li > button { appearance: none; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .go { display: grid; color: var(--control); }
 
 .progress:empty { display: none; }
@@ -370,6 +389,7 @@ textarea { min-height: 104px; resize: vertical; }
 .intro-dots i { width: 12px; height: 12px; border-radius: 5px; background: var(--lilac); transition: width 0.3s var(--ease), background 0.3s; }
 .intro-dots .now { width: 32px; background: var(--violet); }
 .intro-sheet .button { width: 100%; }
+@keyframes up { from { transform: translateY(100%); } }
 @keyframes lift { to { opacity: 0; visibility: hidden; transform: scale(1.06); } }
 @keyframes bounce { 50% { transform: translateY(-16px) scale(0.98, 1.03); } }
 
@@ -384,6 +404,7 @@ textarea { min-height: 104px; resize: vertical; }
   .screen-body, .screen h1 { animation: push 0.42s var(--ease); }
   .intro-words p { animation: push 0.42s 0.05s var(--ease) backwards; }
   .intro-stage { animation: hop 0.6s var(--spring) backwards; }
+  .sheet[open] { animation: up 0.42s var(--ease); }
   .splash .toy { animation: bounce 0.75s ease-in-out infinite; }
   .splash.done .toy { animation-play-state: paused; }
 }
@@ -399,6 +420,6 @@ textarea { min-height: 104px; resize: vertical; }
   .amount { font-size: 50px; margin-top: 0; }
   .screen:has(.keys) .screen-body { gap: 11px; }
 }
-@media (max-width: 360px) { .settings .name .small, .door { display: none; } .balance > .toy { width: 104px; } }
+@media (max-width: 360px) { .install p .soft, .settings .name .small, .door { display: none; } .balance > .toy { width: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation-duration: 0.01ms !important; } .spinner { animation-duration: 3s !important; } .confetti { display: none; } }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: #fff; --frost: none; } .capsule::before, .menu, .intro-sheet, .inside { background: #fff; } .capsule::before, .bubble, .screen-action .button.button:not(.plain, :disabled) { backdrop-filter: none; } .app, .intro { --pane: #fff; } .bubble { background: rgb(75 43 214 / 0.13); } .tabs-blur { display: none; } }
