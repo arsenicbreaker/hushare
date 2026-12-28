@@ -1,16 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { askToInstall, closeOffer, device, installState, listenForInstall, subscribeInstall, type Device } from "@/lib/install";
+import { askToInstall, closeOffer, device, installState, subscribeInstall, type Device } from "@/lib/install";
 import { useProfile } from "./hooks";
 import { Icon } from "./icons";
 import { MenuButton } from "./rows";
-
-/** In the root layout, so the browser's offer is also heard on the landing page. */
-export function InstallListener() {
-  useEffect(listenForInstall, []);
-  return null;
-}
 
 const useInstallState = () => useSyncExternalStore(subscribeInstall, installState, () => null);
 

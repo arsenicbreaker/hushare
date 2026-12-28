@@ -5,7 +5,7 @@ import { useAction, useGift, useProfile } from "@/components/hooks";
 import { LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { giftAbi, GiftStatus } from "@hushare/shared/abi";
 import { walletAccount } from "@/lib/account";
-import { formatUnits6 } from "@/lib/actions";
+import { formatUnits6 } from "@/lib/money";
 import { onShelf } from "@hushare/shared/stocks";
 import { deployment, explorer } from "@/lib/config";
 import { decrypt, publicClient } from "@/lib/fhe";

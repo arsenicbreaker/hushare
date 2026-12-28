@@ -1,5 +1,5 @@
 "use client";
-import { Frame } from "@/components/shell";
+import { Frame } from "@/components/frame";
 import { Notice } from "@/components/ui";
 
 export default function NotFound() {

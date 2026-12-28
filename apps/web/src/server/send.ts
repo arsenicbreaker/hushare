@@ -4,6 +4,9 @@ import { withRoom } from "@/lib/config";
 import { locked } from "./db";
 import { publicClient, sponsor } from "./env";
 
+/** New accounts stop when the sponsor has less gas than this left, so gifts can still be opened and refunded. */
+export const RESERVE_UNITS = 200_000_000n;
+
 /**
  * Hands out the sponsor's nonces one at a time, also when several servers run at once. Public nodes
  * can lag behind, so a nonce used in the last minute counts even when the node does not show it yet.

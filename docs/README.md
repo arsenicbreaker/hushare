@@ -8,6 +8,7 @@ Patungan kado saham dengan nominal, total, dan jenis saham yang terenkripsi. Tra
 | [DEPLOY.md](DEPLOY.md) | Cara memasang situs di server, termasuk login Google |
 | [TESTNET.md](TESTNET.md) | Alamat kontrak di BSC testnet dan bukti tes tiap transaksi |
 | [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md) | Audit smart contract: temuan, perbaikan, hak pemilik, dan yang masih terbuka |
+| [PRODUCTION-AUDIT.md](PRODUCTION-AUDIT.md) | Kesiapan produksi, syarat hackathon, dan pekerjaan yang tersisa |
 | [UIUX-AUDIT.md](UIUX-AUDIT.md) | Temuan UI/UX per layar, perbaikan, dan yang masih terbuka |
 | [PRD.md](PRD.md) | Masalah, pengguna, fitur, syarat selesai, aturan bisnis |
 | [USER-FLOWS.md](USER-FLOWS.md) | Langkah tiap alur, teks layar, keadaan gagal |

@@ -4,13 +4,11 @@ import { DEMO_DOLLARS, deployment } from "@/lib/config";
 import { query } from "@/server/db";
 import { HttpError, publicClient, sponsor } from "@/server/env";
 import { address, body, handle, sponsored } from "@/server/http";
-import { send, sendGas } from "@/server/send";
+import { RESERVE_UNITS, send, sendGas } from "@/server/send";
 
 const AMOUNT = BigInt(DEMO_DOLLARS) * 1_000_000n;
 /** Enough for about ten contributions. */
 const GAS_UNITS = 20_000_000n;
-/** New accounts stop when the sponsor has less than this left, so gifts can still be opened and refunded. */
-const RESERVE_UNITS = 200_000_000n;
 
 /**
  * Gives a new account a little gas and the same 500 confidential demo dollars as everyone else.

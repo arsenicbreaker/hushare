@@ -8,7 +8,8 @@ import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components
 import { Toy } from "@/components/toy";
 import { GiftBox, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
-import { contribute, formatDeadline, formatUnits6, lookupHandle, parseDollars, type GiftView } from "@/lib/actions";
+import { contribute, formatDeadline, lookupHandle, type GiftView } from "@/lib/actions";
+import { formatUnits6, parseDollars } from "@/lib/money";
 import { isGiftFor, normalizeHandle } from "@hushare/shared/keys";
 
 export default function Contribute({ params }: { params: Promise<{ id: string }> }) {

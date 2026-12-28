@@ -169,4 +169,91 @@ export const TRUST: DocPage[] = [
       ],
     ],
   },
+  {
+    slug: "privacy-policy",
+    name: "Privacy policy",
+    lead: "What this website keeps about you, why, and how to remove it. Last changed on 28 December 2026.",
+    sections: [
+      [
+        "Who runs this",
+        <p>
+          Hushare is a testnet demo by a small team, made for a hackathon. It is not a company and offers no financial service.
+          Reach the team through <Out href={`${CODE}/issues`}>GitHub</Out>. That page is public, so leave personal details out.
+        </p>,
+      ],
+      [
+        "What we keep",
+        <Table
+          head={["Data", "Why", "How long"]}
+          rows={[
+            ["A scrambled form of your network address", "Daily limits, so nobody can empty the gas wallet", "One day. It is wiped at the next request after that"],
+            ["Your wallet address, when you get demo dollars", "Each account gets them once", "As long as the demo runs"],
+            ["The number of a gift, the wallet that opened it, and the transaction", "You can see your gift again after a lost connection. All of this is public on the chain too", "As long as the demo runs"],
+            ["That a handle, an opening or a refund was paid for", "Daily limits", "About two days"],
+          ]}
+        />,
+      ],
+      [
+        "What stays in your browser",
+        <p>
+          Your keys, your list of gifts and your settings are stored in this browser and are not sent to us. We use no
+          advertising, no analytics and no tracking cookies.
+        </p>,
+      ],
+      [
+        "Who else gets data",
+        <p>
+          The site is delivered through Cloudflare, which sees your network address. If you log in with Google or email, Privy
+          handles that login and receives your email address. Zama and the public blockchain nodes see your network address and
+          your requests. <To page="privacy">Who can see what</To> has the details.
+        </p>,
+      ],
+      [
+        "Google and email login",
+        <p>
+          The login only opens your account. We do not read your contacts, mail or files, we do not store your email address on our
+          server, and we do not sell or share it.
+        </p>,
+      ],
+      [
+        "Removing your data",
+        <ul>
+          <li>Logging out in the app, or clearing the site data, removes everything in your browser. Copy your recovery code first.</li>
+          <li>For the rest, ask us on GitHub. Name the wallet address, not your name or email.</li>
+          <li>What is on the blockchain is public and cannot be removed by anyone.</li>
+        </ul>,
+      ],
+    ],
+  },
+  {
+    slug: "terms",
+    name: "Terms of use",
+    lead: "The short rules for using this demo. Last changed on 28 December 2026.",
+    sections: [
+      [
+        "It is a demo",
+        <ul>
+          <li>Everything runs on a test network. The dollars and stocks are mock tokens without value.</li>
+          <li>Nothing here is a share, a security, an offer or financial advice, and nothing can be exchanged for money.</li>
+          <li>The demo can change, pause or stop, and test data can disappear.</li>
+        </ul>,
+      ],
+      [
+        "Your part",
+        <ul>
+          <li>Never send real money or real tokens to an address you see here.</li>
+          <li>Keep your recovery code and gift links safe. We do not have them and cannot restore them.</li>
+          <li>Do not take handles to pretend to be someone else, and do not send unlawful or hurtful notes.</li>
+          <li>Do not try to drain the demo or block it for others. To test its security, run your own copy.</li>
+        </ul>,
+      ],
+      [
+        "No guarantee",
+        <p>
+          The software comes as it is. The contracts have had no outside audit. As far as the law allows, the team is not liable
+          for losses from using this demo.
+        </p>,
+      ],
+    ],
+  },
 ];

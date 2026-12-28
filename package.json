@@ -18,5 +18,10 @@
     "test:e2e": "npm run test:e2e -w @hushare/web --",
     "chain:local": "bash scripts/local-chain.sh",
     "deploy:testnet": "npm run deploy:testnet -w @hushare/contracts"
+  },
+  "overrides": {
+    "ws@8": "^8.23.1",
+    "semver@7": "^7.8.6",
+    "es-toolkit": "^1.53.1"
   }
 }

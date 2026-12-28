@@ -1,7 +1,8 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { STOCKS, worth } from "@hushare/shared/stocks";
-import { ensureFunded, formatUnits6, readDollars, readShares, type Holding } from "@/lib/actions";
+import { ensureFunded, readDollars, readShares, type Holding } from "@/lib/actions";
+import { formatUnits6 } from "@/lib/money";
 import { useAction } from "./hooks";
 import { Icon } from "./icons";
 import { Toy } from "./toy";

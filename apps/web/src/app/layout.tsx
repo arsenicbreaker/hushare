@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Rubik } from "next/font/google";
 import type { ReactNode } from "react";
-import { InstallListener } from "@/components/install";
+import { InstallListener } from "@/components/install-listener";
 import { SITE_URL } from "@/lib/config";
 import "./globals.css";
 

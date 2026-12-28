@@ -67,6 +67,7 @@ export const SiteFooter = () => (
       <Links title="App" links={[["Open the app", "/app"], ["Wrap a gift", "/app/create"], ["Pick a handle", "/app/handle"]]} />
       <Links title="Resources" links={[["Docs", "/docs"], ["How it works", "/#how"], ["Privacy", "/#privacy"], ["Help", "/app/help"], ["Share on X", SHARE]]} />
       <Links title="Developers" links={[["Gift contract", SCAN + testnet.gift], ["Handle registry", SCAN + testnet.registry], ["Source code", CODE]]} />
+      <Links title="Legal" links={[["Privacy policy", "/docs/privacy-policy"], ["Terms of use", "/docs/terms"]]} />
       <div className="legal">
         <Disclaimer />
       </div>

@@ -45,7 +45,7 @@
 | U18 | Batas panjang catatan tidak kelihatan | Sisa karakter muncul saat tinggal sedikit | Selesai |
 | U19 | Tombol "+" di luar area navigasi untuk pembaca layar | Digabung ke satu navigasi | Selesai |
 | U20 | Garis tepi kolom isian hanya 2,6:1 di bagian latar paling gelap, patokannya 3:1 | Belum diubah. Bidang kolomnya sendiri lebih terang dari latar | Terbuka |
-| U21 | Judul tab browser sama di semua halaman | | Terbuka |
+| U21 | Judul tab browser sama di semua halaman | Tiap halaman aplikasi punya judul sendiri | Selesai |
 | U22 | Isian hilang kalau halaman dimuat ulang di tengah bikin kado | | Terbuka |
 | U23 | Akun berpassword minta password lagi tiap halaman dimuat ulang | Disengaja: kunci tidak disimpan dalam keadaan terbuka | Tetap |
 

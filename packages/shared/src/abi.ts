@@ -12,6 +12,7 @@ export const giftAbi = parseAbi([
   "function giftsFrom(uint256 first, uint256 count) view returns (Gift[])",
   "function paidBy(uint256 id, address giver) view returns (bytes32)",
   "function giftCount() view returns (uint256)",
+  "function maxPriceAge() view returns (uint256)",
   "event GiftCreated(uint256 indexed id, address indexed creator, address claimKey, uint64 deadline)",
   "event GiftContributed(uint256 indexed id, address indexed giver)",
   "error InvalidShelf()",
@@ -32,6 +33,7 @@ export const giftAbi = parseAbi([
 
 export const shelvesAbi = parseAbi([
   "function tokensOf(uint256 shelf) view returns (address[4])",
+  "function pricesOf(uint256 shelf) view returns (int256[4] answers, uint256[4] updatedAt)",
   "function balancesOf(address account) view returns (uint256[] stocks, address[] tokens, bytes32[] balances)",
 ]);
 

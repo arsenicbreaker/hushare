@@ -12,7 +12,14 @@ export const publicClient = createPublicClient({ chain, transport: server });
 export function sponsor() {
   const key = process.env.SPONSOR_PRIVATE_KEY;
   if (!key) throw new HttpError(503, "Gas sponsorship is not set up on this server.");
-  const account = privateKeyToAccount(key as Hex);
+  let account;
+  try {
+    account = privateKeyToAccount((key.startsWith("0x") ? key : `0x${key}`) as Hex);
+  } catch {
+    // The library's own message could repeat part of the key.
+    console.error("SPONSOR_PRIVATE_KEY is not a private key. It needs 64 hexadecimal characters.");
+    throw new HttpError(503, "Gas sponsorship is not set up on this server.");
+  }
   return createWalletClient({ account, chain, transport: server });
 }
 

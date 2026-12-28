@@ -64,4 +64,4 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 
 ## Kalau ada masalah
 
-Kontrak nggak punya tombol berhenti. Kalau ada bug: matikan tombol "Wrap it" dan "Add to the gift", pasang pengumuman, bantu refund kado yang bisa di-refund, lalu deploy kontrak baru dengan alamat baru. Kado lama tetap bisa dibaca dari halaman lama.
+Pemilik kontrak menjeda kado dan patungan baru dengan `pause()`. Buka kado, batal, dan refund tetap jalan. Lalu pasang pengumuman, bantu refund kado yang bisa di-refund, lalu deploy kontrak baru dengan alamat baru. Kado lama tetap bisa dibaca dari halaman lama.
