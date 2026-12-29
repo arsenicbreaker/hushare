@@ -34,7 +34,7 @@ typography:
     fontSize: 66px
     fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: -0.055em
+    letterSpacing: -0.045em
   body:
     fontFamily: Rubik
     fontSize: 17px
@@ -85,7 +85,7 @@ components:
 
 # Desain Hushare
 
-Sumbernya `apps/web/src/app/globals.css` per 28 Desember 2026. Yang belum ada di kode diberi tanda **Usulan**.
+Sumbernya `apps/web/src/app/globals.css`, `landing.css`, dan `docs/docs.css` per 29 Desember 2026. Yang belum ada di kode diberi tanda **Usulan**.
 
 ## Overview
 
@@ -112,7 +112,7 @@ Semua teks memakai **Rubik**, huruf yang sudutnya tumpul. Next.js menyajikannya 
 - Judul memakai tebal 700 dengan jarak huruf rapat. Judul perkenalan memakai tebal 500, 68 px di desktop dan 44 px di ponsel.
 - Teks antarmuka memakai huruf kapital di awal kalimat saja.
 - Lebar paragraf maksimal 62 karakter.
-- Teks terkecil 13 px di bagian bawah halaman dan kode acak, serta 11 px di menu bawah.
+- Teks terkecil 13 px di bagian bawah halaman dan kode acak, serta 12 px di menu bawah (`.capsule a`).
 
 ## Layout
 
@@ -190,7 +190,7 @@ Setiap layar memuat keterangan bahwa saham ini tiruan dan nggak bernilai.
 
 **Koin saham.** Koin kaca berwarna dengan logo timbul, satu untuk masing-masing dari 1.752 saham dan reksa dana. Nggak ada tulisan tambahan di koin. Kode saham dan kata "testnet mock" ada di teks sebelahnya. Warnanya diambil dari logo. Empat koin satu rak ada di satu file `coins/<rak>.webp`. Rak memang publik, jadi server nggak tahu saham mana yang dipilih. Cara membuatnya ada di [design/coins](../design/coins/README.md). Halaman perkenalan dan Help menampilkan keterangan bahwa Hushare nggak berafiliasi. Sumber logo ada di [ATTRIBUTION.md](ATTRIBUTION.md).
 
-**Ubin tindakan.** Dua ubin di bawah saldo. Yang utama violet.
+**Ubin tindakan.** Dua ubin di bawah saldo: utama (`Wrap a gift`) memakai Sun `#FFC22E` (`.tile.main`), dan sekunder (`Receive a gift`) memakai Mint `#7FE0BD` (`.tile`).
 
 **Panel.** Satu panel buat satu urusan. Jangan taruh panel di dalam panel.
 
@@ -218,8 +218,8 @@ Kotak kado violet dengan pita telinga dan lubang kunci di tengah. Artinya kado y
 | --- | --- |
 | `apps/web/public/logo.svg` | Logo dengan nama, di latar terang |
 | `apps/web/public/logo-white.svg` | Logo dengan nama, di latar violet |
-| `apps/web/public/logo-mark.svg`, `logo-mark-white.svg` | Kadonya saja, satu warna |
-| `apps/web/public/icon-1024.png` | Foto profil dan toko aplikasi |
+| `apps/web/public/logo-mark.svg` | Kadonya saja, satu warna (footer situs publik) |
+| `apps/web/public/icon-192.png`, `icon-512.png`, `icon-1024.png` | Ikon PWA, logo README, foto profil, dan toko aplikasi |
 | `apps/web/src/app/icon.svg` | Ikon tab |
 | `apps/web/src/app/apple-icon.png` | Ikon layar utama iPhone |
 

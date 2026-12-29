@@ -56,14 +56,14 @@ gantt
 
 ## Yang dikumpulkan
 
-- [ ] Kontrak di BSC testnet, terverifikasi
-- [ ] Website demo
-- [ ] Repo publik dengan README dan dokumentasi bahasa Inggris
+- [x] Kontrak di BSC testnet, terverifikasi (`exact_match` Sourcify API v2, 29 Desember 2026)
+- [x] Website demo (`https://hushare.web.id`, `/api/health` 200 OK)
+- [ ] Repo publik dengan README dan dokumentasi bahasa Inggris (siap di branch `docs/audit-sync-minimal`, menunggu merge ke `main`)
 - [ ] Video pitch tiga menit
 - [ ] Thread atau artikel X
 - [ ] Form HackQuest dengan keempat link
 
-Naskah videonya ada di [blueprint awal](https://claude.ai/artifact/XynWcDANAnvUkpZusM7RSj). Hadiah dan syarat dari [halaman hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
+Hadiah dan syarat dari [halaman hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
 
 ## Jawaban buat juri
 
@@ -74,3 +74,18 @@ Naskah videonya ada di [blueprint awal](https://claude.ai/artifact/XynWcDANAnvUk
 | End-to-end functionality | Tautan transaksi E01, E02, E03, dan E05 |
 | User experience | Hasil tes lima orang luar |
 | Mainnet readiness | [Yang masih terbuka](AUDIT.md#yang-masih-terbuka), ditulis jujur |
+
+## Mainnet Blueprint (Q1 2027, Zama BSC Mainnet)
+
+- **Target jaringan:** Zama BSC Mainnet dijadwalkan Q1 2027 (testnet Zama di BSC baru live 15 Desember 2026).
+- **Swap modular `IStockShelves`:** arsitektur rak terpisah memungkinkan penggantian `MockShelves` ke adapter aset nyata tanpa mengubah inti `HushareGift`:
+  - `OndoShelves` (jalur utama): integrasi Ondo Global Markets (`AAPLon`, `TSLAon`, `NVDAon`, `QQQon`) dengan dukungan mint/redeem 24/7.
+  - `BStocksShelves` / `XStocksShelves` (alternatif sekunder): dukungan penerbit teregulasi lain seperti Dinari, Backed, dan Swarm.
+- **Checklist hardening mainnet:**
+  - Escape hatch `MIN_BATCH` saat kontrak dalam status `paused` agar dana dan sisa stok tetap dapat diselamatkan.
+  - Mitigasi griefing klaim `$0` (batas minimum kontribusi atau syarat nilai kado sebelum dihitung dalam batch).
+  - Penanganan `try/catch` terhadap blocklist `cUSDC` di `refundMany` agar satu alamat terblokir tidak macetkan refund pemberi lain.
+  - Perlindungan `ReentrancyGuardTransient` pada alur transfer dan klaim.
+  - Tata kelola multisig + timelock untuk fungsi admin dan parameter protokol.
+  - Audit eksternal penuh khusus kontrak FHEVM sebelum peluncuran.
+  - Kajian legal dan merek dagang (trademark) untuk penamaan saham dan tampilan penerbit.

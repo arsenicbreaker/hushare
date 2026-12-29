@@ -10,7 +10,7 @@ export const GIFT = "${testnet.gift}";
 export const CUSDC = "${testnet.cusdc}";
 
 export const giftAbi = parseAbi([
-  "struct Gift { address creator; uint64 deadline; uint8 status; uint24 givers; address claimKey; uint8 ephemeralPrefix; bytes32 ephemeralX; bytes32 pick; bytes32 total; bytes card; }",
+  "struct Gift { address creator; uint64 deadline; uint8 status; uint24 givers; address claimKey; uint8 ephemeralPrefix; uint16 shelf; bytes32 ephemeralX; bytes32 pick; bytes32 total; bytes card; }",
   "function giftCount() view returns (uint256)",
   "function gifts(uint256 id) view returns (Gift)",
   "function paidBy(uint256 id, address giver) view returns (bytes32)",
@@ -110,11 +110,13 @@ export const DEVELOPERS: DocPage[] = [
               ["HandleRegistry", <Address key="a" value={testnet.registry} />],
               ["cUSDCMock, by Zama", <Address key="a" value={testnet.cusdc} />],
               ["USDCMock, by Zama", <Address key="a" value={testnet.usdc} />],
-              ...("shelves" in testnet ? [["MockShelves, all stocks", <Address key="a" value={String(testnet.shelves)} />]] : []),
+              ["MockShelves, all stocks", <Address key="a" value={testnet.shelves} />],
             ]}
           />
           <p>
-            Read the source on Sourcify: <Out href={`https://repo.sourcify.dev/97/${testnet.gift}`}>HushareGift</Out> and{" "}
+            Read the source on Sourcify (all three verified as <code>exact_match</code> via Sourcify API v2):{" "}
+            <Out href={`https://repo.sourcify.dev/97/${testnet.gift}`}>HushareGift</Out>,{" "}
+            <Out href={`https://repo.sourcify.dev/97/${testnet.shelves}`}>MockShelves</Out> and{" "}
             <Out href={`https://repo.sourcify.dev/97/${testnet.registry}`}>HandleRegistry</Out>, or{" "}
             <Out href={`${CODE}/tree/main/packages/contracts/src`}>on GitHub</Out>.
           </p>
@@ -204,7 +206,7 @@ export const DEVELOPERS: DocPage[] = [
               ["GiftCancelled", "id"],
               ["GiftRefunded", "id, giver"],
               ["ProceedsCollected", "to"],
-              ["StockWithdrawn", "index, to"],
+              ["StockWithdrawn", "stock, to"],
             ]}
           />
         </>,
@@ -219,6 +221,7 @@ export const DEVELOPERS: DocPage[] = [
             ["InvalidSignature", "The signature is not from the gift key, or is for another recipient"],
             ["InvalidDeadline", "Less than 10 minutes or more than 30 days from now"],
             ["InvalidClaimKey, InvalidEphemeral, CardTooLong", "Something is wrong with the input of create"],
+            ["InvalidShelf", "The shelf number does not exist"],
             ["InvalidRecipient", "The zero address, or the gift contract itself"],
             ["NotCreator", "Someone else tried to cancel"],
             ["NotRefundable", "The gift is still open, or was opened"],
@@ -310,7 +313,8 @@ export const DEVELOPERS: DocPage[] = [
           <Code name="open.ts">{OPEN}</Code>
           <p>
             To see what was inside, take the five <code>ConfidentialTransfer</code> events from the receipt and decrypt their
-            amounts as the recipient.
+            amounts as the recipient. If the emergency fallback (<code>_anyFeedStopped</code>, after more than 7 days without a
+            price update) is active, only one <code>ConfidentialTransfer</code> event (in cUSDC) is emitted.
           </p>
         </>,
       ],

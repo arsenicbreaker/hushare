@@ -54,12 +54,23 @@ Pemilik sebaiknya multisig, terpisah dari dompet deploy dan dompet pembayar gas.
 
 ## Bukti tes
 
+Catatan audit 27 Desember 2026 (sebelum PR #7 `MockShelves`):
+
 - 40 tes kontrak lolos, termasuk 14 tes baru untuk perbaikan di atas.
 - 1.000 urutan acak patungan, batal, buka, refund, dan stok habis: jumlah uang selalu cocok.
 - Buka kado memakai 10,1 juta HCU dari batas 20 juta, dengan rantai terdalam 4,2 juta dari batas 5 juta. HCU adalah satuan biaya hitung Zama. Kedua batas dibaca dari kontrak Zama di BSC testnet.
 - Pemindai Slither nggak menemukan masalah tingkat tinggi di kontrak kado. Peringatan sedang dan rendahnya soal pola pustaka dan pemakaian waktu blok, sudah ditinjau satu per satu.
 - 36 tes browser lolos dengan kontrak baru, dan 8 dari 8 pemasangan jaringan lokal berhasil. Cara lama gagal 2 dari 8. Kado dengan stok habis juga dicoba di aplikasi, dan penerimanya mendapat $50 utuh.
 - Deploy dan semua alur berhasil dengan transaksi asli di BSC testnet, termasuk membaca angka lewat jaringan Zama. Lihat [TESTNET.md](TESTNET.md).
+
+## Pembaruan PR #7 (`MockShelves`, `MockStock`, `IStockShelves`) & Tinjauan Lanjutan (`SC-01..SC-15`)
+
+Setelah audit 27 Desember, PR #7 memisahkan katalog saham ke kontrak modular `IStockShelves`, `MockShelves`, dan `MockStock` (438 rak x 4 saham = 1.752 saham tiruan, deploy 28 Desember di BSC testnet dan terverifikasi Sourcify API v2 `exact_match`):
+
+- **Skor tes & HCU di `main` (`3f4685e`):** 46 tes Foundry lolos (`HushareGift.t.sol`: 34, `HandleRegistry.t.sol`: 8, `MockShelves.t.sol`: 4). Pengukuran `claim` pada kontrak rak saat ini adalah **`10.076.544` transaction HCU** (batas `20.000.000`) dengan kedalaman rantai **`3.338.064` deepest handle HCU** (batas `5.000.000`).
+- **Tinjauan modul rak (`SC-01` sampai `SC-15`):** audit lanjutan mencatat batas kepercayaan menuju mainnet (`ConfidentialWrapper` UUPS proxy, kebutuhan `ReentrancyGuardTransient`, mitigasi griefing klaim `$0` pada `MIN_BATCH = 10`, penanganan `try/catch` blocklist di `refundMany`, dan `MIN_BATCH` escape hatch saat `paused`) serta temuan hardening langsung pada `MockShelves`, `HushareGift`, dan `HandleRegistry`:
+  - Perbaikan yang sudah disiapkan di branch pendamping `fix/contract-hardening-minimal` (49 tes Foundry): pindah kepemilikan `MockShelves` ke `Ownable2Step`, validasi harga `>= 100` sen, ticker tak kosong, dan batas `uint16` rak pada `addStocks`, guard `vault != address(0)` pada `setVault`, fungsi `preparedCount()` dan `balancesOfPage()`, pembacaan tunggal `shelves.pricesOf` di `claim` dan `shelfOf`, guard `!FHE.isInitialized(amount)` di `withdrawStock`, `refundsLeft(id) == 0` saat kado `Claimed`, serta `delete committedAt[commitment]` saat `HandleRegistry.register`.
+  - Temuan arsitektural mainnet tetap dicatat pada bagian terbuka di bawah dan di [ROADMAP.md](ROADMAP.md#mainnet-blueprint-q1-2027-zama-bsc-mainnet).
 
 ## Yang masih terbuka
 
