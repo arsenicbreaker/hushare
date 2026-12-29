@@ -34,7 +34,9 @@ export const giftAbi = parseAbi([
 export const shelvesAbi = parseAbi([
   "function tokensOf(uint256 shelf) view returns (address[4])",
   "function pricesOf(uint256 shelf) view returns (int256[4] answers, uint256[4] updatedAt)",
+  "function preparedCount() view returns (uint256)",
   "function balancesOf(address account) view returns (uint256[] stocks, address[] tokens, bytes32[] balances)",
+  "function balancesOfPage(address account, uint256 shelfOffset, uint256 shelfLimit) view returns (uint256[] stocks, address[] tokens, bytes32[] balances)",
 ]);
 
 export const registryAbi = parseAbi([
@@ -45,6 +47,7 @@ export const registryAbi = parseAbi([
   "function commit(bytes32 commitment)",
   "function register(bytes32 handleHash, bytes32 x, bytes32 y, bytes32 salt, bytes signature)",
   "function rotate(bytes32 handleHash, bytes32 x, bytes32 y, bytes signature, bytes newSignature)",
+  "error AlreadyCommitted()",
   "error CommitFirst()",
   "error HandleTaken()",
   "error NotRegistered()",

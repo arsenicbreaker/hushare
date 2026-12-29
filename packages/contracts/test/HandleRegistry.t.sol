@@ -23,6 +23,7 @@ contract HandleRegistryTest is Test {
         vm.prank(makeAddr("sponsor"));
         registry.register(MAYA, x, y, SALT, signature);
         _assertKey(x, y);
+        assertEq(registry.committedAt(registry.commitmentFor(MAYA, x, y, SALT)), 0);
     }
 
     function test_handleCannotBeTakenOver() public {
