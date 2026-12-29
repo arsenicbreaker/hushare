@@ -43,7 +43,7 @@ export function Tabs({ path }: { path: string }) {
   const [isLifted, setLifted] = useState(false);
   /** The tab that was chosen, until its page is there. */
   const [next, setNext] = useState<{ tab: number; from: string } | null>(null);
-  const press = useRef({ x: 0, at: 0, isDrag: false, doneAt: -Infinity });
+  const press = useRef({ active: false, x: 0, at: 0, isDrag: false, doneAt: -Infinity });
   /** Where the bubble is and where it goes, counted in tabs, and the capsule as it was when pressed. The
       bubble follows `via`, which follows the finger: twice smoothed, it speeds up and slows down evenly. */
   const slide = useRef({ at: 0, via: 0, to: 0, left: 0, tab: 1, frame: 0 });
@@ -89,7 +89,7 @@ export function Tabs({ path }: { path: string }) {
     if (event.button !== 0 || !event.isPrimary || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     clearTimeout(timer.current);
-    press.current = { x: event.clientX, at: event.timeStamp, isDrag: false, doneAt: -Infinity };
+    press.current = { active: true, x: event.clientX, at: event.timeStamp, isDrag: false, doneAt: -Infinity };
     const box = capsule.current!.getBoundingClientRect();
     const old = bubble.current!.getBoundingClientRect();
     Object.assign(slide.current, { left: box.left + PAD, tab: (box.width - 2 * PAD) / TABS.length });
@@ -101,14 +101,15 @@ export function Tabs({ path }: { path: string }) {
     setLifted(true);
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (held === null) return;
+    if (!press.current.active) return;
     if (Math.abs(event.clientX - press.current.x) > 6) press.current.isDrag = true;
     if (!press.current.isDrag) return;
     slide.current.to = clamp(under(event.clientX) - 0.5, -0.08, TABS.length - 0.92);
     setHeld(tabAt(event.clientX));
   };
   const letGo = (event: PointerEvent<HTMLDivElement>, isChoice: boolean) => {
-    if (held === null) return;
+    if (!press.current.active) return;
+    press.current.active = false;
     press.current.doneAt = event.timeStamp;
     timer.current = setTimeout(() => setLifted(false), Math.max(0, LIFT_MS - (event.timeStamp - press.current.at)));
     cancelAnimationFrame(slide.current.frame);
@@ -121,6 +122,7 @@ export function Tabs({ path }: { path: string }) {
     flushSync(() => {
       setHeld(null);
       if (isNew) setNext({ tab, from: path });
+      else if (!isAway) setNext(null);
     });
     bubble.current!.style.translate = "";
     if (isNew) router.push(TABS[tab].href);

@@ -50,6 +50,11 @@ async function connectZama(): Promise<ZamaSDK> {
 
 let zama: Promise<ZamaSDK> | null = null;
 
+export function resetSession(): void {
+  session = null;
+  zama = null;
+}
+
 /** Runs `work` with Zama's library, and picks a node again after a failure. */
 async function withZama<T>(work: (sdk: ZamaSDK) => Promise<T>): Promise<T> {
   try {

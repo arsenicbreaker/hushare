@@ -3,6 +3,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { confidentialAbi, giftAbi, GiftStatus, registryAbi, shelvesAbi } from "@hushare/shared/abi";
 import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
 import { unpackCard, type Card } from "@hushare/shared/card";
+import { giftCode, giftIdIn } from "@hushare/shared/links";
 import { placeOf, shelfOf, stockAt } from "@hushare/shared/stocks";
 import { CHAIN_ID, DEMO_DOLLARS, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
@@ -28,10 +29,24 @@ import {
 } from "@hushare/shared/keys";
 
 
+class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 async function api<T>(path: string, payload?: object): Promise<T> {
-  const response = await fetch(path, payload ? { method: "POST", body: JSON.stringify(payload) } : { cache: "no-store" });
+  const response = await fetch(
+    path,
+    payload
+      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
+      : { cache: "no-store" },
+  );
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error ?? "The server did not answer. Try again.");
+  if (!response.ok) throw new ApiError(response.status, data.error ?? "The server did not answer. Try again.");
   return data as T;
 }
 
@@ -95,6 +110,17 @@ export async function readGift(id: string): Promise<GiftView | null> {
     isRefundable,
     isOwed: isRefundable && (await myContribution(id)) !== zeroHash,
   };
+}
+
+/** What stands for a gift in every address of the site, so that nobody can count through them. */
+export const codeOf = ({ id, claimKey }: Pick<GiftView, "id" | "claimKey">): string =>
+  giftCode({ chainId: CHAIN_ID, contract: deployment().gift }, BigInt(id), claimKey);
+
+/** The gift behind a code from a link. Null for a plain number, and for a code that somebody made up. */
+export async function findGift(code: string): Promise<GiftView | null> {
+  const id = giftIdIn(code);
+  const gift = id === null ? null : await readGift(String(id));
+  return gift && codeOf(gift) === code ? gift : null;
 }
 
 /** Public nodes can lag behind each other, so this reads again until the answer is there. */
@@ -178,6 +204,7 @@ export type Recipient = { kind: "handle"; handle: string } | { kind: "link"; nam
 
 export interface CreatedGift {
   id: string;
+  code: string;
   forName: string;
   contributePath: string;
   /** Only for gifts by link. Whoever holds it can open the gift. */
@@ -239,15 +266,16 @@ export async function createGift(
   rememberGift({ id, role: "creator", forName, linkSecret, claimSecret });
   // A contribution to a gift that the next node does not know yet would be refused. The gift exists either way.
   await seen(() => readGift(id), (found) => found !== null, "Not visible yet").catch(console.error);
-  return { id, forName, ...giftPaths({ id, forName, linkSecret, claimSecret }) };
+  const code = codeOf({ id, claimKey });
+  return { id, code, forName, ...giftPaths(code, { forName, linkSecret, claimSecret }) };
 }
 
-export function giftPaths(gift: { id: string; forName: string; linkSecret?: Hex; claimSecret?: Hex }) {
+export function giftPaths(code: string, gift: { forName: string; linkSecret?: Hex; claimSecret?: Hex }) {
   const fragment = new URLSearchParams({ for: gift.forName });
   if (gift.claimSecret) fragment.set("c", gift.claimSecret);
   return {
-    contributePath: `/g/${gift.id}#${fragment}`,
-    openPath: gift.linkSecret ? `/open/${gift.id}#k=${gift.linkSecret}` : null,
+    contributePath: `/g/${code}#${fragment}`,
+    openPath: gift.linkSecret ? `/open/${code}#k=${gift.linkSecret}` : null,
   };
 }
 
@@ -340,15 +368,21 @@ async function readOpened(hash: Hex, shelf: number): Promise<OpenedGift> {
     functionName: "tokensOf",
     args: [BigInt(shelf)],
   });
-  const mine = [...tokens, cusdc].map((contract) => {
-    const log = transfers.find((t) => isAddressEqual(t.address, contract) && isAddressEqual(t.args.to, me));
-    if (!log) throw new Error("This gift was opened by a different account.");
-    return { handle: log.args.amount, contract };
-  });
-  const amounts = await decrypt(mine);
+  const findLog = (contract: Address) =>
+    transfers.find((t) => isAddressEqual(t.address, contract) && isAddressEqual(t.args.to, me));
+  const dollarLog = findLog(cusdc);
+  if (!dollarLog) throw new Error("This gift was opened by a different account.");
+  const present = tokens
+    .map((contract, place) => ({ place, contract, log: findLog(contract) }))
+    .filter((entry): entry is { place: number; contract: Address; log: NonNullable<typeof entry.log> } => Boolean(entry.log));
+  const amounts = await decrypt([
+    ...present.map(({ contract, log }) => ({ handle: log.args.amount, contract })),
+    { handle: dollarLog.args.amount, contract: cusdc },
+  ]);
   const dollars = amounts.pop()!;
-  const place = amounts.findIndex((amount) => amount > 0n);
-  return { stock: place < 0 ? null : stockAt(shelf, place), shares: amounts[place] ?? 0n, dollars, hash };
+  const found = amounts.findIndex((amount) => amount > 0n);
+  const place = found < 0 ? -1 : present[found].place;
+  return { stock: place < 0 ? null : stockAt(shelf, place), shares: found < 0 ? 0n : amounts[found], dollars, hash };
 }
 
 /** Stored while a claim is on its way, so a lost answer can be asked for again. */
@@ -368,7 +402,12 @@ export async function openGift(
     onStep("Untying the ribbon");
     const signature = await signClaim(key.privateKey, CHAIN_ID, gift, BigInt(id), account.address);
     localStorage.setItem(openedKey(id), ASKED);
-    ({ hash } = await api<{ hash: Hex }>("/api/claim", { id, to: account.address, signature }));
+    try {
+      ({ hash } = await api<{ hash: Hex }>("/api/claim", { id, to: account.address, signature }));
+    } catch (error) {
+      if (error instanceof ApiError && error.status !== 502 && error.status !== 504) localStorage.removeItem(openedKey(id));
+      throw error;
+    }
     localStorage.setItem(openedKey(id), hash);
     rememberGift({ id, role: "recipient", forName });
   }

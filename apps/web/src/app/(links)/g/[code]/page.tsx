@@ -12,11 +12,11 @@ import { contribute, formatDeadline, lookupHandle, type GiftView } from "@/lib/a
 import { formatUnits6, parseDollars } from "@/lib/money";
 import { isGiftFor, normalizeHandle } from "@hushare/shared/keys";
 
-export default function Contribute({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function Contribute({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = use(params);
   const fragment = useFragment();
   const profile = useProfile();
-  const { gift, error: loadError, reload } = useGift(id);
+  const { gift, error: loadError, reload } = useGift(code);
   const [amount, setAmount] = useState("");
   const spendable = useSpendable();
   const [credited, setCredited] = useState<bigint | null>(null);
@@ -31,12 +31,12 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
   if (gift === null) return <Missing />;
 
   // Whoever made a gift by link can also open it. Its creator knows that, everyone else has to agree.
-  const needsTrust = recipient === "link" && !profile.gifts.some((g) => g.id === id && g.role === "creator");
+  const needsTrust = recipient === "link" && !profile.gifts.some((g) => g.id === gift.id && g.role === "creator");
   const submit = () =>
     run(async (onStep) => {
       const value = parseDollars(amount);
       if (!value) throw new Error("Type an amount like 25 or 12.50.");
-      const result = await contribute(id, value, forName, onStep);
+      const result = await contribute(gift.id, value, forName, onStep);
       await reload();
       if (result.credited === 0n) {
         throw new Error("Nothing was added, and your money is still yours. One person can put at most $10,000 in a gift.");
@@ -54,7 +54,7 @@ export default function Contribute({ params }: { params: Promise<{ id: string }>
             <Link className="button" href="/app/gifts">
               Done
             </Link>
-            <Link className="button quiet" href={`/proof/${id}`}>
+            <Link className="button quiet" href={`/proof/${code}`}>
               See what the public sees
             </Link>
           </>

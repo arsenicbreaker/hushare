@@ -127,6 +127,25 @@ test("a stock from far down the list arrives in the wallet", async ({ browser })
   await expect(maya.getByRole("listitem").filter({ hasText: "Bayerische Motoren Werke" })).toContainText("$25");
 });
 
+test("nobody can find a gift by counting or by changing its code", async ({ browser }) => {
+  const [ani] = await people(browser, 1);
+  const [eve] = await visitors(browser, 1);
+  await wrap(ani, "Apple", "Maya");
+  const { pathname } = new URL(await copied(ani, "Copy link for friends"));
+  const code = pathname.split("/").pop()!;
+  expect(code).toMatch(/^[0-9a-v]{32}$/);
+  await eve.goto(`/proof/${code}`);
+  await expect(eve.getByRole("heading", { name: "What the public sees" })).toBeVisible();
+
+  const changed = [code.slice(0, -1) + (code.endsWith("0") ? "1" : "0"), (code.startsWith("0") ? "1" : "0") + code.slice(1)];
+  for (const guess of ["1", "2", ...changed]) {
+    for (const page of ["proof", "g", "open"]) {
+      await eve.goto(`/${page}/${guess}`);
+      await expect(eve.getByRole("heading", { name: "No gift here" })).toBeVisible();
+    }
+  }
+});
+
 test("the search says when no stock fits", async ({ browser }) => {
   const [ani] = await people(browser, 1);
   await ani.goto("/app/create");
