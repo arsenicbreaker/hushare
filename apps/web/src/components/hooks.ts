@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { hasPassword, isLocked, isUsed, loadProfile, session, subscribe, type Profile, type Session } from "@/lib/account";
-import { friendlyError, readGift, readSpendable, type GiftView } from "@/lib/actions";
+import { friendlyError, findGift, readSpendable, type GiftView } from "@/lib/actions";
 
 /** Null while rendering on the server, during hydration, and while the account is locked. */
 export const useProfile = (): Profile | null =>
@@ -31,20 +31,20 @@ export function useFragment(): URLSearchParams | null {
 }
 
 /** `error` is only set while there is nothing to show. A later reload that fails keeps the gift on screen. */
-export function useGift(id: string) {
+export function useGift(code: string) {
   const [gift, setGift] = useState<GiftView | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const isLoaded = useRef(false);
   const reload = useCallback(async () => {
     try {
-      setGift(await readGift(id));
+      setGift(await findGift(code));
       isLoaded.current = true;
       setError(null);
     } catch (e) {
       if (isLoaded.current) console.error(e);
       else setError(friendlyError(e));
     }
-  }, [id]);
+  }, [code]);
   useEffect(() => void reload(), [reload]);
   return { gift, error, reload };
 }

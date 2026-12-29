@@ -17,11 +17,11 @@ import { STOCKS, worth } from "@hushare/shared/stocks";
 import { linkGiftKey, type GiftKey } from "@hushare/shared/keys";
 
 /** Opens a gift with the key in the link, or with the key derived from this browser's handle. */
-export default function Open({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function Open({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = use(params);
   const profile = useProfile();
   const fragment = useFragment();
-  const { gift, error: loadError, reload } = useGift(id);
+  const { gift, error: loadError, reload } = useGift(code);
   const linkSecret = fragment?.get("k");
   const [card, setCard] = useState<Card | null>(null);
   const [opened, setOpened] = useState<OpenedGift | null>(null);
@@ -58,7 +58,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
   }
 
   // Asking for it is not enough: the server may have refused, and then the gift is still wrapped.
-  const openedHere = gift.status === GiftStatus.Claimed && wasOpenedHere(id);
+  const openedHere = gift.status === GiftStatus.Claimed && wasOpenedHere(gift.id);
   const canOpen = (gift.isOpenable && gift.givers > 0) || openedHere;
   const unwrap = () =>
     run(async (onStep) => {
@@ -77,7 +77,7 @@ export default function Open({ params }: { params: Promise<{ id: string }> }) {
             <Link className="button" href="/app/wallet">
               See it in my wallet
             </Link>
-            <Link className="button quiet" href={`/proof/${id}`}>
+            <Link className="button quiet" href={`/proof/${code}`}>
               See what the public sees
             </Link>
           </>

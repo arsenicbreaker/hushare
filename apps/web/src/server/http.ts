@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { BaseError, ContractFunctionRevertedError, isAddress, isHex, type Address, type Hex } from "viem";
-import { query } from "./db";
+import { locked, query } from "./db";
 import { HttpError } from "./env";
 
 /** Runs a route handler and turns errors into short JSON messages without leaking internals. */
@@ -66,14 +66,50 @@ function slowDown(request: Request): void {
     recentSince = now;
   }
   const from = visitor(request);
-  if (from === UNKNOWN) return; // Without a proxy everybody looks the same.
   const count = (recent.get(from) ?? 0) + 1;
   recent.set(from, count);
   if (count > LIMIT_PER_MINUTE) throw new HttpError(429, "Too many requests. Wait a minute and try again.");
 }
 
+function expectedHosts(request: Request): Set<string> {
+  const hosts = new Set<string>();
+  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
+  const host = request.headers.get("host")?.trim().toLowerCase();
+  if (forwarded) hosts.add(forwarded);
+  if (host) hosts.add(host);
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  if (site) {
+    try {
+      hosts.add(new URL(site).host.toLowerCase());
+    } catch {}
+  }
+  return hosts;
+}
+
+/**
+ * Another website could make the browsers of its visitors send requests here, each from a new network
+ * address, and use up the free gas. Browsers say where a request comes from, and pages cannot change it.
+ */
+function sameSiteOnly(request: Request): void {
+  const from = request.headers.get("sec-fetch-site");
+  if (from !== null && from !== "same-origin") throw new HttpError(403, "Only the Hushare site can ask this.");
+  const origin = request.headers.get("origin");
+  if (origin !== null) {
+    let originHost: string;
+    try {
+      originHost = new URL(origin).host.toLowerCase();
+    } catch {
+      throw new HttpError(403, "Only the Hushare site can ask this.");
+    }
+    if (!expectedHosts(request).has(originHost)) throw new HttpError(403, "Only the Hushare site can ask this.");
+  }
+}
+
 export async function body(request: Request): Promise<Record<string, unknown>> {
+  sameSiteOnly(request);
   slowDown(request);
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
+  if (contentType !== "application/json") throw new HttpError(415, "Use JSON.");
   const text = await readText(request);
   try {
     const parsed = JSON.parse(text);
@@ -92,17 +128,32 @@ export function hex(value: unknown, maxBytes: number): Hex {
   throw new HttpError(400, "Bad data.");
 }
 
+export function exactBytes(value: unknown, bytes: number): Hex {
+  if (typeof value === "string" && isHex(value, { strict: true }) && value.length === 2 + bytes * 2) return value;
+  throw new HttpError(400, "Bad data.");
+}
+
 export function giftId(value: unknown): bigint {
   if (typeof value === "string" && /^[1-9]\d{0,17}$/.test(value)) return BigInt(value);
   throw new HttpError(400, "Bad gift number.");
 }
 
-const DAILY_LIMIT_PER_IP = Number(process.env.DAILY_LIMIT_PER_IP || 5);
+function positiveInt(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const value = Number(raw);
+  if (Number.isSafeInteger(value) && value > 0) return value;
+  console.warn(`${name} must be a positive integer; using ${fallback}.`);
+  return fallback;
+}
+
+const DAILY_LIMIT_PER_IP = positiveInt("DAILY_LIMIT_PER_IP", 5);
 /** Opening and refunding are cheap, and people at one party share an address. */
 export const LIGHT = 4;
 /** For each kind of transaction. Raise it together with the balance of the sponsor wallet. */
-const DAILY_LIMIT_TOTAL = Number(process.env.DAILY_LIMIT_TOTAL || 300);
+const DAILY_LIMIT_TOTAL = positiveInt("DAILY_LIMIT_TOTAL", 300);
 const UNKNOWN = "local";
+const IP_HASH_SECRET = process.env.IP_HASH_SECRET || randomBytes(32).toString("hex");
 
 /**
  * The address the hosting proxy saw. Anything the visitor writes in the header themselves is ignored.
@@ -110,9 +161,9 @@ const UNKNOWN = "local";
  * share one daily limit. CLIENT_IP_HEADER then names the header that holds the visitor's own address.
  */
 function visitor(request: Request): string {
-  const header = process.env.CLIENT_IP_HEADER || (process.env.VERCEL ? "x-vercel-forwarded-for" : null);
-  const forwarded = header ? request.headers.get(header) : request.headers.get("x-forwarded-for")?.split(",").at(-1);
-  return forwarded?.trim() || UNKNOWN;
+  const header = process.env.CLIENT_IP_HEADER || (process.env.VERCEL ? "x-vercel-forwarded-for" : "x-forwarded-for");
+  const forwarded = request.headers.get(header)?.split(",").at(-1)?.trim();
+  return forwarded || UNKNOWN;
 }
 
 interface Budget {
@@ -143,29 +194,32 @@ export async function sponsored<T>(
   { ease = 1, once = false }: Budget = {},
 ): Promise<T> {
   const ipHash = createHash("sha256")
-    .update(`${process.env.SPONSOR_PRIVATE_KEY}:${visitor(request)}`)
+    .update(`${IP_HASH_SECRET}:${visitor(request)}`)
     .digest("hex")
     .slice(0, 32);
   const entry = once ? subject : `${subject}:${randomUUID()}`;
-  await query("UPDATE usage SET ip_hash = '' WHERE ip_hash <> '' AND created_at < now() - interval '1 day'");
-  const taken = await query(
-    "INSERT INTO usage (kind, subject, ip_hash) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING subject",
-    [kind, entry, ipHash],
-  );
-  if (taken.length === 0) throw new HttpError(409, "Already done.");
+  await locked(async (tx) => {
+    await tx("UPDATE usage SET ip_hash = '' WHERE ip_hash <> '' AND created_at < now() - interval '1 day'");
+    if (once) {
+      const existing = await tx("SELECT 1 FROM usage WHERE kind = $1 AND subject = $2", [kind, entry]);
+      if (existing.length > 0) throw new HttpError(409, "Already done.");
+    }
+    const [counts] = await tx(
+      `SELECT count(*) FILTER (WHERE ip_hash = $2)::int AS mine, count(*)::int AS everyone
+       FROM usage WHERE kind = $1 AND created_at > now() - interval '1 day'`,
+      [kind, ipHash],
+    );
+    if (Number(counts.mine) >= DAILY_LIMIT_PER_IP * ease) throw new HttpError(429, "Daily limit reached here. Try again tomorrow.");
+    if (Number(counts.everyone) >= DAILY_LIMIT_TOTAL) throw new HttpError(429, "The demo is out of free gas for today.");
+    const taken = await tx(
+      "INSERT INTO usage (kind, subject, ip_hash) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING subject",
+      [kind, entry, ipHash],
+    );
+    if (taken.length === 0) throw new HttpError(409, "Already done.");
+  }, `usage:${kind}`);
   await tidy();
   let isPaid = false;
   try {
-    // Counts this unit and those taken before it, so of many requests that arrive together only the
-    // first few are served.
-    const [counts] = await query(
-      `SELECT count(*) FILTER (WHERE ip_hash = $2)::int AS mine, count(*)::int AS everyone
-       FROM usage WHERE kind = $1 AND created_at > now() - interval '1 day'
-         AND (created_at, subject) <= (SELECT created_at, subject FROM usage WHERE kind = $1 AND subject = $3)`,
-      [kind, ipHash, entry],
-    );
-    if (Number(counts.mine) > DAILY_LIMIT_PER_IP * ease) throw new HttpError(429, "Daily limit reached here. Try again tomorrow.");
-    if (Number(counts.everyone) > DAILY_LIMIT_TOTAL) throw new HttpError(429, "The demo is out of free gas for today.");
     return await work(() => (isPaid = true));
   } catch (error) {
     if (!isPaid) await query("DELETE FROM usage WHERE kind = $1 AND subject = $2", [kind, entry]);

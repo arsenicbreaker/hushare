@@ -4,8 +4,10 @@ import { registryAbi } from "@hushare/shared/abi";
 import { deployment } from "@/lib/config";
 import { handleCommitment, handleHash, normalizeHandle } from "@hushare/shared/keys";
 import { HttpError, publicClient } from "@/server/env";
-import { body, handle, hex, sponsored } from "@/server/http";
+import { body, exactBytes, handle, sponsored } from "@/server/http";
 import { send } from "@/server/send";
+
+export const maxDuration = 60;
 
 const isWaiting = (error: unknown) => {
   const revert = error instanceof BaseError ? error.walk((e) => e instanceof ContractFunctionRevertedError) : null;
@@ -22,14 +24,16 @@ export const POST = (request: Request) =>
     const name = normalizeHandle(String(input.handle ?? ""));
     if (!name) throw new HttpError(400, "Use 3 to 20 letters, numbers or underscores.");
     const hash = handleHash(name);
-    const [x, y, signature] = [hex(input.x, 32), hex(input.y, 32), hex(input.signature, 65)];
+    const [x, y, signature] = [exactBytes(input.x, 32), exactBytes(input.y, 32), exactBytes(input.signature, 65)];
     const address = deployment().registry;
     const kind = `handle:${address.toLowerCase()}`;
     if (input.newSignature !== undefined) {
-      const newSignature = hex(input.newSignature, 65);
-      return sponsored(request, kind, hash, async () => ({
-        hash: await send(address, registryAbi, "rotate", [hash, x, y, signature, newSignature]),
-      }));
+      const newSignature = exactBytes(input.newSignature, 65);
+      return sponsored(request, kind, hash, async (paid) => {
+        const tx = await send(address, registryAbi, "rotate", [hash, x, y, signature, newSignature]);
+        paid();
+        return { hash: tx };
+      });
     }
 
     const register = {

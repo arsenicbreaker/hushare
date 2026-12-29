@@ -245,7 +245,7 @@ function Ready({ gift, part }: { gift: CreatedGift; part: "in" | "failed" | "non
         <>
           <CopyLink path={gift.contributePath} label="Copy link for friends" primary />
           {part === "in" ? (
-            <Link className="button quiet" href={`/app/gift/${gift.id}`}>
+            <Link className="button quiet" href={`/app/gift/${gift.code}`}>
               Done
             </Link>
           ) : (

@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GiftStatus } from "@hushare/shared/abi";
 import type { MyGift } from "@/lib/account";
-import { findMyGifts, formatDeadline, readGift, type GiftView } from "@/lib/actions";
+import { codeOf, findMyGifts, formatDeadline, readGift, type GiftView } from "@/lib/actions";
 import { Icon, IconTile } from "./icons";
 import { GiftBox } from "./ui";
 
@@ -32,7 +32,7 @@ export function Waiting() {
           From {people(gift.givers)}, open by {formatDeadline(gift.deadline)}
         </span>
       </span>
-      <Link className="button" href={`/open/${gift.id}`}>
+      <Link className="button" href={`/open/${codeOf(gift)}`}>
         Open
       </Link>
     </div>
@@ -53,7 +53,7 @@ export function GiftList({ gifts }: { gifts: MyGift[] }) {
 
 function stateOf(gift: GiftView | null | undefined, received: boolean, gave: boolean): string {
   if (gift === undefined) return "Loading";
-  if (gift === null) return "Could not load, open it to try again";
+  if (gift === null) return "Could not load, tap to try again";
   if (gift.status === GiftStatus.Claimed) return received ? `From ${people(gift.givers)}` : "Opened";
   if (gift.isRefundable && gave) return gift.isOwed ? "Money to take back" : "Refunded";
   if (gift.status === GiftStatus.Cancelled) return "Cancelled";
@@ -63,21 +63,32 @@ function stateOf(gift: GiftView | null | undefined, received: boolean, gave: boo
 function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
   /** Undefined while it loads, null when that failed. */
   const [gift, setGift] = useState<GiftView | null | undefined>(undefined);
-  useEffect(() => void readGift(id).then(setGift, () => setGift(null)), [id]);
+  const load = useCallback(() => void readGift(id).then(setGift, () => setGift(null)), [id]);
+  useEffect(load, [load]);
   const received = mine.some((g) => g.role === "recipient");
   const gave = mine.some((g) => g.role === "giver");
+  const row = (
+    <>
+      <IconTile name={gift?.status === GiftStatus.Claimed ? "check" : gift && !gift.isOpen ? "undo" : "gift"} />
+      <span className="name">
+        <b>{received ? "Gift you opened" : `For ${mine[0].forName}`}</b>
+        <span className="small soft">{stateOf(gift, received, gave)}</span>
+      </span>
+      <span className="go">
+        <Icon name="next" size={18} />
+      </span>
+    </>
+  );
+  // The address of a gift needs its claim key, so there is nothing to link to before it was read.
   return (
     <li>
-      <Link href={`/app/gift/${id}`}>
-        <IconTile name={gift?.status === GiftStatus.Claimed ? "check" : gift && !gift.isOpen ? "undo" : "gift"} />
-        <span className="name">
-          <b>{received ? "Gift you opened" : `For ${mine[0].forName}`}</b>
-          <span className="small soft">{stateOf(gift, received, gave)}</span>
-        </span>
-        <span className="go">
-          <Icon name="next" size={18} />
-        </span>
-      </Link>
+      {gift ? (
+        <Link href={`/app/gift/${codeOf(gift)}`}>{row}</Link>
+      ) : (
+        <button type="button" onClick={load} disabled={gift === undefined}>
+          {row}
+        </button>
+      )}
     </li>
   );
 }

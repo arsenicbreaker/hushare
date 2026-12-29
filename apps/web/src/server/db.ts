@@ -9,7 +9,7 @@ export type Query = (text: string, params?: unknown[]) => Promise<Row[]>;
 interface Database {
   query: Query;
   /** Runs one `work` at a time across every server that shares this database. */
-  locked: <T>(work: (query: Query) => Promise<T>) => Promise<T>;
+  locked: <T>(work: (query: Query) => Promise<T>, key?: string) => Promise<T>;
 }
 
 const SCHEMA = `
@@ -47,9 +47,10 @@ async function connect(): Promise<Database> {
       async (text, params = []) => [...(await client.unsafe(text, params as never[]))] as Row[];
     return {
       query: on(sql),
-      locked: async (work) =>
+      locked: async (work, key) =>
         (await sql.begin(async (tx) => {
-          await tx.unsafe("SELECT pg_advisory_xact_lock(7201)");
+          if (key === undefined) await tx.unsafe("SELECT pg_advisory_xact_lock(7201)");
+          else await tx.unsafe("SELECT pg_advisory_xact_lock(7202, hashtext($1))", [key]);
           return work(on(tx));
         })) as Awaited<ReturnType<typeof work>>,
     };
@@ -64,12 +65,17 @@ async function connect(): Promise<Database> {
   await pg.exec(SCHEMA);
   const query: Query = async (text, params = []) => (await pg.query<Row>(text, params)).rows;
   // The embedded database serves this process only, so a queue is enough.
-  let last: Promise<unknown> = Promise.resolve();
+  const queues = new Map<string, Promise<unknown>>();
   return {
     query,
-    locked: (work) => {
-      const mine = last.then(() => work(query));
-      last = mine.catch(() => {});
+    locked: (work, key = "") => {
+      const prev = queues.get(key) ?? Promise.resolve();
+      const mine = prev.then(() => work(query));
+      const tail = mine.catch(() => {});
+      queues.set(key, tail);
+      void tail.finally(() => {
+        if (queues.get(key) === tail) queues.delete(key);
+      });
       return mine;
     },
   };
@@ -87,4 +93,4 @@ function database(): Promise<Database> {
 }
 
 export const query: Query = async (text, params) => (await database()).query(text, params);
-export const locked: Database["locked"] = async (work) => (await database()).locked(work);
+export const locked: Database["locked"] = async (work, key) => (await database()).locked(work, key);
