@@ -240,7 +240,10 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         require(ECDSA.recover(claimDigest(id, to), signature) == gift.claimKey, InvalidSignature());
         gift.status = Status.Claimed;
 
-        euint64 dollars = _anyFeedStopped(gift.shelf) ? gift.total : _payInStock(gift, to);
+        (int256[4] memory answers, uint256[4] memory updatedAt) = shelves.pricesOf(gift.shelf);
+        euint64 dollars = _anyFeedStopped(updatedAt)
+            ? gift.total
+            : _payInStock(gift, to, _pricesOf(gift.shelf, answers, updatedAt));
         FHE.allowTransient(dollars, address(usd));
         usd.confidentialTransfer(to, dollars);
         emit GiftClaimed(id, to);
@@ -248,11 +251,10 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
 
     /// @dev Sends the picked stock and returns the dollars still owed: zero, or everything when the
     ///      stock could not be delivered.
-    function _payInStock(Gift storage gift, address to) private returns (euint64 dollars) {
+    function _payInStock(Gift storage gift, address to, uint64[4] memory prices) private returns (euint64 dollars) {
         ++claimCount;
         ++_claimsFrom[gift.shelf];
         IERC7984[4] memory tokens = shelves.tokensOf(gift.shelf);
-        uint64[4] memory prices = _pricesOf(gift.shelf);
         euint64 total = gift.total;
         euint128 scaled = FHE.mul(FHE.asEuint128(total), uint128(UNIT));
         euint64 zero = FHE.asEuint64(0);
@@ -338,6 +340,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         _claimsAtWithdrawal[stock] = total;
         IERC7984 token = shelves.tokensOf(stock / SHELF_SIZE)[stock % SHELF_SIZE];
         euint64 amount = token.confidentialBalanceOf(address(this));
+        if (!FHE.isInitialized(amount)) return;
         FHE.allowTransient(amount, address(token));
         token.confidentialTransfer(to, amount);
         emit StockWithdrawn(stock, to);
@@ -350,6 +353,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
 
     /// @notice How many givers `refundMany` still has to look at.
     function refundsLeft(uint256 id) public view returns (uint256) {
+        if (_gifts[id].status == Status.Claimed) return 0;
         return _givers[id].length - _refundsPassed[id];
     }
 
@@ -375,7 +379,9 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     /// @notice The four stocks of a shelf that was used before, and what one share costs now, in dollars
     ///         with 6 decimals. Reverts while a price is missing, like `claim` does.
     function shelfOf(uint256 shelf) external view returns (IERC7984[4] memory tokens, uint64[4] memory prices) {
-        return (shelves.tokensOf(shelf), _pricesOf(shelf));
+        tokens = shelves.tokensOf(shelf);
+        (int256[4] memory answers, uint256[4] memory updatedAt) = shelves.pricesOf(shelf);
+        prices = _pricesOf(shelf, answers, updatedAt);
     }
 
     function claimDigest(uint256 id, address to) public view returns (bytes32) {
@@ -393,8 +399,11 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
 
     /// @dev Refuses prices that are old, zero, negative, below a dollar or absurdly high. All four have to
     ///      be good, so a refusal says nothing about the picked stock.
-    function _pricesOf(uint256 shelf) private view returns (uint64[4] memory prices) {
-        (int256[4] memory answers, uint256[4] memory updatedAt) = shelves.pricesOf(shelf);
+    function _pricesOf(
+        uint256 shelf,
+        int256[4] memory answers,
+        uint256[4] memory updatedAt
+    ) private view returns (uint64[4] memory prices) {
         for (uint256 i; i < SHELF_SIZE; ++i) {
             uint256 price = answers[i] > 0 ? uint256(answers[i]) / 100 : 0; // from 8 decimals to 6
             require(
@@ -409,8 +418,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     }
 
     /// @dev Looks at the whole shelf, so the outcome says nothing about the picked stock.
-    function _anyFeedStopped(uint256 shelf) private view returns (bool) {
-        (, uint256[4] memory updatedAt) = shelves.pricesOf(shelf);
+    function _anyFeedStopped(uint256[4] memory updatedAt) private view returns (bool) {
         for (uint256 i; i < SHELF_SIZE; ++i) {
             if (updatedAt[i] < block.timestamp && block.timestamp - updatedAt[i] > FEED_STOPPED_AFTER) return true;
         }

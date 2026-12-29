@@ -53,11 +53,13 @@ contract HandleRegistry {
     function register(bytes32 handleHash, bytes32 x, bytes32 y, bytes32 salt, bytes calldata signature) external {
         require(keyOf[handleHash].x == 0 && keyOf[handleHash].y == 0, HandleTaken());
         _requireSignature(registerDigest(handleHash), signature, x, y);
-        uint256 at = committedAt[commitmentFor(handleHash, x, y, salt)];
+        bytes32 commitment = commitmentFor(handleHash, x, y, salt);
+        uint256 at = committedAt[commitment];
         require(
             at != 0 && block.timestamp >= at + REVEAL_DELAY && block.timestamp <= at + COMMIT_LIFETIME,
             CommitFirst()
         );
+        delete committedAt[commitment];
         keyOf[handleHash] = Key(x, y);
         emit HandleRegistered(handleHash, x, y);
     }

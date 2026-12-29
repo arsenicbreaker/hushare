@@ -118,13 +118,26 @@ contract HushareGiftTest is TestFhevm {
     function test_cannotClaimTwice_orRefundAfterClaim() public {
         uint256 id = _create(1, 1 days);
         _give(ani, id, 50e6);
+        assertEq(gift.refundsLeft(id), 1);
         bytes memory signature = _sign(id, maya);
         gift.claim(id, maya, signature);
+        assertEq(gift.refundsLeft(id), 0);
         vm.expectRevert(HushareGift.GiftNotOpen.selector);
         gift.claim(id, maya, signature);
         vm.warp(block.timestamp + 2 days);
         vm.expectRevert(HushareGift.NotRefundable.selector);
         gift.refund(id, ani);
+    }
+
+    function test_withdrawStock_uninitializedBalanceDoesNotRevert() public {
+        address treasury = _user("treasury");
+        HushareGift other = new HushareGift(owner, usd, shelves, 1 hours);
+        assertFalse(FHE.isInitialized(stock[0].confidentialBalanceOf(address(other))));
+        vm.startPrank(owner);
+        other.pause();
+        other.withdrawStock(SHELF * 4, treasury);
+        vm.stopPrank();
+        assertFalse(FHE.isInitialized(stock[0].confidentialBalanceOf(treasury)));
     }
 
     function test_afterDeadline_everyoneGetsExactDollarsBack_once() public {
