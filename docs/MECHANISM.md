@@ -1,6 +1,6 @@
 # Mekanisme Hushare
 
-Dokumen ini menjelaskan aturan kontrak dan kripto. Acuannya `packages/contracts/src/HushareGift.sol` dan `packages/shared/src/keys.ts` per 27 Desember 2026. Kontrak sudah [diaudit sendiri](CONTRACT-AUDIT.md), belum oleh pihak luar. Alamatnya di BSC testnet ada di [TESTNET.md](TESTNET.md).
+Dokumen ini menjelaskan aturan kontrak dan kripto. Acuannya `packages/contracts/src/HushareGift.sol`, `MockShelves.sol`, dan `packages/shared/src/keys.ts` per 29 Desember 2026. Kontrak sudah [diaudit sendiri](CONTRACT-AUDIT.md), belum oleh pihak luar. Alamatnya di BSC testnet ada di [TESTNET.md](TESTNET.md).
 
 ## Umur sebuah kado
 
@@ -26,7 +26,7 @@ stateDiagram-v2
 | `creator` | address | Ya |
 | `claimKey` | address sekali pakai | Ya, tapi nggak menunjuk siapa pun |
 | `deadline`, `status`, `givers` | angka biasa | Ya |
-| `shelfOf(id)` | nomor rak, isinya empat saham | Ya |
+| `gift.shelf` | nomor rak (`uint16`), isinya empat saham (`shelfOf(shelf)` mengembalikan daftar token dan harganya) | Ya |
 | `pick` | `euint8`, tempat 0 sampai 3 di rak | Nggak. Pembuat boleh baca |
 | `ephemeral` | kunci publik sekali pakai | Ya. Kado lewat link memakai kunci acak, jadi nggak bisa dibedakan |
 | `card` | kartu terenkripsi | Cuma bentuk acaknya |
@@ -46,7 +46,7 @@ stateDiagram-v2
 
 Data dibaca lewat `gifts(id)`, `giftsFrom(first, count)`, `refundsLeft(id)`, dan `paidBy(id, giver)`. Pemilik kontrak punya `pause`, `unpause`, `collectProceeds`, dan `withdrawStock`. Batas haknya ada di [CONTRACT-AUDIT.md](CONTRACT-AUDIT.md#hak-pemilik-kontrak).
 
-Event: `GiftCreated`, `GiftContributed`, `GiftClaimed`, `GiftCancelled`, `GiftRefunded`. Nggak ada nominal atau jenis saham di event mana pun.
+Event custom (7): `GiftCreated`, `GiftContributed`, `GiftClaimed`, `GiftCancelled`, `GiftRefunded`, `ProceedsCollected`, `StockWithdrawn`, ditambah 4 event OpenZeppelin (`OwnershipTransferStarted`, `OwnershipTransferred`, `Paused`, `Unpaused`). Nggak ada nominal atau jenis saham di event mana pun. Note penamaan token saham mock: on-chain `MockStock.symbol()` memakai awalan `cm` (misalnya `cmNVDA`), sedangkan antarmuka web dan `@hushare/shared` memakai `m` (misalnya `mNVDA`).
 
 ## Patungan dengan batas terenkripsi
 

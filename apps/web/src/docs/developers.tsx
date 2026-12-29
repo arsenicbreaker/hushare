@@ -114,7 +114,9 @@ export const DEVELOPERS: DocPage[] = [
             ]}
           />
           <p>
-            Read the source on Sourcify: <Out href={`https://repo.sourcify.dev/97/${testnet.gift}`}>HushareGift</Out> and{" "}
+            Read the source on Sourcify (all three verified as <code>exact_match</code> via Sourcify API v2):{" "}
+            <Out href={`https://repo.sourcify.dev/97/${testnet.gift}`}>HushareGift</Out>,{" "}
+            <Out href={`https://repo.sourcify.dev/97/${testnet.shelves}`}>MockShelves</Out> and{" "}
             <Out href={`https://repo.sourcify.dev/97/${testnet.registry}`}>HandleRegistry</Out>, or{" "}
             <Out href={`${CODE}/tree/main/packages/contracts/src`}>on GitHub</Out>.
           </p>

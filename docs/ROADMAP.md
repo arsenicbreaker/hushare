@@ -56,14 +56,14 @@ gantt
 
 ## Yang dikumpulkan
 
-- [ ] Kontrak di BSC testnet, terverifikasi
-- [ ] Website demo
-- [ ] Repo publik dengan README dan dokumentasi bahasa Inggris
+- [x] Kontrak di BSC testnet, terverifikasi (`exact_match` Sourcify API v2, 29 Desember 2026)
+- [x] Website demo (`https://hushare.web.id`, `/api/health` 200 OK)
+- [ ] Repo publik dengan README dan dokumentasi bahasa Inggris (siap di branch `docs/audit-sync-minimal`, menunggu merge ke `main`)
 - [ ] Video pitch tiga menit
 - [ ] Thread atau artikel X
 - [ ] Form HackQuest dengan keempat link
 
-Naskah videonya ada di [blueprint awal](https://claude.ai/artifact/XynWcDANAnvUkpZusM7RSj). Hadiah dan syarat dari [halaman hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
+Hadiah dan syarat dari [halaman hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon).
 
 ## Jawaban buat juri
 

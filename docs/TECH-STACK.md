@@ -1,6 +1,6 @@
 # Tech stack Hushare
 
-Isi dokumen ini mengikuti kode MVP per 26 Desember 2026. Versi persisnya ada di `package-lock.json` di folder utama.
+Isi dokumen ini mengikuti kode per 29 Desember 2026. Versi persisnya ada di `package-lock.json` di folder utama.
 
 ## Kontrak
 
@@ -26,7 +26,7 @@ Isi dokumen ini mengikuti kode MVP per 26 Desember 2026. Versi persisnya ada di 
 | Web Crypto (AES-GCM) | Bawaan browser | Enkripsi kartu |
 | `postgres` | 3.4.11 | Database saat dipasang di internet |
 | `@electric-sql/pglite` | 0.6.4 | Database tertanam buat pengembangan |
-| CSS biasa | | Satu file, `globals.css`, dengan token dari [DESIGN.md](DESIGN.md) |
+| CSS biasa | | Tiga file: `globals.css`, `landing.css`, dan `docs/docs.css`, dengan token dari [DESIGN.md](DESIGN.md) |
 | Vitest dan Playwright | 5.1.2 dan 1.66.1 | Tes kunci dan tes alur di Chrome |
 
 Kunci akun dibuat di browser dan dipakai langsung oleh viem. Nggak ada dompet luar.
@@ -53,6 +53,7 @@ Testnet Zama [nggak butuh kunci API](https://docs.zama.org/protocol/sdk/api-refe
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_CHAIN_ID` | Browser dan server | Nggak | `97` atau `31337` |
 | `NEXT_PUBLIC_RPC_URL` | Browser dan server | Nggak | Alamat RPC publik |
+| `NEXT_PUBLIC_PRIVY_APP_ID` | Browser | Nggak | App ID Privy untuk mengaktifkan login Google dan email (opsional) |
 | `RPC_URL` | Server | Tergantung penyedia | RPC khusus server, boleh kosong |
 | `SPONSOR_PRIVATE_KEY` | Server | Ya | Dompet tes yang membayar gas |
 | `DATABASE_URL` | Server | Ya | Postgres. Wajib di Vercel |
@@ -63,6 +64,8 @@ Testnet Zama [nggak butuh kunci API](https://docs.zama.org/protocol/sdk/api-refe
 | `CLIENT_IP_HEADER` | Server | Nggak | Isi `cf-connecting-ip` kalau situsnya di belakang Cloudflare. Tanpa itu, semua pengunjung bisa berbagi satu batas harian |
 | `DEPLOYER_PRIVATE_KEY` | Komputer deploy | Ya | Jangan masukkan ke Vercel |
 | `BSC_TESTNET_RPC_URL` | Komputer deploy | Nggak | Dipakai Foundry |
+
+Catatan file lingkungan: produksi memakai `apps/web/.env.production.local` (harus ada sebelum `npm run build` karena variabel `NEXT_PUBLIC_*` ikut di-bundle), sedangkan `scripts/local-chain.sh` otomatis menulis `apps/web/.env.local` untuk chain lokal `31337`.
 
 ## Susunan repo
 

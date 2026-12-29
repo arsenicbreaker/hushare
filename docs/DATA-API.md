@@ -78,6 +78,7 @@ Bentuknya selalu `{ "error": "..." }` dengan teks yang bisa langsung ditampilkan
 | 400 | Isi nggak sah | "Bad request." |
 | 409 | Ditolak kontrak | "This gift is no longer open." |
 | 409 | Handle sudah dipakai | "That handle is taken." |
+| 413 | Isi permintaan melebihi 16.000 byte | "Too large." |
 | 429 | Batas harian per alamat IP | "Daily limit reached here. Try again tomorrow." |
 | 429 | Batas harian total | "The demo is out of free gas for today." |
 | 500 | Kesalahan lain | "Something went wrong on our side. Try again in a moment." |
@@ -85,7 +86,7 @@ Bentuknya selalu `{ "error": "..." }` dengan teks yang bisa langsung ditampilkan
 
 ## Penyimpanan di browser
 
-`localStorage` menyimpan kunci dompet, kunci handle, daftar kado, dan kunci kado lewat link yang dibuat di browser itu. Halaman `/account` membuat kode pemulihan berisi semua data itu, buat dipakai di browser lain.
+`localStorage` menyimpan kunci dompet, kunci handle, daftar kado, dan kunci kado lewat link yang dibuat di browser itu. Halaman `/app/account` (bersama subrute `/app/account/recovery`, `/app/account/password`, dan `/app/account/key`) membuat kode pemulihan berisi semua data itu, buat dipakai di browser lain. (Rute lama `/account` dialihkan ke `/app/account`.)
 
 Kalau pengguna memasang password, data dan kodenya dienkripsi dengan AES-GCM. Kuncinya dihitung dari password dengan scrypt dan cuma ada di memori. Tanpa password, keduanya terbaca apa adanya. Tanpa kode itu, menghapus data browser berarti menghapus akun, kecuali akunnya dari login Google atau email: kuncinya dihitung ulang dari dompet Privy.
 

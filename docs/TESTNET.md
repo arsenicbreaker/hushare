@@ -10,8 +10,13 @@ Dipasang ulang dan dites 28 Desember 2026, chain ID 97, dengan 1.752 saham di 43
 | MockShelves, semua saham | [`0xFfA93e9C67E7907386aCA8328F51886AB75B067a`](https://testnet.bscscan.com/address/0xFfA93e9C67E7907386aCA8328F51886AB75B067a) | [`0x5c21ee8d…`](https://testnet.bscscan.com/tx/0x5c21ee8dfca9a3b1a2fe5fd654196ab362743c4239446bcc6699079d4373ff8c) |
 | HandleRegistry | [`0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87`](https://testnet.bscscan.com/address/0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87) | [`0x66ec1db1…`](https://testnet.bscscan.com/tx/0x66ec1db1f9469bc7c6b726d8eb5675d4a8283a66617ac2c8e47ced87020cc8fe) |
 | cUSDCMock, punya Zama | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | |
+| USDCMock, punya Zama | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | |
 
-Token tiap saham dibuat otomatis waktu raknya pertama dipakai. Pemilik kontrak dompet deploy, `0x9aE4c18A5b8325F3027226B89dba209c6e10a4bC`. Status Sourcify: 3 kontrak deploy 28 Desember (`HushareGift`, `MockShelves`, `HandleRegistry`) masih menunggu verifikasi API v2, sedangkan kontrak lama 27 Desember (`0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6`) berstatus `exact_match`.
+Token tiap saham dibuat otomatis waktu raknya pertama dipakai (`cmTICKER` di on-chain, `mTICKER` di UI). Pemilik kontrak dompet deploy, `0x9aE4c18A5b8325F3027226B89dba209c6e10a4bC`. Status Sourcify API v2 (diverifikasi 29 Desember 2026, `exact_match` creation + runtime):
+
+- `HushareGift`: [`0x354273727043c67907Db7F614C2203bF066aB939`](https://repo.sourcify.dev/97/0x354273727043c67907Db7F614C2203bF066aB939) (`matchId: 64279270`)
+- `MockShelves`: [`0xFfA93e9C67E7907386aCA8328F51886AB75B067a`](https://repo.sourcify.dev/97/0xFfA93e9C67E7907386aCA8328F51886AB75B067a) (`matchId: 64279273`)
+- `HandleRegistry`: [`0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87`](https://repo.sourcify.dev/97/0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87) (`matchId: 64279256`)
 
 Handle dan kado dari versi sebelumnya nggak ikut pindah. Handle harus didaftarkan lagi.
 
@@ -70,6 +75,7 @@ Satu patungan makan waktu sekitar 45 detik, sebagian besar buat bukti enkripsi d
 
 Versi empat saham ada di `0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6`. Versi pertama masih ada di `0x98443A5BC04517edDcE9535761395F1CD2a3Ad34`, dan keduanya nggak dipakai lagi oleh kode ini.
 
-## Belum dites
+## Status hosting publik dan yang belum dites
 
-- Hosting publik dan login email di testnet.
+- **Live demo (`https://hushare.web.id`):** sudah aktif (`/api/health` menjawab `200 OK`, login Google dan email Privy menyala, katalog 1.752 saham di 438 rak aktif).
+- **Belum dites di testnet versi 28 Desember:** batal, refund, kado ke `@handle`, dan rak selain rak pertama (semua lulus di chain lokal dan di versi 27 Desember).

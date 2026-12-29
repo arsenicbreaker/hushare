@@ -1,6 +1,6 @@
 # User flow Hushare
 
-Alur ini mengikuti kode per 27 Desember 2026. Teks layar berbahasa Inggris karena itu bahasa antarmukanya. Bagian bertanda **Rencana** belum ada di kode.
+Alur ini mengikuti kode per 29 Desember 2026. Teks layar berbahasa Inggris karena itu bahasa antarmukanya. Bagian bertanda **Rencana** belum ada di kode.
 
 ## Peta alur
 
@@ -43,6 +43,7 @@ Alurnya meniru kesederhanaan video promo Holdsake: satu pertanyaan per layar, sa
 | `/app/gifts` | Semua kado, dengan saringan All, Made by me, Chipped in, Opened | Ya |
 | `/app/wallet` | Saldo per aset, alamat dompet, siapa bisa melihat apa | Ya |
 | `/app/account` | Handle, kode pemulihan, password, bantuan, keluar | Ya |
+| `/app/account/recovery`, `/app/account/password`, `/app/account/key`, `/app/account/logout` | Subhalaman pengaturan akun: salin kode pemulihan, pasang password, ganti kunci handle, keluar | Ya |
 | `/app/help` | Tanya jawab | Ya |
 | `/app/create`, `/app/gift/<nomor>`, `/app/handle` | Bikin kado, satu kado, pilih handle | Ya |
 | `/app/login`, `/app/restore` | Masuk dengan Google atau email, atau dengan kode pemulihan | Nggak |
@@ -84,7 +85,7 @@ Akun hilang kalau data browser dihapus, kecuali pengguna masuk dengan Google ata
 | Layar | Isi | Tombol |
 | --- | --- | --- |
 | 1. Who is it for? | Satu kolom. Nama biasa menghasilkan link kado, `@handle` mengunci kado ke pemiliknya | Next |
-| 2. What goes inside? | Empat saham tiruan | Next |
+| 2. What goes inside? | 1.752 saham tiruan di 438 rak (masing-masing 4 saham), bisa dicari per ticker atau nama perusahaan | Next |
 | 3. Add a card | Empat gambar kartu dan catatan maksimal 500 karakter | Next |
 | 4. How much will you put in? | Nominal besar dan pilihan $10, $25, $50, $100 | Next atau Skip for now |
 | 5. Ready to wrap? | Kartu, saham, nominal, dan batas waktu: 15 minutes, 1 day, 3 days, 1 week, 4 weeks | Wrap it |
@@ -151,12 +152,12 @@ sequenceDiagram
   Web->>Web: tanda tangan izin ke dompet Maya
   Web->>S: nomor kado, alamat, tanda tangan
   S->>H: claim, gas dibayar server
-  H->>H: hitung 4 saham, 3 di antaranya nol
-  H-->>Web: kado terbuka
-  Web->>Web: ambil 4 transfer dari transaksi buka kado
-  Web->>Z: baca isi 4 transfer milik Maya
-  Z-->>Web: jenis dan jumlah saham
-  Web-->>Maya: You own 0.25 mock shares of Nvidia
+  H->>H: hitung 4 saham rak + 1 cUSDC fallback
+  H-->>Web: kado terbuka (5 transfer ConfidentialTransfer)
+  Web->>Web: ambil 5 transfer dari transaksi buka kado
+  Web->>Z: baca isi 5 transfer milik Maya
+  Z-->>Web: jenis dan jumlah saham (atau dolar fallback)
+  Web-->>Maya: You own 0.724847 mock shares of NVIDIA
 ```
 
 | Keadaan | Yang tampil |
