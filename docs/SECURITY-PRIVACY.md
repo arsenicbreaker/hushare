@@ -58,9 +58,14 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 2. Kunci dompet dan kunci handle harus tetap terpisah.
 3. Pertahankan `Referrer-Policy: no-referrer` di semua halaman.
 4. Semua kartu ditampilkan sebagai teks biasa, bukan HTML.
-5. AES-GCM memakai nonce acak baru buat tiap enkripsi, dan chain, alamat kontrak, serta nomor kado diikat sebagai data tambahan. Server jadi nggak bisa menampilkan kartu di kado lain.
+5. AES-GCM memakai nonce acak baru buat tiap enkripsi, dan `(chainId, giftContract, claimKey)` diikat sebagai data tambahan (AAD). Server jadi nggak bisa menampilkan kartu di kado lain.
 6. Kontrak cuma memberi izin baca tetap kepada pemilik data. Izin antarkontrak cuma sementara.
 7. Kode kontrak di BscScan harus cocok dengan repo.
+
+## Batas kepercayaan menuju mainnet
+
+- **`ConfidentialWrapper` (`cUSDC` proxy UUPS):** kontrak wrapper memiliki hak admin (`pause`, `blockUser`, `addObserver`). Di mainnet, kendali ini perlu dipindahkan ke tata kelola multisig dan timelock, dengan kebijakan observer yang transparan.
+- **Potensi klaim `$0` pada `MIN_BATCH = 10`:** karena `withdrawStock` dan `collectProceeds` mensyaratkan minimal 10 kado dibuka sejak penarikan terakhir, kado bernilai `$0` (atau debu) berpotensi memicu pembukaan batch tanpa nilai nyata jika belum dibatasi.
 
 ## Kalau ada masalah
 

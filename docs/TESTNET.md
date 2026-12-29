@@ -11,7 +11,7 @@ Dipasang ulang dan dites 28 Desember 2026, chain ID 97, dengan 1.752 saham di 43
 | HandleRegistry | [`0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87`](https://testnet.bscscan.com/address/0xa32D607a4c3FFA2E2c1d34DDcD932cE386934E87) | [`0x66ec1db1…`](https://testnet.bscscan.com/tx/0x66ec1db1f9469bc7c6b726d8eb5675d4a8283a66617ac2c8e47ced87020cc8fe) |
 | cUSDCMock, punya Zama | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | |
 
-Token tiap saham dibuat otomatis waktu raknya pertama dipakai. Pemilik kontrak dompet deploy, `0x9aE4c18A5b8325F3027226B89dba209c6e10a4bC`. Kode versi ini belum dipublikasikan di Sourcify.
+Token tiap saham dibuat otomatis waktu raknya pertama dipakai. Pemilik kontrak dompet deploy, `0x9aE4c18A5b8325F3027226B89dba209c6e10a4bC`. Status Sourcify: 3 kontrak deploy 28 Desember (`HushareGift`, `MockShelves`, `HandleRegistry`) masih menunggu verifikasi API v2, sedangkan kontrak lama 27 Desember (`0x9e4b1B785e40D436B94B23998CD171DA78EDdaa6`) berstatus `exact_match`.
 
 Handle dan kado dari versi sebelumnya nggak ikut pindah. Handle harus didaftarkan lagi.
 
