@@ -1,6 +1,7 @@
 import { isHex, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { maybeDeployment } from "./config";
+import { resetSession } from "./fhe";
 import { isVault, seal, unseal, vaultKey, type VaultKey } from "./vault";
 
 /**
@@ -103,6 +104,7 @@ export function logOut(): void {
   for (const key of Object.keys(localStorage)) {
     if (key === KEY || key.startsWith("hushare.opened.")) localStorage.removeItem(key);
   }
+  sessionStorage.removeItem(RETURN);
   cached = null;
   vault = null;
   window.location.assign("/");
@@ -230,6 +232,7 @@ export function subscribe(listener: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.key !== KEY) return;
     cached = null;
+    resetSession();
     listener();
   };
   window.addEventListener("storage", onStorage);

@@ -21,14 +21,17 @@ export const POST = (request: Request) =>
       request,
       "refund",
       `${gift}:${id}`.toLowerCase(),
-      async () => {
+      async (paid) => {
         if (!giver) {
-          await refundEveryone(id);
+          const left = await publicClient.readContract({ address: gift, abi: giftAbi, functionName: "refundsLeft", args: [id] });
+          if (left === 0n) throw new HttpError(409, "There is nothing left to refund.");
+          await refundEveryone(id, paid);
           return { ok: true };
         }
         const owed = await publicClient.readContract({ address: gift, abi: giftAbi, functionName: "paidBy", args: [id, giver] });
         if (owed === zeroHash) throw new HttpError(409, "There is nothing left to refund.");
         await send(gift, giftAbi, "refund", [id, giver]);
+        paid();
         after(() => refundEveryone(id).catch((error) => console.error("Refunding the other givers failed", error.shortMessage)));
         return { ok: true };
       },

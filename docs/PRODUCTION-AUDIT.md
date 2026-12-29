@@ -17,9 +17,9 @@ Batasnya 15 Januari 2027, 23:59 UTC. Sumber: [halaman hackathon](https://www.hac
 
 | Syarat | Status |
 | --- | --- |
-| Kontrak jalan di BSC testnet | Ada. Dicek ulang hari ini: aktif, nggak dijeda, harga terbaca |
-| Kode kontrak dan website, dengan dokumentasi | Ada. Dokumentasi bahasa Inggris di `/docs` |
-| Demo web yang jalan | Belum lengkap. Dicek 28 Desember 09:50 UTC: halaman terbuka dan database jalan, tapi `SPONSOR_PRIVATE_KEY` masih kosong dan `/docs` 404 karena versinya lama |
+| Kontrak jalan di BSC testnet | Ada. Deploy 28 Desember (`0x35427372...`, `MockShelves`, `HandleRegistry`) aktif, nggak dijeda, harga terbaca, dan terverifikasi **Sourcify API v2 `exact_match`** (29 Des 2026) |
+| Kode kontrak dan website, dengan dokumentasi | Ada. Dokumentasi bahasa Inggris lengkap di `/docs` (200 OK) dan di `README.md` root |
+| Demo web yang jalan | Live di `https://hushare.web.id`: `/api/health` 200 OK, `SPONSOR_PRIVATE_KEY` aktif, login Google/email Privy menyala, dan katalog 1.752 saham (438 rak) aktif |
 | Video pitch 3 menit | Belum. Baru ada film 46 detik |
 | Thread atau artikel X | Belum |
 
@@ -45,14 +45,23 @@ Setelah audit ini, `main` mendapat kontrak baru untuk semua saham (PR 7). Kontra
 
 ## Hasil tes
 
-- Kontrak: 40 dari 40 lolos.
+Catatan audit awal 28 Desember (`main` `191a041` + `fix/production-audit`):
+
+- Kontrak: 40 dari 40 lolos (sebelum PR #7 `MockShelves`).
 - Kunci dan kartu: 12 dari 12 lolos.
 - Browser, ukuran HP dan desktop: 63 lolos, 7 dilewati karena cuma berlaku di satu ukuran atau butuh login Privy. Tes aplikasi diulang dengan login Privy menyala: 35 lolos, 1 dilewati.
 - Refund otomatis: dua kado lewat waktu kembali dalam 40 detik, dan kado di antaranya yang masih terbuka nggak tersentuh.
 - Beban: 50 akun baru bersamaan berhasil semua dalam 8,7 detik di jaringan lokal. Di jaringan asli lebih lambat, belum diukur.
 - Aksesibilitas otomatis (axe, WCAG 2.2 AA) di 16 halaman: bersih di desktop. Di HP ada satu peringatan kontras di daftar halaman depan, yang diduga muncul karena teksnya masih dalam animasi masuk.
 
-Belum dites: iPhone dan Android sungguhan, Safari, Firefox, pembaca layar, login Google di versi ini, lebih dari 500 kado terbuka, dan versi ini di server live.
+Pembaruan basis `main` (`3f4685e`, CI run `52354154813` hijau):
+
+- **Foundry:** 46 tes lolos (`HushareGift`: 34, `HandleRegistry`: 8, `MockShelves`: 4).
+- **`@hushare/shared`:** 18 tes lolos (`keys`: 10, `stocks`: 6, `card`: 2).
+- **Playwright E2E:** 37 tes (`app`: 19, `gift`: 14, `api`: 4) dijalankan di ukuran desktop dan mobile.
+- **Patch hardening staged:** branch `fix/contract-hardening-minimal` (49 tes Foundry) dan `fix/audit-p0-minimal` (perbaikan P0/P1 backend, security, dan frontend + 22 tes shared + `LICENSE` MIT).
+
+Belum dites: iPhone dan Android sungguhan, Safari, Firefox, pembaca layar, lebih dari 500 kado terbuka, dan alur batal/refund versi 28 Desember langsung di testnet.
 
 ## Batas kapasitas sekarang
 

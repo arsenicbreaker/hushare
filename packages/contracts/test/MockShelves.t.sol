@@ -59,8 +59,24 @@ contract MockShelvesTest is TestFhevm {
         _refused("");
         _refused(new bytes(13 * 3)); // not a whole shelf
         _refused(new bytes(13 * 4 + 1));
-        _refused(new bytes(13 * (shelves.MAX_PER_CALL() + 4)));
-        shelves.addStocks(new bytes(13 * shelves.MAX_PER_CALL()));
+        _refused(_validList(shelves.MAX_PER_CALL() + 4));
+        _refused(
+            bytes.concat(
+                abi.encodePacked(bytes9("LOW"), uint32(99)),
+                abi.encodePacked(bytes9("B"), uint32(100)),
+                abi.encodePacked(bytes9("C"), uint32(100)),
+                abi.encodePacked(bytes9("D"), uint32(100))
+            )
+        );
+        _refused(
+            bytes.concat(
+                abi.encodePacked(bytes9(0), uint32(100)),
+                abi.encodePacked(bytes9("B"), uint32(100)),
+                abi.encodePacked(bytes9("C"), uint32(100)),
+                abi.encodePacked(bytes9("D"), uint32(100))
+            )
+        );
+        shelves.addStocks(_validList(shelves.MAX_PER_CALL()));
         vm.prank(makeAddr("eve"));
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, makeAddr("eve")));
         shelves.addStocks(list);
@@ -69,6 +85,8 @@ contract MockShelvesTest is TestFhevm {
     function test_theInventoryOnlyGoesToTheVault_once() public {
         vm.expectRevert(MockShelves.VaultMissing.selector);
         shelves.prepare(0);
+        vm.expectRevert(MockShelves.VaultMissing.selector);
+        shelves.setVault(address(0));
         (address vault, uint256 key) = makeAddrAndKey("vault");
         shelves.setVault(vault);
         vm.expectRevert(MockShelves.VaultAlreadySet.selector);
@@ -79,6 +97,7 @@ contract MockShelvesTest is TestFhevm {
         shelves.prepare(7);
         emit log_named_uint("gas for a new shelf", gas - gasleft());
         shelves.prepare(7);
+        assertEq(shelves.preparedCount(), 1);
         IERC7984 token = shelves.tokensOf(7)[2];
         assertEq(address(token), address(shelves.tokenOf(30)));
         assertEq(token.symbol(), string.concat("cm", shelves.tickerOf(30)));
@@ -90,6 +109,54 @@ contract MockShelvesTest is TestFhevm {
         uint256 off = shelves.shelfCount();
         vm.expectRevert(abi.encodeWithSelector(MockShelves.UnknownStock.selector, off * 4));
         shelves.prepare(off);
+    }
+
+    function test_balancesOfPage_paginatesPreparedShelves() public {
+        address vault = makeAddr("vault");
+        shelves.setVault(vault);
+        shelves.prepare(7);
+        shelves.prepare(2);
+        shelves.prepare(0);
+        assertEq(shelves.preparedCount(), 3);
+
+        (uint256[] memory stocks, IERC7984[] memory tokens, ) = shelves.balancesOfPage(vault, 0, 2);
+        assertEq(stocks.length, 8);
+        assertEq(stocks[0], 28);
+        assertEq(stocks[4], 8);
+        assertEq(address(tokens[0]), address(shelves.tokenOf(28)));
+
+        (stocks, , ) = shelves.balancesOfPage(vault, 2, 5);
+        assertEq(stocks.length, 4);
+        assertEq(stocks[0], 0);
+
+        (stocks, , ) = shelves.balancesOfPage(vault, 1, type(uint256).max);
+        assertEq(stocks.length, 8);
+        assertEq(stocks[0], 8);
+        assertEq(stocks[4], 0);
+
+        (stocks, , ) = shelves.balancesOfPage(vault, 3, 2);
+        assertEq(stocks.length, 0);
+
+        (stocks, , ) = shelves.balancesOfPage(vault, 0, 0);
+        assertEq(stocks.length, 0);
+    }
+
+    function test_ownershipTransferRequiresTwoSteps() public {
+        address nextOwner = makeAddr("nextOwner");
+        shelves.transferOwnership(nextOwner);
+        assertEq(shelves.owner(), address(this));
+        vm.prank(nextOwner);
+        shelves.acceptOwnership();
+        assertEq(shelves.owner(), nextOwner);
+    }
+
+    function _validList(uint256 count) private pure returns (bytes memory out) {
+        out = new bytes(13 * count);
+        for (uint256 i; i < count; ++i) {
+            uint256 offset = i * 13;
+            out[offset] = "A";
+            out[offset + 12] = bytes1(uint8(100));
+        }
     }
 
     function _refused(bytes memory bad) private {

@@ -78,7 +78,14 @@ export function Intro({ children }: { children: ReactNode }) {
 /** The first thing the app shows. It stays until the account is known, then lifts by itself. */
 export const Splash = ({ isReady }: { isReady: boolean }) => (
   <div className={isReady ? "splash done" : "splash"} role={isReady ? undefined : "status"} aria-hidden={isReady}>
-    <Toy name="hush-hi" />
-    <img src="/logo-white.svg" alt={isReady ? "" : "Hushare is loading"} width="210" height="50" />
+    <div className="splash-stage">
+      <i className="splash-aura" aria-hidden="true" />
+      <Toy name="hush-hi" />
+      <i className="splash-shadow" aria-hidden="true" />
+    </div>
+    <img className="splash-logo" src="/logo-white.svg" alt={isReady ? "" : "Hushare is loading"} width="196" height="47" />
+    <div className="splash-bar" aria-hidden="true">
+      <i />
+    </div>
   </div>
 );

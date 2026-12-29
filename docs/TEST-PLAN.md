@@ -2,13 +2,19 @@
 
 ## Hasil sekarang
 
-Dilaporkan oleh pembuat MVP, 27 Desember 2026:
+Catatan awal oleh pembuat MVP (27 Desember 2026):
 
 - 40 tes kontrak lolos dengan Foundry dan enkripsi tiruan.
-- 16 alur di browser lolos di jaringan lokal, masing-masing di layar HP dan desktop: 9 alur kado dan 7 alur masuk, menu, dan keluar (27 Desember 2026). Login Google dan email yang asli belum termasuk.
+- 16 alur di browser lolos di jaringan lokal, masing-masing di layar HP dan desktop: 9 alur kado dan 7 alur masuk, menu, dan keluar.
 - Deploy dan semua aksi kontrak lolos di salinan privat BSC testnet dengan bukti enkripsi asli.
 - Semua alur lolos dengan transaksi asli di BSC testnet, lihat [TESTNET.md](TESTNET.md).
-- **Belum dites:** pemakaian lewat Vercel.
+
+Status terbaru pada `main` (`3f4685e`, CI GitHub run `52354154813` hijau):
+
+- **Foundry (`packages/contracts`):** 46 tes lolos (`HushareGift`: 34, `HandleRegistry`: 8, `MockShelves`: 4). Di branch hardening `fix/contract-hardening-minimal`: 49 tes Foundry.
+- **`@hushare/shared` (Vitest):** 18 tes lolos (`keys`: 10, `stocks`: 6, `card`: 2). Di branch `fix/audit-p0-minimal`: 22 tes shared.
+- **Playwright E2E (`apps/web/e2e`):** 37 tes (`app`: 19, `gift`: 14, `api`: 4) dijalankan di viewport desktop dan mobile.
+- **Live demo (`https://hushare.web.id`):** `/api/health` 200 OK, `/docs` 200 OK, login Google/email Privy aktif.
 
 Perintahnya dari folder utama: `npm test` buat kontrak dan kunci kado, `npm run test:e2e` buat alur di browser. Yang kedua butuh `npm run chain:local` jalan dulu.
 
@@ -92,8 +98,8 @@ Setelah selesai, tanya: "Siapa saja yang bisa melihat nominalmu?" Kalau dua oran
 
 ## Syarat boleh submit
 
-- [ ] Semua tes P0 lolos di alamat kontrak final
-- [ ] E01, E02, E03, dan E05 punya tautan transaksi asli
-- [ ] Kode kontrak terverifikasi di BscScan
+- [x] Semua tes P0 lolos di alamat kontrak final (CI `3f4685e` hijau: 46 Foundry, 18 shared, 37 E2E)
+- [ ] E01, E02, E03, dan E05 punya tautan transaksi asli di versi 28 Desember (E01 sudah di 28 Des; E01, E02, E03, E05 lengkap di versi 27 Des)
+- [x] Kode kontrak terverifikasi (`exact_match` Sourcify API v2 pada 29 Des 2026 untuk `HushareGift`, `MockShelves`, dan `HandleRegistry`)
 - [ ] Dompet server cukup buat minimal 200 kado
 - [ ] Website dicoba dari perangkat bersih dan jaringan lain

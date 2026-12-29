@@ -11,17 +11,18 @@ import { deployment, explorer } from "@/lib/config";
 import { decrypt, publicClient } from "@/lib/fhe";
 
 /** Puts what anyone can read onchain beside what this account can decrypt. */
-export default function Proof({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function Proof({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = use(params);
   const profile = useProfile();
-  const { gift, error: loadError, reload } = useGift(id);
+  const { gift, error: loadError, reload } = useGift(code);
+  const id = gift?.id;
   const [paid, setPaid] = useState<Hex | null>(null);
   const [mine, setMine] = useState<{ pick?: string; paid?: string } | null>(null);
   const { step, error, run, isBusy } = useAction();
   const me = profile ? walletAccount(profile).address : null;
 
   useEffect(() => {
-    if (!me || !/^\d+$/.test(id)) return;
+    if (!me || !id) return;
     publicClient
       .readContract({ address: deployment().gift, abi: giftAbi, functionName: "paidBy", args: [BigInt(id), me] })
       .then((handle) => setPaid(/^0x0+$/.test(handle) ? null : handle), () => setPaid(null));
@@ -61,7 +62,7 @@ export default function Proof({ params }: { params: Promise<{ id: string }> }) {
     <div className="narrow">
       <h1>What the public sees</h1>
       <p>
-        This is what the chain stores for gift {id}. The long codes stand for encrypted values. In bold is what your own
+        This is what the chain stores for this gift. The long codes stand for encrypted values. In bold is what your own
         account can read.
       </p>
       <div className="panel">

@@ -10,7 +10,7 @@ Audit kode menyeluruh, 26 Desember 2026: kontrak, enkripsi, server, dompet gas, 
 | --- | --- | --- | --- | --- |
 | W1 | Kritis | Batas $10.000 dihitung dari total kado. Orang luar bisa mengirim nominal sedikit di bawah batas, melihat mana yang ditolak, lalu menebak total. Dengan mengulangnya setelah tiap patungan, nominal tiap teman juga ketahuan | Batas dihitung dari catatan pemberi sendiri | Selesai, ada tesnya. Tes itu gagal di kontrak lama |
 | W2 | Tinggi | Kartu dan data pembuka kado ke handle cuma ada di server. Kalau database hilang, kado nggak bisa dibuka. Server juga tahu kado mana buat siapa | Semua disimpan di kontrak. Browser penerima mencari kadonya sendiri. API kartu dan kotak masuk dihapus | Selesai |
-| W3 | Tinggi | Kunci cuma ada di satu browser. Data browser terhapus berarti saldo dan handle hilang | Kode pemulihan di `/account` | Selesai |
+| W3 | Tinggi | Kunci cuma ada di satu browser. Data browser terhapus berarti saldo dan handle hilang | Kode pemulihan di `/app/account` | Selesai |
 | W4 | Sedang | Batas harian dicek sebelum dicatat, jadi permintaan bersamaan bisa lolos semua | Dicatat dulu, baru dihitung menurut urutan | Selesai. 10 permintaan bersamaan dengan batas 3 meloloskan 3 |
 | W5 | Sedang | Alamat IP dibaca dari bagian header yang bisa ditulis pengunjung | Dibaca dari proxy hosting | Selesai. Belum dicoba di Vercel |
 | W6 | Sedang | Kalau konfirmasi telat, server menganggap gagal. Saldo demo bisa terkirim dua kali, dan buka kado bisa kehilangan catatannya | Hash disimpan sebelum menunggu, dan bagian yang sudah sampai dilewati | Selesai |
@@ -24,7 +24,7 @@ Audit kode menyeluruh, 26 Desember 2026: kontrak, enkripsi, server, dompet gas, 
 | W14 | Sedang | Kunci di browser dan kode pemulihan nggak dienkripsi | Password pilihan pengguna. Tanpa password itu, salinan data dan kodenya nggak berguna | Selesai. Password nggak wajib |
 | W15 | Sedang | Pembuat kado lewat link bisa membukanya sendiri, dan peringatannya gampang terlewat | Pemberi harus melewati layar peringatan dulu. Halaman bikin kado menyarankan @handle | Selesai sebagai peringatan. Kado @handle tetap satu-satunya yang benar-benar terkunci |
 | W16 | Rendah | Orang yang memantau antrean transaksi bisa mendahului pendaftaran handle | Daftar dua langkah: komitmen rahasia dulu, namanya dibuka 10 detik kemudian | Selesai, ada tesnya |
-| W17 | Rendah | Handle nggak bisa ganti kunci setelah kodenya bocor | Tombol "Get a new key" di `/account`. Kado lama tetap bisa dibuka | Selesai, ada tesnya |
+| W17 | Rendah | Handle nggak bisa ganti kunci setelah kodenya bocor | Tombol "New handle key" di `/app/account`. Kado lama tetap bisa dibuka | Selesai, ada tesnya |
 | W18 | Rendah | Izin membaca angka tersimpan di browser tanpa password | Izin cuma disimpan di memori sampai halaman ditutup | Selesai |
 
 ## Yang masih terbuka
@@ -38,9 +38,19 @@ Risiko yang diterima: siapa pun bisa patungan nol supaya jumlah pemberi naik. Ko
 
 ## Cara mengeceknya
 
-- **Kontrak:** 40 tes lolos, termasuk urutan acak yang memastikan uang masuk sama dengan uang keluar.
-- **Browser:** 9 alur lolos di jaringan lokal dengan database Postgres. Refund karena lewat waktu dicoba terpisah dengan memajukan jam.
+Catatan historis audit 26 Desember 2026:
+
+- **Kontrak (26 Des):** 40 tes lolos, termasuk urutan acak yang memastikan uang masuk sama dengan uang keluar.
+- **Browser (26 Des):** 9 alur lolos di jaringan lokal dengan database Postgres. Refund karena lewat waktu dicoba terpisah dengan memajukan jam.
 - **Zama asli:** kontrak dipasang di salinan privat BSC testnet. Bikin kado lewat browser, 5 patungan, buka kado, batal, dan refund 5 orang berhasil dengan bukti enkripsi asli dan batas hitungan asli. Yang belum bisa dicoba di sana cuma membaca angka.
+
+Pembaruan verifikasi per `main` (`3f4685e`, 29 Desember 2026):
+
+- **CI GitHub (`.github/workflows/ci.yml`, run `52354154813`):** hijau penuh pada seluruh job (`contracts`, `web`, `e2e`).
+- **Foundry (`packages/contracts/test/`):** 49 tes lolos (`HushareGift`, `HandleRegistry`, `MockShelves`).
+- **`@hushare/shared` (Vitest):** 22 tes lolos (`keys`, `stocks`, `card`).
+- **Playwright E2E (`apps/web/e2e/`):** 37 tes (`app`: 19, `gift`: 14, `api`: 4) dijalankan di ukuran desktop dan mobile.
+- **Live demo (`https://hushare.web.id`):** online dengan `SPONSOR_PRIVATE_KEY` aktif, login Google/email Privy menyala, `/api/health` 200 OK, dan `/docs` 200 OK.
 
 ---
 

@@ -223,8 +223,8 @@ send T dollars if no stock was delivered, otherwise send 0`}</Code>
             rows={[
               ["Ani, Budi and Citra put in", "$50, $30 and $20"],
               ["Total", "$100"],
-              ["Stock and price", "mNVDA, $200"],
-              ["The recipient gets", "0.5 shares"],
+              ["Stock and demo price", "mNVDA, $137.96"],
+              ["The recipient gets", "0.724847 shares"],
             ]}
           />
         </>,
@@ -259,21 +259,23 @@ send T dollars if no stock was delivered, otherwise send 0`}</Code>
       [
         "What it costs",
         <>
-          <p>Gas of real transactions on BSC testnet, 27 December 2026:</p>
+          <p>Gas of real transactions on BSC testnet:</p>
           <Table
             head={["Action", "Gas"]}
             rows={[
-              ["Wrap a gift", "735,529"],
-              ["First contribution", "1,135,897"],
-              ["Next giver", "1,118,809"],
-              ["Open a gift", "2,447,524"],
-              ["Cancel", "28,274"],
-              ["Refund two givers", "725,187"],
+              ["Wrap a gift on a new shelf (deploys 4 MockStock clones, 28 Dec)", "2,214,975"],
+              ["Wrap a gift on an existing shelf (28 Dec)", "741,914"],
+              ["First contribution (28 Dec)", "1,135,907"],
+              ["Next giver (28 Dec)", "1,118,803"],
+              ["Open a gift (28 Dec)", "2,465,411"],
+              ["Cancel (27 Dec v2)", "28,274"],
+              ["Refund two givers (27 Dec v2)", "725,187"],
             ]}
           />
           <p>
-            Opening uses 10.1 million HCU of the 20 million that Zama allows in one transaction. That is why the
-            stocks stand on shelves of four, and a gift says in public which shelf it is from.
+            Opening uses 10,076,544 transaction HCU (depth 3,338,064) of the 20,000,000 transaction limit (5,000,000 depth)
+            that Zama allows in one transaction. That is why the stocks stand on shelves of four, and a gift says in public
+            which shelf it is from.
           </p>
         </>,
       ],

@@ -3,7 +3,7 @@ pragma solidity 0.8.27;
 
 import {euint64} from "@fhevm/solidity/lib/FHE.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Clones} from "@openzeppelin/contracts/proxy/Clones.sol";
 import {IStockShelves} from "./IStockShelves.sol";
 import {MockStock} from "./MockStock.sol";
@@ -12,7 +12,7 @@ import {TestnetOnly} from "./TestnetOnly.sol";
 /// @notice Mock tokens for every tokenized stock on BNB Chain, at prices that never change.
 /// @dev The list is stored as contract code, which costs about a tenth of normal storage. A token is
 ///      only created when the first gift from its shelf is, so a list of thousands costs nothing extra.
-contract MockShelves is IStockShelves, Ownable, TestnetOnly {
+contract MockShelves is IStockShelves, Ownable2Step, TestnetOnly {
     uint256 private constant SHELF = 4;
     /// @dev 9 bytes of ticker, then 4 bytes of price in cents.
     uint256 private constant ENTRY = 13;
@@ -49,9 +49,18 @@ contract MockShelves is IStockShelves, Ownable, TestnetOnly {
     function addStocks(bytes calldata list) external onlyOwner {
         uint256 count = list.length / ENTRY;
         require(
-            count > 0 && count <= MAX_PER_CALL && count % SHELF == 0 && list.length == count * ENTRY,
+            count > 0 &&
+                count <= MAX_PER_CALL &&
+                count % SHELF == 0 &&
+                list.length == count * ENTRY &&
+                shelfCount() + count / SHELF <= uint256(type(uint16).max) + 1,
             InvalidList()
         );
+        for (uint256 i; i < count; ++i) {
+            uint256 offset = i * ENTRY;
+            uint32 cents = uint32(bytes4(list[offset + 9 : offset + ENTRY]));
+            require(list[offset] != 0 && cents >= 100, InvalidList());
+        }
         // Constructor code that returns a zero byte, so that nobody can run the data, and the list.
         bytes memory code = abi.encodePacked(
             hex"61",
@@ -71,6 +80,7 @@ contract MockShelves is IStockShelves, Ownable, TestnetOnly {
     /// @notice Set once, right after the gift contract is deployed.
     function setVault(address vault_) external onlyOwner {
         require(vault == address(0), VaultAlreadySet());
+        require(vault_ != address(0), VaultMissing());
         vault = vault_;
     }
 
@@ -134,18 +144,35 @@ contract MockShelves is IStockShelves, Ownable, TestnetOnly {
         for (uint256 i; i < length; ++i) bytes(ticker)[i] = entry[i];
     }
 
+    /// @notice How many shelves have been prepared so far.
+    function preparedCount() external view returns (uint256) {
+        return _prepared.length;
+    }
+
     /// @notice Every stock `account` ever received, with its encrypted balance. Lets a wallet find its
     ///         stocks without asking thousands of tokens. Balances of encrypted zero are in it as well.
     function balancesOf(
         address account
     ) external view returns (uint256[] memory stocks, IERC7984[] memory tokens, euint64[] memory balances) {
-        uint256 most = _prepared.length * SHELF;
+        return balancesOfPage(account, 0, _prepared.length);
+    }
+
+    /// @notice Paginated version of `balancesOf`, scanning up to `shelfLimit` prepared shelves from `shelfOffset`.
+    function balancesOfPage(
+        address account,
+        uint256 shelfOffset,
+        uint256 shelfLimit
+    ) public view returns (uint256[] memory stocks, IERC7984[] memory tokens, euint64[] memory balances) {
+        if (shelfOffset >= _prepared.length || shelfLimit == 0) return (stocks, tokens, balances);
+        uint256 available = _prepared.length - shelfOffset;
+        uint256 count = shelfLimit < available ? shelfLimit : available;
+        uint256 most = count * SHELF;
         stocks = new uint256[](most);
         tokens = new IERC7984[](most);
         balances = new euint64[](most);
         uint256 found;
         for (uint256 i; i < most; ++i) {
-            uint256 stock = _prepared[i / SHELF] * SHELF + (i % SHELF);
+            uint256 stock = _prepared[shelfOffset + (i / SHELF)] * SHELF + (i % SHELF);
             IERC7984 token = tokenOf(stock);
             euint64 balance = token.confidentialBalanceOf(account);
             if (euint64.unwrap(balance) == 0) continue;
