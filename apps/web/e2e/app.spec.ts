@@ -32,7 +32,7 @@ test("the menu of the landing page opens its lists", async ({ page, isMobile }) 
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
   else await page.getByRole("button", { name: "Developers" }).hover();
   await expect(contract).toBeVisible();
-  await expect(page.getByRole("link", { name: "Share Hushare on X" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^X \(Twitter\)/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(contract).toBeHidden();
   if (isMobile) {
@@ -64,6 +64,7 @@ test("headings rise as they come into view, and stand still without motion", asy
 test("every page of the docs opens, fits, and has no dead links", async ({ page, isMobile }) => {
   await page.goto("/");
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  else await page.getByRole("button", { name: "Resources" }).click();
   await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: /^Docs/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "What is Hushare?" })).toBeVisible();
   const paths = await page.locator(".docs-side a").evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
