@@ -21,15 +21,19 @@ const Rise = ({ children }: { children: ReactNode }) => (
  * The menu of the public pages. A wide window shows two lists that drop down and a link. A phone
  * shows one button, which opens all of it as a full page with the main buttons at the bottom.
  */
-export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus: { name: string; items: NavItem[] }[]; share: string; children: ReactNode }) {
+export function SiteNav({ docs, menus, share, children }: { docs?: NavItem; menus: { name: string; items: NavItem[] }[]; share: string; children: ReactNode }) {
   const [open, setOpen] = useState<string | null>(null);
   const nav = useRef<HTMLElement>(null);
-  const close = () => setOpen(null);
+  const hovered = useRef<string | null>(null);
+  const close = () => {
+    hovered.current = null;
+    setOpen(null);
+  };
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(null);
-    const onPress = (event: PointerEvent) => !nav.current?.contains(event.target as Node) && setOpen(null);
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
+    const onPress = (event: PointerEvent) => !nav.current?.contains(event.target as Node) && close();
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPress);
     return () => {
@@ -40,7 +44,7 @@ export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus
 
   let row = 0;
   const line = ({ name, text, href }: NavItem, n = 0) => (
-    <Link href={href} className="nav-row" style={place(row++, n)} onClick={close} {...(isOutside(href) && { target: "_blank", rel: "noreferrer" })}>
+    <Link href={href} className="nav-row" style={place(row++, n)} onClick={close} {...(isOutside(href) && { target: "_blank", rel: "noopener noreferrer" })}>
       <b>
         <Rise>{name}</Rise>
       </b>{" "}
@@ -61,18 +65,34 @@ export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus
           <div
             key={name}
             className={open === name ? "drop shows" : "drop"}
-            onPointerEnter={(event) => event.pointerType === "mouse" && open !== "all" && setOpen(name)}
-            onPointerLeave={(event) => event.pointerType === "mouse" && open !== "all" && setOpen(null)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse" && open !== "all") {
+                hovered.current = name;
+                setOpen(name);
+              }
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse" && open !== "all") {
+                hovered.current = null;
+                setOpen(null);
+              }
+            }}
           >
-            {/* A mouse has already opened the list when it gets to the button, so its click must not close it. */}
             <button
               type="button"
               style={place(row, 0)}
               aria-expanded={open === name}
-              onPointerDown={(event) => event.pointerType !== "mouse" && setOpen(open === name ? null : name)}
+              onClick={() => {
+                if (hovered.current === name) {
+                  hovered.current = null;
+                  return;
+                }
+                setOpen(open === name ? null : name);
+              }}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" && event.key !== " ") return;
                 event.preventDefault();
+                hovered.current = null;
                 setOpen(open === name ? null : name);
               }}
             >
@@ -86,10 +106,19 @@ export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus
             </ul>
           </div>
         ))}
-        <div className="nav-docs">{line(docs)}</div>
+        {docs && <div className="nav-docs">{line(docs)}</div>}
+        <div className="nav-social">
+          <a href={share} className="nav-row" style={place(row++, 0)} target="_blank" rel="noopener noreferrer" onClick={close}>
+            <b>
+              <Rise>X (Twitter)</Rise>
+            </b>{" "}
+            <small>
+              <Rise>@hushareapp</Rise>
+            </small>
+          </a>
+        </div>
         <div className="nav-foot" onClick={close}>
           {children}
-          <ShareOnX href={share}>Share on X</ShareOnX>
         </div>
       </div>
     </nav>
@@ -97,7 +126,7 @@ export function SiteNav({ docs, menus, share, children }: { docs: NavItem; menus
 }
 
 export const ShareOnX = ({ href, children }: { href: string; children?: ReactNode }) => (
-  <a href={href} className="nav-x" target="_blank" rel="noreferrer" aria-label="Share Hushare on X">
+  <a href={href} className="nav-x" target="_blank" rel="noopener noreferrer" aria-label="Hushare on X">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>

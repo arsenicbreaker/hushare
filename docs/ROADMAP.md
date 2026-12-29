@@ -58,7 +58,7 @@ gantt
 
 - [x] Kontrak di BSC testnet, terverifikasi (`exact_match` Sourcify API v2, 29 Desember 2026)
 - [x] Website demo (`https://hushare.web.id`, `/api/health` 200 OK)
-- [ ] Repo publik dengan README dan dokumentasi bahasa Inggris (siap di branch `docs/audit-sync-minimal`, menunggu merge ke `main`)
+- [x] Repo publik dengan README dan dokumentasi bahasa Inggris
 - [ ] Video pitch tiga menit
 - [ ] Thread atau artikel X
 - [ ] Form HackQuest dengan keempat link

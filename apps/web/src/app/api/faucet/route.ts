@@ -35,11 +35,9 @@ export const POST = (request: Request) =>
       if (paidDollars.length === 0) {
         if (balance < AMOUNT) {
           await send(usdc, erc20Abi, "mint", [owner, AMOUNT * 100n]);
-          paid();
         }
         if (allowance < AMOUNT) {
           await send(usdc, erc20Abi, "approve", [cusdc, maxUint256]);
-          paid();
         }
         await send(cusdc, confidentialAbi, "wrap", [to, AMOUNT]);
         paid();

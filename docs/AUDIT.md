@@ -47,11 +47,10 @@ Catatan historis audit 26 Desember 2026:
 Pembaruan verifikasi per `main` (`3f4685e`, 29 Desember 2026):
 
 - **CI GitHub (`.github/workflows/ci.yml`, run `52354154813`):** hijau penuh pada seluruh job (`contracts`, `web`, `e2e`).
-- **Foundry (`packages/contracts/test/`):** 46 tes lolos (`HushareGift`: 34, `HandleRegistry`: 8, `MockShelves`: 4).
-- **`@hushare/shared` (Vitest):** 18 tes lolos (`keys`: 10, `stocks`: 6, `card`: 2).
+- **Foundry (`packages/contracts/test/`):** 49 tes lolos (`HushareGift`, `HandleRegistry`, `MockShelves`).
+- **`@hushare/shared` (Vitest):** 22 tes lolos (`keys`, `stocks`, `card`).
 - **Playwright E2E (`apps/web/e2e/`):** 37 tes (`app`: 19, `gift`: 14, `api`: 4) dijalankan di ukuran desktop dan mobile.
 - **Live demo (`https://hushare.web.id`):** online dengan `SPONSOR_PRIVATE_KEY` aktif, login Google/email Privy menyala, `/api/health` 200 OK, dan `/docs` 200 OK.
-- **Patch hardening staged (di branch pendamping, belum digabung ke `main`):** `fix/contract-hardening-minimal` menambah 3 tes kontrak (menjadi 49 tes Foundry), dan `fix/audit-p0-minimal` menambah perbaikan P0/P1 backend serta 4 tes `@hushare/shared` (menjadi 22 tes shared) plus file `LICENSE` MIT.
 
 ---
 

@@ -42,7 +42,7 @@ Hushare solves all three with four core guarantees:
 
 - **Blind pooled gifting:** Contributions (`euint64`), the pool total (`euint64`), and the shelf pick (`euint8`) are encrypted in the browser before touching the chain. The `$10,000` cap is enforced per giver (`a <= CAP - paid`) so no outsider can probe the encrypted total.
 - **Gasless claim and handle registration:** A sponsor wallet relays `claim`, `refund`, `handle`, and first-time demo funding (`/api/faucet`). Recipients unwrap shares with zero tBNB and no pre-existing wallet.
-- **Publicly verifiable privacy (`/proof/<id>`):** Any visitor can compare raw 32-byte onchain ciphertexts side by side against what their own browser key is allowed to decrypt via Zama's KMS.
+- **Publicly verifiable privacy (`/proof/<code>`):** Any visitor can compare raw 32-byte onchain ciphertexts side by side against what their own browser key is allowed to decrypt via Zama's KMS.
 - **Exact FIFO auto-refund:** Pooled funds remain in `cUSDCMock` until `claim`. If a gift is cancelled or expires, `refund`, `refundMany` (FIFO order), and `/api/cron/refunds` return every giver's exact dollar contribution to the cent.
 
 ## How It Works
@@ -50,13 +50,13 @@ Hushare solves all three with four core guarantees:
 ```mermaid
 flowchart LR
   W["1. Wrap<br/>Encrypt pick & card<br/>Select 4-stock shelf"] --> C["2. Chip In<br/>confidentialTransferAndCall<br/>Per-giver $10k FHE cap"]
-  C --> P["3. Proof (/proof/id)<br/>Compare raw handles<br/>vs personal decryption"]
+  C --> P["3. Proof (/proof/code)<br/>Compare raw handles<br/>vs personal decryption"]
   P --> D{"Opened before<br/>deadline?"}
   D -->|Yes| U["4a. Unwrap (claim)<br/>5 ConfidentialTransfers<br/>4 shelf stocks + 1 cUSDC"]
   D -->|No / Cancel| R["4b. FIFO Refund<br/>Exact encrypted dollars<br/>returned per giver"]
 ```
 
-- **URL `#` fragment privacy:** Shareable secrets stay strictly in the browser hash fragment (`/g/<id>#for=...&c=...` and `/open/<id>#k=...`). Browsers never transmit `#` fragments to the Next.js server, enforced alongside `Referrer-Policy: no-referrer` and a strict CSP.
+- **URL `#` fragment privacy:** Shareable secrets stay strictly in the browser hash fragment (`/g/<code>#for=...&c=...` and `/open/<code>#k=...`). Browsers never transmit `#` fragments to the Next.js server, enforced alongside `Referrer-Policy: no-referrer` and a strict CSP.
 - **Stealth ECDH `@handle` keys:** Registering an `@handle` stores a secp256k1 public key `M = m*G` in `HandleRegistry` via a two-step commit-reveal (`REVEAL_DELAY = 10s`, `COMMIT_LIFETIME = 1h`). A sender generates an ephemeral key `e`, computes `s = ECDH(e, M)`, derives `claimKey = addr(M + c*G)` and `cardSecret = hash(s, "card")`, and seals the greeting card with AES-GCM (padded to `256`, `1,024`, or `2,560` bytes with `(chainId, giftContract, claimKey)` as AAD). Neither the server nor the creator can open an `@handle` gift.
 - **438 shelves x 4 stocks (1,752 mock stocks):** Zama's FHEVM enforces a `20,000,000` HCU transaction limit and `5,000,000` HCU depth limit. To stay within budget (`10,076,544` tx HCU / `3,338,064` depth HCU measured in `HushareGift.t.sol`), the 1,752 tokenized stocks on BNB Chain (`bStocks`, `xStocks`, `Ondo`) are grouped into 438 shelves of 4 (`MockShelves`). On `claim`, `HushareGift` emits **5 `ConfidentialTransfer` events**: 4 stock transfers for the shelf (3 encrypted zeros, 1 real share amount) plus 1 `cUSDCMock` fallback transfer (encrypted zero unless inventory is empty or a feed is down).
 
@@ -173,15 +173,13 @@ Open `http://localhost:3000`. Note that the local Anvil stack uses mock encrypti
 
 ## Verification & Test Suite
 
-On `main` (`3f4685e`), GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), run `52354154813`) passes across all three jobs (`contracts`, `web`, `e2e`):
+GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs across all three jobs (`contracts`, `web`, `e2e`):
 
-| Suite | Count (on `main`) | Coverage |
+| Suite | Count | Coverage |
 | --- | --- | --- |
-| Foundry (`packages/contracts/test/`) | **46 tests** (`HushareGift.t.sol`: 34, `HandleRegistry.t.sol`: 8, `MockShelves.t.sol`: 4) | FHE bounds, 1,000-sequence fuzzing, HCU metering (`10,076,544` tx / `3,338,064` depth), commit-reveal, `MockShelves` inventory & fallback |
-| Vitest (`packages/shared/src/`) | **18 tests** (`keys.test.ts`: 10, `stocks.test.ts`: 6, `card.test.ts`: 2) | Stealth ECDH vectors, invalid curve point rejection, AES-GCM AAD binding & padding |
+| Foundry (`packages/contracts/test/`) | **49 tests** (`HushareGift.t.sol`, `HandleRegistry.t.sol`, `MockShelves.t.sol`) | FHE bounds, 1,000-sequence fuzzing, HCU metering (`10,076,544` tx / `3,338,064` depth), commit-reveal, `MockShelves` inventory & fallback, audit hardening |
+| Vitest (`packages/shared/src/`) | **22 tests** (`keys.test.ts`, `stocks.test.ts`, `card.test.ts`) | Stealth ECDH vectors, invalid curve point rejection, AES-GCM AAD binding & padding |
 | Playwright (`apps/web/e2e/`) | **37 tests** (`app.spec.ts`: 19, `gift.spec.ts`: 14, `api.spec.ts`: 4) | Full wrap/chip-in/claim/cancel/refund flows, recovery code, password lock, API limits across Desktop & Mobile viewports |
-
-> **Staged hardening work:** Additional post-audit hardening patches are prepared on companion branches for review: `fix/contract-hardening-minimal` (contract patches `SC-01`, `SC-05`, `SC-10..14`, expanding the Foundry suite to 49 tests) and `fix/audit-p0-minimal` (P0/P1 backend, unguessable gift route codes, and security fixes, expanding `@hushare/shared` to 22 tests and adding the root `LICENSE`).
 
 ## Mainnet Roadmap (Q1 2027)
 
