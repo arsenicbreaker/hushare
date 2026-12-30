@@ -147,6 +147,27 @@ export async function ensureFunded(): Promise<void> {
   if (!loadProfile().funded) updateProfile({ funded: true });
 }
 
+/** Tops up another 500 demo dollars (at most once per day) and refreshes the encrypted balance. */
+export async function refillDemoDollars(): Promise<void> {
+  const { cusdc } = deployment();
+  const to = walletAccount(loadProfile()).address;
+  const readHandle = () =>
+    publicClient.readContract({
+      address: cusdc,
+      abi: confidentialAbi,
+      functionName: "confidentialBalanceOf",
+      args: [to],
+    });
+  const before = await readHandle();
+  await api("/api/faucet", { address: to, mode: "refill" });
+  await seen(
+    readHandle,
+    (now) => now !== before,
+    "Your top-up was sent, but the network does not show it yet. Refresh in a moment.",
+  );
+  await readDollars();
+}
+
 export async function lookupHandle(handle: string): Promise<Hex | null> {
   const [x, y] = await publicClient.readContract({
     address: deployment().registry,

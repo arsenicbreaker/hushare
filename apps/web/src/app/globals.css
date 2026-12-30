@@ -486,6 +486,27 @@ textarea { min-height: 104px; resize: vertical; }
   .amount { font-size: 50px; margin-top: 0; }
   .screen:has(.keys) .screen-body { gap: 11px; }
 }
+/* Share and QR sheet + transaction step tracker */
+.share-qr { display: grid; gap: var(--sp-2); width: 100%; }
+.share-qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); width: 100%; }
+.qr-frame { padding: var(--sp-4); border-radius: 20px; background: #fff; border: 1px solid var(--border-subtle); box-shadow: var(--lift); }
+.qr-frame svg { display: block; width: min(220px, 60vw); height: auto; }
+.qr-label { font-weight: 600; font-size: var(--text-base); }
+.qr-url { width: 100%; font-size: var(--text-xs); }
+
+.tx-steps { list-style: none; margin: 0; padding: 10px 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-radius: 18px; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--border-subtle); box-shadow: var(--lift); }
+.tx-step { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: var(--text-xs); line-height: 1.2; color: var(--soft); }
+.tx-step-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-muted); color: var(--soft); }
+.tx-step-dot span { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.tx-step-active { color: var(--accent); font-weight: 600; }
+.tx-step-active .tx-step-dot { background: rgb(75 43 214 / 0.14); color: var(--accent); }
+.tx-step-done { color: var(--success); font-weight: 600; }
+.tx-step-done .tx-step-dot { background: var(--success); color: #fff; }
+@keyframes tx-pulse { 0%, 100% { transform: scale(0.9); opacity: 0.7; } 50% { transform: scale(1.25); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tx-step-active .tx-step-dot span { animation: tx-pulse 1.2s ease-in-out infinite; }
+}
+
 @media (max-width: 360px) { .install p .soft, .settings .name .small, .door { display: none; } .balance > .toy { width: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; } .splash-bar i { transform: translateX(32px); } .spinner { animation-duration: 3s !important; } .confetti { display: none; } }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: #fff; --frost: none; } .capsule::before, .menu, .intro-sheet, .inside { background: #fff; } .capsule::before, .bubble, .screen-action .button.button:not(.plain, :disabled), :is(.app, .intro) :is(.button.quiet, .button.back, .back, .chip, .balance .chip, .key, .select, .skip) { backdrop-filter: none; -webkit-backdrop-filter: none; } .app, .intro { --pane: #fff; } .bubble { background: rgb(75 43 214 / 0.13); } .tabs-blur { display: none; } }

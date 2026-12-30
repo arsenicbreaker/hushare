@@ -9,6 +9,7 @@ import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components
 import { Select } from "@/components/select";
 import { StockPicker } from "@/components/stock-picker";
 import { Door } from "@/components/toy";
+import { TxSteps } from "@/components/tx-steps";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { contribute, createGift, lookupHandle, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
 import { parseDollars } from "@/lib/money";
@@ -47,6 +48,11 @@ export default function Create() {
   const [created, setCreated] = useState<{ gift: CreatedGift; part: "in" | "failed" | "none" } | null>(null);
   const spendable = useSpendable(); // Read from the first step on, so it is known by the fourth.
   const { step: progress, error, run, isBusy, clear } = useAction();
+
+  useEffect(() => {
+    const prefill = new URLSearchParams(window.location.search).get("to");
+    if (prefill) setTo((current) => current || prefill);
+  }, []);
 
   // The step lives in the URL, so the phone's back button goes one step back.
   const asked = Number(useFragment()?.get("step") ?? 1) || 1;
@@ -203,6 +209,7 @@ export default function Create() {
       onSubmit={wrap}
       action={
         <>
+          {progress && <TxSteps step={progress} />}
           <Progress step={progress} error={error} />
           <button className="button" disabled={isBusy}>
             Wrap it

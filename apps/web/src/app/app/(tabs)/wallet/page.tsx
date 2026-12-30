@@ -1,10 +1,12 @@
 "use client";
+import { useState } from "react";
 import { STOCKS, worth } from "@hushare/shared/stocks";
 import { Balance, useBalance } from "@/components/balance";
-import { useProfile } from "@/components/hooks";
+import { useAction, useProfile } from "@/components/hooks";
 import { IconTile } from "@/components/icons";
-import { CopyButton, Loading, StockMark } from "@/components/ui";
+import { CopyButton, Loading, Progress, StockMark } from "@/components/ui";
 import { walletAccount } from "@/lib/account";
+import { refillDemoDollars } from "@/lib/actions";
 import { formatUnits6 } from "@/lib/money";
 import { explorer } from "@/lib/config";
 
@@ -14,12 +16,26 @@ const HIDDEN = (
   </b>
 );
 
+const LOW_DOLLARS = 100_000_000n;
+
 export default function Wallet() {
   const profile = useProfile();
-  const { values } = useBalance();
+  const { values, reveal } = useBalance();
+  const { step, error, run, isBusy } = useAction();
+  const [toppedUp, setToppedUp] = useState(false);
   if (!profile) return <Loading>Loading your wallet</Loading>;
   const { address } = walletAccount(profile);
   const link = explorer("address", address);
+  const canTopUp = values !== null && values.dollars < LOW_DOLLARS;
+  const topUp = () =>
+    run(async (onStep) => {
+      setToppedUp(false);
+      onStep("Adding $500 demo dollars");
+      await refillDemoDollars();
+      onStep("Refreshing your balance");
+      await reveal();
+      setToppedUp(true);
+    });
   return (
     <div className="tab">
       <h1>Wallet</h1>
@@ -47,8 +63,20 @@ export default function Wallet() {
               </li>
             ))}
           </ul>
+          {canTopUp && (
+            <button type="button" className="button quiet" onClick={topUp} disabled={isBusy}>
+              {isBusy ? "Topping up..." : "Top up $500 (demo)"}
+            </button>
+          )}
+          <Progress step={step} error={error} />
+          {toppedUp && (
+            <p className="small" role="status">
+              Added $500 demo dollars.
+            </p>
+          )}
           {!values && <p className="small soft">Your stocks show up here once you open your balance.</p>}
           {values?.shares.length === 0 && <p className="small soft">No stocks yet. They land here when you open a gift.</p>}
+          <p className="small soft">Demo testnet balance (no real value). Mainnet deposit and withdraw launch in Q1 2027.</p>
         </section>
       </div>
       <div className="column">

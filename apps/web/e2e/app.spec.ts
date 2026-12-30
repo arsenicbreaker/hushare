@@ -283,6 +283,8 @@ test("logging out removes the account and asks first", async ({ page }) => {
   await expect(button).toBeDisabled();
   await page.getByRole("checkbox").check();
   await button.click();
+  await expect(page.getByRole("heading", { name: "Save your recovery code first" })).toBeVisible();
+  await page.getByRole("button", { name: "Log out anyway" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Gift stocks together");
   expect(await stored(page)).toEqual([]);
   await page.goto("/app");

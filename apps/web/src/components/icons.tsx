@@ -52,6 +52,8 @@ const ICONS = {
   next: { front: line("M12.400 6.800 21.200 16l-8.800 9.200", 3.6) },
   arrow: { front: line("M6 16h19.400M17.600 7.800l8 8.200-8 8.200", 3.4) },
   erase: { back: <path d="M11.500 6.500h12a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-12a4 4 0 0 1-3-1.400l-5.200-6.200a3 3 0 0 1 0-3.800l5.200-6.200a4 4 0 0 1 3-1.400Z" />, front: line("m14 12.500 7 7m0-7-7 7", 2.8) },
+  share: { back: line("M7 16v8.5A3.5 3.5 0 0 0 10.5 28h11a3.5 3.5 0 0 0 3.5-3.5V16", 3.4), front: <>{line("M16 20V5", 3.4)}{line("M10.5 10.5 16 5l5.5 5.5", 3.4)}</> },
+  qr: { back: <>{box(5, 5, 9, 9, 2.5)}{box(18, 5, 9, 9, 2.5)}{box(5, 18, 9, 9, 2.5)}</>, front: <>{box(18, 18, 4, 4, 1)}{box(23, 23, 4, 4, 1)}{box(23, 18, 4, 4, 1)}{box(18, 23, 4, 4, 1)}</> },
 } satisfies Record<string, Layers>;
 
 export type IconName = keyof typeof ICONS;
