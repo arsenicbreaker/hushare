@@ -113,7 +113,7 @@ export default function Wallet() {
   if (!profile || !address) return <WalletSkeleton />;
 
   const link = explorer("address", address);
-  const canTopUp = values !== null && values.dollars < LOW_DOLLARS;
+  const isLowBalance = values !== null && values.dollars < LOW_DOLLARS;
   const isDecrypting = values === null && isBalanceBusy;
 
   const topUp = () =>
@@ -225,36 +225,32 @@ export default function Wallet() {
                 </li>
               ))}
             </ul>
-            {values !== null && (
-              <div className="wallet-actions">
-                <button
-                  type="button"
-                  className="button quiet"
-                  onClick={openSendSheet}
-                  disabled={isBusy || isBalanceBusy || sendAction.isBusy}
-                >
-                  <Icon name="arrow" size={20} />
-                  Send
-                </button>
-                {canTopUp && (
-                  <button
-                    type="button"
-                    className="button quiet"
-                    onClick={topUp}
-                    disabled={isBusy || isBalanceBusy || sendAction.isBusy}
-                  >
-                    {isBusy ? "Topping up..." : "Top up $500 (demo)"}
-                  </button>
-                )}
-              </div>
-            )}
+            <div className="wallet-actions">
+              <button
+                type="button"
+                className="button quiet"
+                onClick={openSendSheet}
+                disabled={values === null || isBusy || isBalanceBusy || sendAction.isBusy}
+              >
+                <Icon name="arrow" size={20} />
+                Send
+              </button>
+              <button
+                type="button"
+                className={isLowBalance ? "button" : "button quiet"}
+                onClick={topUp}
+                disabled={isBusy || isBalanceBusy || sendAction.isBusy}
+              >
+                {isBusy ? "Topping up..." : "Top up $500 (demo)"}
+              </button>
+            </div>
             <Progress step={step} error={error} />
             {toppedUp && (
               <p className="small" role="status">
                 Added $500 demo dollars.
               </p>
             )}
-            {!values && <p className="small soft">Your stocks show up here once you open your balance.</p>}
+            {!values && <p className="small soft">Open your balance above to send demo dollars or view your stocks.</p>}
             {values?.shares.length === 0 && <p className="small soft">No stocks yet. They land here when you open a gift.</p>}
             <p className="small soft">Demo testnet balance (no real value). Mainnet deposit and withdraw launch in Q1 2027.</p>
           </section>
