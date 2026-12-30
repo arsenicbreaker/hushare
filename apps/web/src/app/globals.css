@@ -510,3 +510,47 @@ textarea { min-height: 104px; resize: vertical; }
 @media (max-width: 360px) { .install p .soft, .settings .name .small, .door { display: none; } .balance > .toy { width: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; } .splash-bar i { transform: translateX(32px); } .spinner { animation-duration: 3s !important; } .confetti { display: none; } }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: #fff; --frost: none; } .capsule::before, .menu, .intro-sheet, .inside { background: #fff; } .capsule::before, .bubble, .screen-action .button.button:not(.plain, :disabled), :is(.app, .intro) :is(.button.quiet, .button.back, .back, .chip, .balance .chip, .key, .select, .skip) { backdrop-filter: none; -webkit-backdrop-filter: none; } .app, .intro { --pane: #fff; } .bubble { background: rgb(75 43 214 / 0.13); } .tabs-blur { display: none; } }
+
+/* Wave 2: Activity feed, pull-to-refresh, skeletons, and encrypted send sheet */
+.skeleton { position: relative; display: inline-block; max-width: 100%; overflow: hidden; vertical-align: middle; background: var(--surface-muted); }
+.skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent); transform: translateX(-100%); }
+@keyframes skeleton-shimmer { 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton::after { animation: skeleton-shimmer 1.35s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { display: none; }
+}
+.skeleton-balance-card { min-height: 196px; align-content: center; gap: var(--sp-3); }
+.skeleton-chips { display: flex; gap: var(--sp-2); overflow: hidden; padding: var(--sp-1) 0 var(--sp-3); }
+.skeleton-rows { display: grid; gap: var(--sp-3); }
+.skeleton-row { display: flex; align-items: center; gap: var(--sp-3); }
+.skeleton-row-text { flex: 1; display: grid; gap: var(--sp-2); }
+
+.pull-refresh { position: relative; }
+.pull-indicator { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 0; opacity: 0; overflow: hidden; font-size: var(--text-sm); font-weight: 600; color: var(--soft); transition: height 0.2s var(--ease), opacity 0.2s; }
+.pull-indicator.is-visible { height: 40px; opacity: 1; }
+.pull-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); opacity: 0.55; }
+.pull-spinner { width: 16px; height: 16px; border-width: 2.5px; }
+.pull-content { transition: transform 0.22s var(--ease); }
+
+.wallet-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.wallet-actions .button { flex: 1 1 140px; min-height: 48px; font-size: var(--text-base); }
+
+.activity-list { list-style: none; margin: 0; padding: 0; }
+.activity-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; }
+.activity-row + .activity-row { border-top: 1px solid var(--border-subtle); }
+.activity-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 14px; background: var(--surface-muted); color: var(--accent); }
+.activity-meta { flex: 1; display: grid; gap: 2px; min-width: 0; line-height: 1.3; }
+.activity-meta b { font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-sub { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.activity-tx { color: var(--accent); font-weight: 600; text-decoration: none; }
+.activity-tx:hover { text-decoration: underline; }
+.activity-amount { flex: none; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
+.send-form { justify-items: stretch; text-align: left; gap: var(--sp-4); }
+.send-form > h2, .send-form > .soft { text-align: center; }
+.send-field { display: grid; gap: var(--sp-2); }
+.send-field .label { margin-bottom: 0; }
+.send-error { color: var(--danger); font-weight: 600; }
+.send-success { padding: var(--sp-3) var(--sp-4); border-radius: 18px; background: var(--surface-muted); border: 1px solid var(--border-subtle); color: var(--success); font-weight: 600; display: grid; gap: var(--sp-1); justify-items: start; }

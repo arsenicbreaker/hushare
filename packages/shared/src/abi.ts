@@ -55,6 +55,7 @@ export const registryAbi = parseAbi([
 ]);
 
 export const confidentialAbi = parseAbi([
+  "function confidentialTransfer(address to, bytes32 encryptedAmount, bytes inputProof) returns (bytes32)",
   "function confidentialTransferAndCall(address to, bytes32 encryptedAmount, bytes inputProof, bytes data) returns (bytes32)",
   "function confidentialBalanceOf(address account) view returns (bytes32)",
   "function wrap(address to, uint256 amount) returns (bytes32)",
