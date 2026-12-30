@@ -9,7 +9,7 @@ import { SiteNav } from "./site-nav";
 
 export const SCAN = "https://testnet.bscscan.com/address/";
 export const CODE = "https://github.com/arsenicbreaker/hushare";
-const X_PROFILE = "https://x.com/hushareapp";
+const X_PROFILE = "https://x.com/hushare_gift";
 
 const MENUS = [
   {

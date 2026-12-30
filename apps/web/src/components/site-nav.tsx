@@ -113,7 +113,7 @@ export function SiteNav({ docs, menus, share, children }: { docs?: NavItem; menu
               <Rise>X (Twitter)</Rise>
             </b>{" "}
             <small>
-              <Rise>@hushareapp</Rise>
+              <Rise>@hushare_gift</Rise>
             </small>
           </a>
         </div>
