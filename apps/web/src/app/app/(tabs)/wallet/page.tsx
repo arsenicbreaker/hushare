@@ -232,7 +232,7 @@ export default function Wallet() {
                 onClick={openSendSheet}
                 disabled={values === null || isBusy || isBalanceBusy || sendAction.isBusy}
               >
-                <Icon name="arrow" size={20} />
+                <Icon name="arrow" size={18} />
                 Send
               </button>
               <button
@@ -241,7 +241,8 @@ export default function Wallet() {
                 onClick={topUp}
                 disabled={isBusy || isBalanceBusy || sendAction.isBusy}
               >
-                {isBusy ? "Topping up..." : "Top up $500 (demo)"}
+                <Icon name="plus" size={18} />
+                {isBusy ? "Topping up..." : "Top up $500"}
               </button>
             </div>
             <Progress step={step} error={error} />
