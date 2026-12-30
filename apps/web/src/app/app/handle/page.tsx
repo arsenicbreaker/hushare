@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAction, useProfile } from "@/components/hooks";
 import { Screen, Tick, useStepFocus } from "@/components/screen";
+import { ShareQr } from "@/components/share-qr";
 import { Door } from "@/components/toy";
 import { CopyButton, Loading, Progress } from "@/components/ui";
 import { registerHandle } from "@/lib/actions";
@@ -18,12 +19,20 @@ export default function Handle() {
   if (!profile) return <Loading>Loading</Loading>;
 
   if (profile.handle) {
+    const handle = `@${profile.handle}`;
+    const shareUrl = `/app/create?to=${encodeURIComponent(handle)}`;
     return (
       <Screen
-        title={`You are @${profile.handle}`}
+        title={`You are ${handle}`}
         action={
           <>
-            <CopyButton text={`@${profile.handle}`} label="Copy my handle" primary />
+            <CopyButton text={handle} label="Copy my handle" primary />
+            <ShareQr
+              url={shareUrl}
+              title={`Send a gift to ${handle}`}
+              text={`Send me a stock gift on Hushare using ${handle}.`}
+              label={handle}
+            />
             <Link className="button quiet" href="/app">
               Done
             </Link>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { useAction, useGift, useProfile } from "@/components/hooks";
 import { Screen } from "@/components/screen";
+import { ShareQr } from "@/components/share-qr";
 import { CopyLink, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import { cancelGift, formatDeadline, giftPaths, refundMe } from "@/lib/actions";
@@ -77,7 +78,17 @@ export default function Gift({ params }: { params: Promise<{ code: string }> }) 
                   Take my money back
                 </button>
               )}
-              {gift.isOpen && paths && <CopyLink path={paths.contributePath} label="Copy link for friends" primary={!canGive} />}
+              {gift.isOpen && paths && (
+                <>
+                  <CopyLink path={paths.contributePath} label="Copy link for friends" primary={!canGive} />
+                  <ShareQr
+                    url={paths.contributePath}
+                    title={`Chip in for ${forName}`}
+                    text={`Join me in gifting stock to ${forName} on Hushare.`}
+                    label={`Contribute link for ${forName}`}
+                  />
+                </>
+              )}
               {gift.isOpen && created && (
                 <button className="button plain" onClick={() => setConfirming(true)}>
                   Cancel gift
@@ -97,6 +108,12 @@ export default function Gift({ params }: { params: Promise<{ code: string }> }) 
           <h2>Everyone in? Give it to {forName}</h2>
           <p>This link is the key. Whoever holds it can open the gift, so send it only to {forName}, like cash.</p>
           <CopyLink path={paths.openPath!} label="Copy the gift link" primary />
+          <ShareQr
+            url={paths.openPath!}
+            title={`Gift for ${forName}`}
+            text={`Open your stock gift on Hushare.`}
+            label={`Gift link for ${forName}`}
+          />
         </div>
       )}
       {gift.isOpen && created?.claimSecret && gift.givers > 0 && <p>It is waiting on the home screen of {forName}.</p>}

@@ -5,22 +5,31 @@ import { GiftStatus } from "@hushare/shared/abi";
 import type { MyGift } from "@/lib/account";
 import { codeOf, findMyGifts, formatDeadline, readGift, type GiftView } from "@/lib/actions";
 import { Icon, IconTile } from "./icons";
+import { Skeleton } from "./skeleton";
 import { GiftBox } from "./ui";
 
 const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
 
 /** Gifts sent to this handle that are ready to open. */
-export function Waiting() {
+export function Waiting({ refreshKey = 0 }: { refreshKey?: number }) {
   const [gifts, setGifts] = useState<GiftView[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    let active = true;
     findMyGifts()
       .then((found) => Promise.all(found.map(readGift)))
       .then(
-        (all) => setGifts(all.filter((g) => g !== null && g.isOpenable && g.givers > 0) as GiftView[]),
-        () => setFailed(true),
+        (all) => {
+          if (!active) return;
+          setFailed(false);
+          setGifts(all.filter((g) => g !== null && g.isOpenable && g.givers > 0) as GiftView[]);
+        },
+        () => active && setFailed(true),
       );
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [refreshKey]);
   if (failed) return <p className="error">Could not check for new gifts. Reload to try again.</p>;
   return gifts.map((gift) => (
     <div key={gift.id} className="waiting" role="status">
@@ -40,12 +49,12 @@ export function Waiting() {
 }
 
 /** One row per gift, even when this account both made it and chipped in. */
-export function GiftList({ gifts }: { gifts: MyGift[] }) {
+export function GiftList({ gifts, refreshKey = 0 }: { gifts: MyGift[]; refreshKey?: number }) {
   const ids = [...new Set(gifts.map((g) => g.id))];
   return (
     <ul className="rows links">
       {ids.map((id) => (
-        <GiftRow key={id} id={id} mine={gifts.filter((g) => g.id === id)} />
+        <GiftRow key={id} id={id} mine={gifts.filter((g) => g.id === id)} refreshKey={refreshKey} />
       ))}
     </ul>
   );
@@ -60,11 +69,13 @@ function stateOf(gift: GiftView | null | undefined, received: boolean, gave: boo
   return gift.isOpen ? `${gift.givers} chipped in, open until ${formatDeadline(gift.deadline)}` : "Not opened in time";
 }
 
-function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
+function GiftRow({ id, mine, refreshKey }: { id: string; mine: MyGift[]; refreshKey: number }) {
   /** Undefined while it loads, null when that failed. */
   const [gift, setGift] = useState<GiftView | null | undefined>(undefined);
   const load = useCallback(() => void readGift(id).then(setGift, () => setGift(null)), [id]);
-  useEffect(load, [load]);
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
   const received = mine.some((g) => g.role === "recipient");
   const gave = mine.some((g) => g.role === "giver");
   const row = (
@@ -72,7 +83,14 @@ function GiftRow({ id, mine }: { id: string; mine: MyGift[] }) {
       <IconTile name={gift?.status === GiftStatus.Claimed ? "check" : gift && !gift.isOpen ? "undo" : "gift"} />
       <span className="name">
         <b>{received ? "Gift you opened" : `For ${mine[0].forName}`}</b>
-        <span className="small soft">{stateOf(gift, received, gave)}</span>
+        {gift === undefined ? (
+          <span className="small soft">
+            <Skeleton width={156} height={14} radius={7} />
+            <span className="hidden-label">Loading</span>
+          </span>
+        ) : (
+          <span className="small soft">{stateOf(gift, received, gave)}</span>
+        )}
       </span>
       <span className="go">
         <Icon name="next" size={18} />

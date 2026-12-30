@@ -9,6 +9,7 @@ import { LoginFirst, SaveReminder } from "@/components/saved";
 import { Screen, useStepFocus } from "@/components/screen";
 import { GiftBox, LoadFailed, Loading, Missing, Notice, Progress, StockMark } from "@/components/ui";
 import { Confetti, Door } from "@/components/toy";
+import { TxSteps } from "@/components/tx-steps";
 import { GiftStatus } from "@hushare/shared/abi";
 import { formatDeadline, handleKeyFor, openGift, readCard, wasOpenedHere, type OpenedGift } from "@/lib/actions";
 import { formatUnits6 } from "@/lib/money";
@@ -135,6 +136,7 @@ export default function Open({ params }: { params: Promise<{ code: string }> }) 
       title="You got a gift"
       action={
         <>
+          {step && <TxSteps step={step} />}
           <Progress step={step} error={error} />
           <button className="button" onClick={unwrap} disabled={isBusy}>
             {openedHere ? "Look inside again" : "Unwrap"}

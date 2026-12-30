@@ -1,10 +1,11 @@
-import { encodeAbiParameters, isAddressEqual, parseEventLogs, zeroHash, type Address, type Hex } from "viem";
+import { encodeAbiParameters, isAddress, isAddressEqual, parseEventLogs, zeroHash, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { confidentialAbi, giftAbi, GiftStatus, registryAbi, shelvesAbi } from "@hushare/shared/abi";
 import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
+import { loadActivity, recordActivity } from "./activity";
 import { unpackCard, type Card } from "@hushare/shared/card";
 import { giftCode, giftIdIn } from "@hushare/shared/links";
-import { placeOf, shelfOf, stockAt } from "@hushare/shared/stocks";
+import { placeOf, shelfOf, stockAt, STOCKS, worth } from "@hushare/shared/stocks";
 import { CHAIN_ID, DEMO_DOLLARS, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import { formatUnits6, UNIT } from "./money";
@@ -140,11 +141,35 @@ const readGas = () => publicClient.getBalance({ address: walletAccount(loadProfi
  * The dollar balance cannot tell: opening a gift puts an encrypted zero in it.
  */
 export async function ensureFunded(): Promise<void> {
+  const to = walletAccount(loadProfile()).address;
   if ((await readGas()) === 0n) {
-    await api("/api/faucet", { address: walletAccount(loadProfile()).address });
+    await api("/api/faucet", { address: to });
     await seen(readGas, (gas) => gas > 0n, "Your account is not ready yet. Try again in a moment.");
+    recordActivity(to, { kind: "faucet", label: "Welcome top-up", amount: `$${DEMO_DOLLARS}` });
   }
   if (!loadProfile().funded) updateProfile({ funded: true });
+}
+
+/** Tops up another 500 demo dollars (at most once per day) and refreshes the encrypted balance. */
+export async function refillDemoDollars(): Promise<void> {
+  const { cusdc } = deployment();
+  const to = walletAccount(loadProfile()).address;
+  const readHandle = () =>
+    publicClient.readContract({
+      address: cusdc,
+      abi: confidentialAbi,
+      functionName: "confidentialBalanceOf",
+      args: [to],
+    });
+  const before = await readHandle();
+  await api("/api/faucet", { address: to, mode: "refill" });
+  await seen(
+    readHandle,
+    (now) => now !== before,
+    "Your top-up was sent, but the network does not show it yet. Refresh in a moment.",
+  );
+  recordActivity(to, { kind: "refill", label: "Topped up balance", amount: `$${DEMO_DOLLARS}` });
+  await readDollars();
 }
 
 export async function lookupHandle(handle: string): Promise<Hex | null> {
@@ -264,6 +289,11 @@ export async function createGift(
   const forName = recipient.kind === "handle" ? `@${recipient.handle}` : recipient.name;
   // Remember the keys before anything else can fail, or the gift could not be opened.
   rememberGift({ id, role: "creator", forName, linkSecret, claimSecret });
+  recordActivity(account.address, {
+    kind: "wrap",
+    label: `Wrapped gift for ${forName}`,
+    hash: receipt.transactionHash,
+  });
   // A contribution to a gift that the next node does not know yet would be refused. The gift exists either way.
   await seen(() => readGift(id), (found) => found !== null, "Not visible yet").catch(console.error);
   const code = codeOf({ id, claimKey });
@@ -345,7 +375,16 @@ export async function contribute(
     (now) => now !== handleBefore,
     "Your part was sent, but the network does not show it yet. Look at your balance before you add more.",
   );
-  return { credited: (await decryptContribution(handle)) - before, hash };
+  const credited = (await decryptContribution(handle)) - before;
+  if (credited > 0n) {
+    recordActivity(account.address, {
+      kind: "chip_in",
+      label: `Chipped in for ${forName}`,
+      amount: `$${formatUnits6(credited)}`,
+      hash,
+    });
+  }
+  return { credited, hash };
 }
 
 export interface OpenedGift {
@@ -412,7 +451,18 @@ export async function openGift(
     rememberGift({ id, role: "recipient", forName });
   }
   onStep("Reading what is inside, for your eyes only");
-  return readOpened(hash as Hex, shelf);
+  const result = await readOpened(hash as Hex, shelf);
+  if (!loadActivity(account.address).some((item) => item.kind === "claim" && item.hash === result.hash)) {
+    const amount =
+      result.stock !== null
+        ? `$${formatUnits6(worth(result.shares, STOCKS[result.stock]))}`
+        : result.dollars > 0n
+          ? `$${formatUnits6(result.dollars)}`
+          : undefined;
+    const label = result.stock !== null ? `Opened ${STOCKS[result.stock].symbol} gift` : "Opened gift";
+    recordActivity(account.address, { kind: "claim", label, amount, hash: result.hash });
+  }
+  return result;
 }
 
 export const wasOpenedHere = (id: string) => localStorage.getItem(openedKey(id)) !== null;
@@ -473,9 +523,11 @@ export async function cancelGift(id: string): Promise<void> {
     args: [BigInt(id)],
   } as const;
   const gas = withRoom(await publicClient.estimateContractGas(call));
-  await confirmed(await wallet.writeContract({ ...call, gas }));
+  const hash = await wallet.writeContract({ ...call, gas });
+  await confirmed(hash);
   // Everyone gets their money back right away. If this fails, each giver can still ask for theirs.
   await api("/api/refund", { id }).catch(console.error);
+  recordActivity(account.address, { kind: "refund", label: "Cancelled gift", hash });
 }
 
 /** Takes this account's part back and returns how much it was. Zero means it was already refunded. */
@@ -484,9 +536,67 @@ export async function refundMe(id: string, onStep: (step: string) => void): Prom
   const amount = await readMyContribution(id);
   if (amount > 0n) {
     onStep("Sending your money back");
-    await api("/api/refund", { id, giver: getSession().account.address });
+    const me = getSession().account.address;
+    await api("/api/refund", { id, giver: me });
+    recordActivity(me, { kind: "refund", label: "Refunded gift", amount: `$${formatUnits6(amount)}` });
   }
   return amount;
+}
+
+const shortAddress = (value: Address) => `${value.slice(0, 6)}...${value.slice(-4)}`;
+
+/** Sends confidential demo dollars directly to another wallet address via ERC-7984. */
+export async function sendDemoDollars(
+  to: Address,
+  dollars: bigint,
+  onStep?: (step: string) => void,
+): Promise<Hex> {
+  const step = onStep ?? (() => {});
+  if (!isAddress(to)) throw new Error("Enter a valid 0x wallet address.");
+  if (dollars <= 0n) throw new Error("Enter an amount greater than $0.");
+  const { cusdc } = deployment();
+  const { account, wallet } = getSession();
+  if (isAddressEqual(to, account.address)) {
+    throw new Error("Recipient address cannot be your own wallet.");
+  }
+
+  await requireDollars(dollars, step);
+  const readHandle = () =>
+    publicClient.readContract({
+      address: cusdc,
+      abi: confidentialAbi,
+      functionName: "confidentialBalanceOf",
+      args: [account.address],
+    });
+  const before = await readHandle();
+
+  step("Encrypting your transfer in this browser");
+  const encrypted = await encrypt("euint64", dollars, cusdc);
+  step("Sending demo dollars");
+  const call = {
+    account,
+    address: cusdc,
+    abi: confidentialAbi,
+    functionName: "confidentialTransfer",
+    args: [to, encrypted.handle, encrypted.inputProof],
+  } as const;
+  const gas = withRoom(await publicClient.estimateContractGas(call));
+  const hash = await wallet.writeContract({ ...call, gas });
+  step("Confirming onchain");
+  await confirmed(hash);
+  recordActivity(account.address, {
+    kind: "send",
+    label: `Sent to ${shortAddress(to)}`,
+    amount: `$${formatUnits6(dollars)}`,
+    hash,
+  });
+  await seen(
+    readHandle,
+    (now) => now !== before,
+    "Transfer sent, refreshing balance.",
+  ).catch(() => undefined);
+  await readDollars().catch(() => undefined);
+  return hash;
 }
 
 export interface Holding {

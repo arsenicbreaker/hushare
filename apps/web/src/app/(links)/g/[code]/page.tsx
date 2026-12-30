@@ -6,6 +6,7 @@ import { useAction, useFragment, useGift, useProfile, useSpendable } from "@/com
 import { LoginFirst, SaveReminder } from "@/components/saved";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
 import { Toy } from "@/components/toy";
+import { TxSteps } from "@/components/tx-steps";
 import { GiftBox, LoadFailed, Loading, Missing, Progress } from "@/components/ui";
 import { GiftStatus } from "@hushare/shared/abi";
 import { contribute, formatDeadline, lookupHandle, type GiftView } from "@/lib/actions";
@@ -114,6 +115,7 @@ export default function Contribute({ params }: { params: Promise<{ code: string 
       onSubmit={submit}
       action={
         <>
+          {step && <TxSteps step={step} />}
           <Progress step={step} error={error} />
           <button className="button" disabled={isBusy || recipient === "checking" || recipient === "mismatch" || !isPayable(amount, spendable)}>
             Add to the gift
