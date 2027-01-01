@@ -34,14 +34,14 @@ const REVERTS: Record<string, string> = {
 const MAX_BODY = 16_000;
 
 /** Stops reading as soon as it is too much, so a huge body never fills the memory. */
-async function readText(request: Request): Promise<string> {
+async function readText(request: Request, maxBytes: number): Promise<string> {
   const decoder = new TextDecoder();
   let text = "";
   let size = 0;
   const reader = request.body?.getReader();
   for (let part = await reader?.read(); part?.value; part = await reader?.read()) {
     size += part.value.byteLength;
-    if (size > MAX_BODY) {
+    if (size > maxBytes) {
       await reader?.cancel();
       throw new HttpError(413, "Too large.");
     }
@@ -105,12 +105,12 @@ function sameSiteOnly(request: Request): void {
   }
 }
 
-export async function body(request: Request): Promise<Record<string, unknown>> {
+export async function body(request: Request, maxBytes = MAX_BODY): Promise<Record<string, unknown>> {
   sameSiteOnly(request);
   slowDown(request);
   const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
   if (contentType !== "application/json") throw new HttpError(415, "Use JSON.");
-  const text = await readText(request);
+  const text = await readText(request, maxBytes);
   try {
     const parsed = JSON.parse(text);
     if (parsed && typeof parsed === "object") return parsed;

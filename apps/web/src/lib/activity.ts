@@ -45,7 +45,7 @@ const notify = () => {
   for (const listener of listeners) listener();
 };
 
-/** Loads locally stored activity for an address on the current chain. Never leaves the browser. */
+/** Loads locally stored activity for an address on the current chain. Only encrypted backups leave the browser for accounts with login. */
 export function loadActivity(address: string): ActivityEntry[] {
   if (typeof window === "undefined" || !address) return [];
   try {
@@ -82,6 +82,14 @@ export function recordActivity(address: string, entry: NewActivityEntry): Activi
   }
   notify();
   return updated;
+}
+
+/** Applies an already merged encrypted backup, and notifies the wallet activity feed. */
+export function replaceActivity(address: string, entries: ActivityEntry[]): void {
+  const next = entries.slice(0, MAX_ENTRIES);
+  if (JSON.stringify(loadActivity(address)) === JSON.stringify(next)) return;
+  window.localStorage.setItem(keyFor(address), JSON.stringify(next));
+  notify();
 }
 
 /** Removes all local activity logs stored in this browser. */

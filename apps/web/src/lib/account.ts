@@ -1,7 +1,7 @@
 import { isHex, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { maybeDeployment } from "./config";
-import { clearActivity } from "./activity";
+import { clearActivity, loadActivity } from "./activity";
 import { resetSession } from "./fhe";
 import { isVault, seal, unseal, vaultKey, type VaultKey } from "./vault";
 
@@ -15,6 +15,8 @@ export interface Profile {
   /** Earlier keys of the handle. They still open gifts that were sent before it got a new one. */
   pastHandleKeys?: Hex[];
   handle: string | null;
+  /** Orders handle registration and rotation during encrypted sync. Older profiles start at zero. */
+  handleUpdatedAt?: number;
   /** The keys come from a Google or email login, so the same login opens this account in any browser. */
   isEmail?: boolean;
   /** This person chose to use the app without a login. */
@@ -79,7 +81,7 @@ export function loadProfile(): Profile {
   const isNew = profile === null;
   profile ??= { walletKey: generatePrivateKey(), handleKey: generatePrivateKey(), handle: null, contract, ...EMPTY };
   const isMoved = contract !== null && profile.contract !== contract;
-  if (isMoved) profile = { ...profile, handle: null, pastHandleKeys: [], contract, ...EMPTY };
+  if (isMoved) profile = { ...profile, handle: null, handleUpdatedAt: 0, pastHandleKeys: [], contract, ...EMPTY };
   if (isNew || isMoved) save(profile);
   return (cached = profile);
 }
@@ -206,21 +208,37 @@ export async function restoreProfile(code: string, password: string): Promise<vo
   startOver();
 }
 
-/** Opens the account of a Google or email login. Its keys never change, so nothing has to be stored for it. */
-export function openEmailAccount(keys: Pick<Profile, "walletKey" | "handleKey">): void {
+/** Opens the account of a Google or email login and restores its encrypted backup. */
+export async function openEmailAccount(keys: Pick<Profile, "walletKey" | "handleKey">): Promise<boolean> {
   // Already open here: keep it, with its gifts and its password.
+  const previouslyOpen = !isLocked() && session() === "in" ? loadProfile() : null;
+  if (previouslyOpen?.isEmail && previouslyOpen.walletKey !== keys.walletKey &&
+      (isUsed(previouslyOpen) || loadActivity(walletAccount(previouslyOpen).address).length > 0)) {
+    // Keep the original profile intact if its backup could not be written. The login screen
+    // can retry this step using the already-derived keys, or return to the previous account.
+    if (!(await (await import("./sync")).syncNow())) return false;
+  }
   const isOpen = !isLocked() && loadProfile().walletKey === keys.walletKey;
   if (!isOpen) {
     vault = null;
     save({ ...keys, handle: null, isEmail: true, contract: maybeDeployment?.gift ?? null, ...EMPTY });
   }
+  // Restore encrypted state before showing an empty account on a new device.
+  await (await import("./sync")).syncNow();
   startOver();
+  return true;
 }
 
 const notify = () => listeners.forEach((listener) => listener());
 
 export function updateProfile(change: Partial<Profile>): void {
-  save({ ...loadProfile(), ...change });
+  const profile = loadProfile();
+  const changedHandle = (change.handle !== undefined && change.handle !== profile.handle) ||
+    (change.handleKey !== undefined && change.handleKey !== profile.handleKey);
+  const handleUpdatedAt = change.handleUpdatedAt ?? (changedHandle
+    ? Math.max(Date.now(), (profile.handleUpdatedAt ?? 0) + 1)
+    : profile.handleUpdatedAt);
+  save({ ...profile, ...change, handleUpdatedAt });
   notify();
 }
 

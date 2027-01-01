@@ -190,14 +190,17 @@ export const TRUST: DocPage[] = [
             ["Your wallet address, when you get demo dollars", "Each account gets them once", "As long as the demo runs"],
             ["The number of a gift, the wallet that opened it, and the transaction", "You can see your gift again after a lost connection. All of this is public on the chain too", "As long as the demo runs"],
             ["That a handle, an opening or a refund was paid for", "Daily limits", "About two days"],
+            ["Encrypted account backup and pseudonymous identifier", "Restore synced handle, gifts and recent activity", "As long as the demo runs"],
           ]}
         />,
       ],
       [
         "What stays in your browser",
         <p>
-          Your keys, your list of gifts and your settings are stored in this browser and are not sent to us. We use no
-          advertising, no analytics and no tracking cookies.
+          Your wallet key and local password stay in your browser. For Google or email accounts, your handle, handle keys,
+          gifts and recent activity are backed up as encrypted data using a key derived in your browser. Our server stores
+          encrypted data and a pseudonymous sync identifier, not the decrypted contents or your email address. Guest accounts
+          remain local. We use no advertising, no analytics and no tracking cookies.
         </p>,
       ],
       [
@@ -219,7 +222,8 @@ export const TRUST: DocPage[] = [
         "Removing your data",
         <ul>
           <li>Logging out in the app, or clearing the site data, removes everything in your browser. Copy your recovery code first.</li>
-          <li>For the rest, ask us on GitHub. Name the wallet address, not your name or email.</li>
+          <li>For accounts with login, encrypted backups remain after logging out. We cannot look up a backup by email or wallet address.</li>
+          <li>For other server records, ask us on GitHub. Name the wallet address, not your name or email.</li>
           <li>What is on the blockchain is public and cannot be removed by anyone.</li>
         </ul>,
       ],

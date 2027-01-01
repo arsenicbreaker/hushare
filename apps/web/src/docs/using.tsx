@@ -68,8 +68,8 @@ export const USING: DocPage[] = [
             friends are chipping in.
           </Note>
           <p>
-            The gift link exists only in the browser that made the gift, and in recovery codes copied after that. If you lose
-            it, cancel the gift or let it run out, and everyone gets their money back.
+            The gift link is stored in the browser that made it, in encrypted sync for logged-in accounts, and in recovery codes
+            copied after that. If you lose it, cancel the gift or let it run out, and everyone gets their money back.
           </p>
         </>,
       ],
@@ -317,9 +317,8 @@ export const USING: DocPage[] = [
       [
         "Log out",
         <p>
-          Logging out removes the account from this browser. With a login you get your balance back by logging in again, and your
-          handle by typing it in again. Your list of gifts only comes back with the recovery code. Without a login, the code is
-          the only way back.
+          Logging out removes the account from this browser after attempting encrypted sync. Log in the same way to restore your
+          balance, synced handle, gifts and recent activity. Without a login, the recovery code is the only way back.
         </p>,
       ],
       [

@@ -6,12 +6,15 @@ import { useHasPassword, useProfile } from "@/components/hooks";
 import { Screen } from "@/components/screen";
 import { Loading } from "@/components/ui";
 import { logOut, recoveryCode, updateProfile } from "@/lib/account";
+import { syncNow } from "@/lib/sync";
 
 export default function LogOut() {
   const router = useRouter();
   const profile = useProfile();
   const hasPassword = useHasPassword();
   const [isSure, setSure] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncFailed, setSyncFailed] = useState(false);
   const [copied, setCopied] = useState<"idle" | "copied" | "manual">("idle");
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -26,12 +29,19 @@ export default function LogOut() {
   const isGuest = !profile.isEmail;
   const code = isGuest && !hasPassword ? recoveryCode(profile) : "";
 
-  const submitLogout = () => {
+  const submitLogout = async () => {
+    if (syncing) return;
     if (isGuest) {
       dialog.current?.showModal();
       return;
     }
-    logOut();
+    setSyncing(true);
+    setSyncFailed(false);
+    if (await syncNow()) logOut();
+    else {
+      setSyncFailed(true);
+      setSyncing(false);
+    }
   };
 
   const closeGuard = () => dialog.current?.close();
@@ -54,9 +64,14 @@ export default function LogOut() {
       onSubmit={submitLogout}
       action={
         <>
-          <button className="button danger" disabled={!isSure}>
-            Log out
+          <button className="button danger" disabled={!isSure || syncing}>
+            {syncing ? "Syncing before logout…" : "Log out"}
           </button>
+          {syncFailed && (
+            <button type="button" className="button quiet" onClick={logOut}>
+              Log out anyway
+            </button>
+          )}
           <Link className="button quiet" href="/app/account/recovery">
             Get my recovery code first
           </Link>
@@ -66,12 +81,12 @@ export default function LogOut() {
       <p>This removes the account from this browser.</p>
       {profile.isEmail ? (
         <p>
-          Log in the same way to get your balance back. Your list of gifts and their links only come back with the recovery
-          code.
+          Log in the same way to get your balance and synced handle, gifts and activity back. We sync changes before logging out.
         </p>
       ) : (
         <p className="error">You use Hushare without a login. Without the recovery code, everything in this account is lost.</p>
       )}
+      {syncFailed && <p className="error" role="alert">Sync failed. Keep this browser open and retry, or save a recovery code before logging out. Unsynced activity may be lost.</p>}
       <label className="consent">
         <input type="checkbox" checked={isSure} onChange={(e) => setSure(e.target.checked)} />
         <span>{profile.isEmail ? "I understand" : "I saved my recovery code, or I do not need this account"}</span>

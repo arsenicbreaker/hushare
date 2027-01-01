@@ -55,7 +55,7 @@ function Flow(props: Props) {
     if (hasAsked && authenticated && user) setAccount(user);
   }, [hasAsked, authenticated, user]);
 
-  if (account) return <OpenAccount user={account} />;
+  if (account) return <OpenAccount user={account} onBack={props.onBack} />;
   if (!ready || isLeftover) return <Connecting onBack={props.onBack} />;
   return <LoginForm {...props} onCode={() => setHasAsked(true)} />;
 }
@@ -213,7 +213,7 @@ const GoogleMark = () => (
 const WALLET_TIME = 30_000;
 
 /** Turns the wallet behind the login into the keys of this app. The person never sees a wallet. */
-function OpenAccount({ user }: { user: User }) {
+function OpenAccount({ user, onBack }: { user: User; onBack: () => void }) {
   const { logout } = usePrivy();
   const { createWallet } = useCreateWallet();
   const { signMessage } = useSignMessage();
@@ -224,10 +224,18 @@ function OpenAccount({ user }: { user: User }) {
     privy.current = { signMessage, wallets };
   });
   const { step, error, run, isBusy } = useAction();
+  const derived = useRef<ReturnType<typeof emailAccountKeys> | null>(null);
+  const [blocked, setBlocked] = useState(false);
 
   const open = () =>
     run(async (onStep) => {
+      setBlocked(false);
       onStep("Opening your account");
+      // A failed sync should not require signing again after the Privy session ended.
+      if (derived.current) {
+        if (!(await openEmailAccount(derived.current))) setBlocked(true);
+        return;
+      }
       const address = (emailWallet(user) ?? (await createWallet()).address) as Address;
       // Privy lists the wallet once its frame has loaded. Signing any earlier fails, mostly right after Google.
       const isReady = () =>
@@ -251,7 +259,8 @@ function OpenAccount({ user }: { user: User }) {
       }
       // Without this, the Privy session would stay behind and get around the password.
       await logout();
-      openEmailAccount(emailAccountKeys(signature));
+      derived.current = emailAccountKeys(signature);
+      if (!(await openEmailAccount(derived.current))) setBlocked(true);
     });
   const start = useRef(open);
   useEffect(() => void start.current(), []);
@@ -259,12 +268,18 @@ function OpenAccount({ user }: { user: User }) {
   return (
     <Screen
       title="Opening your account"
+      onBack={isBusy ? undefined : onBack}
       action={
         <>
-          <Progress step={step} error={error} />
-          {error && (
+          <Progress step={step} error={blocked ? "The previous account is still safe in this browser. Its encrypted backup could not sync, so we have not switched accounts." : error} />
+          {(error || blocked) && (
             <button type="button" className="button" onClick={open} disabled={isBusy}>
               Try again
+            </button>
+          )}
+          {blocked && (
+            <button type="button" className="button quiet" onClick={onBack} disabled={isBusy}>
+              Back to my previous account
             </button>
           )}
         </>

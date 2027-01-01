@@ -62,6 +62,10 @@ Baris "nggak" buat server berlaku selama server menyajikan kode yang jujur.
 6. Kontrak cuma memberi izin baca tetap kepada pemilik data. Izin antarkontrak cuma sementara.
 7. Kode kontrak di BscScan harus cocok dengan repo.
 
+## Sinkronisasi akun
+
+Akun Google/email mencadangkan handle, kunci handle, gift/link, dan 50 aktivitas terakhir secara terenkripsi di browser. Kunci enkripsi dan token akses diturunkan secara terpisah dari kunci wallet, dengan scope chain dan kontrak. Server hanya menyimpan hash token, ciphertext AES-GCM, nonce, dan revisi; tidak menerima email atau kunci wallet. Gabungan data dan compare-and-swap mencegah perangkat lama menimpa cadangan baru. Server masih dapat mengetahui waktu/ukuran permintaan, menolak layanan, atau memutar ulang cadangan; cadangan bukan jaminan ketersediaan. Kebocoran kunci wallet juga dapat membuka cadangan terenkripsi; password lokal bukan password cadangan server. Akun tamu tetap lokal. Kode pemulihan tetap penting jika sinkronisasi gagal.
+
 ## Batas kepercayaan menuju mainnet
 
 - **`ConfidentialWrapper` (`cUSDC` proxy UUPS):** kontrak wrapper memiliki hak admin (`pause`, `blockUser`, `addObserver`). Di mainnet, kendali ini perlu dipindahkan ke tata kelola multisig dan timelock, dengan kebijakan observer yang transparan.

@@ -37,7 +37,13 @@ const privy = process.env.NEXT_PUBLIC_PRIVY_APP_ID ? "https://auth.privy.io" : n
 if (!privy) {
   console.warn("Google and email login is OFF: NEXT_PUBLIC_PRIVY_APP_ID was not set in apps/web for this build. See docs/DEPLOY.md.");
 }
-if (privy) connect.push(privy, "https://*.rpc.privy.systems");
+if (privy) {
+  connect.push(privy, "https://*.rpc.privy.systems");
+  // Privy fetches the wallet catalog even with WalletConnect disabled. Keep this exception out of production.
+  if (process.env.NODE_ENV === "development") {
+    connect.push("https://explorer-api.walletconnect.com");
+  }
+}
 
 const csp = [
   "default-src 'self'",

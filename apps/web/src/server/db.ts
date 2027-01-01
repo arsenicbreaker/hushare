@@ -2,6 +2,7 @@ import "server-only";
 import path from "node:path";
 import { CHAIN_ID } from "@/lib/config";
 import { HttpError } from "./env";
+import { SYNC_SCHEMA } from "./sync-store";
 
 type Row = Record<string, unknown>;
 export type Query = (text: string, params?: unknown[]) => Promise<Row[]>;
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS usage (
 );
 CREATE INDEX IF NOT EXISTS usage_by_ip ON usage (kind, ip_hash, created_at);
 CREATE INDEX IF NOT EXISTS usage_to_wipe ON usage (created_at) WHERE ip_hash <> '';
+${SYNC_SCHEMA}
 CREATE TABLE IF NOT EXISTS nonces (
   address text PRIMARY KEY,
   nonce int NOT NULL,

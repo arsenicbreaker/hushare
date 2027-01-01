@@ -1,6 +1,7 @@
 "use client";
 import { useHasPassword, useProfile } from "@/components/hooks";
 import { InstallRow } from "@/components/install";
+import { SyncPanel } from "@/components/account-sync";
 import { Menu, MenuRow } from "@/components/rows";
 import { Loading } from "@/components/ui";
 import { PRIVY_APP_ID } from "@/lib/config";
@@ -25,6 +26,7 @@ export default function Account() {
             value={handle ? `@${handle}` : "Not picked"}
           />
         </Menu>
+        {isEmail && <SyncPanel />}
         {!isEmail && (
           <section className="panel">
             <h2>You are not logged in</h2>

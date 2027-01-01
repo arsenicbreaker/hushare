@@ -29,8 +29,8 @@ export default function Recovery() {
       </p>
       {profile.isEmail && (
         <p>
-          Your login opens this account too: it brings back your balance, and your handle once you type it again. Your list
-          of gifts and their links are only in the recovery code.
+          Your Google or email login also restores your synced handle, gifts and recent activity. Keep a recovery code as an
+          independent backup in case sync is unavailable.
         </p>
       )}
       {hasPassword ? (

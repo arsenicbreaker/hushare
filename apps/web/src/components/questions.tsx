@@ -25,7 +25,7 @@ export const TOPICS: { title: string; items: Item[] }[] = [
     title: "Your account",
     items: [
       ["Do I need a crypto wallet?", "No. Hushare makes one for you and pays its test gas."],
-      ["Does the same login work on another phone?", "Yes. Your balance comes back right away, and your handle once you type it in again. Your list of gifts and the links to them are only in the recovery code, so copy a new code after you wrap a gift."],
+      ["Does the same login work on another phone?", "Yes. With the same login, your balance returns and your handle, gifts, links and recent activity sync automatically. Keep your recovery code as an independent backup."],
       ["What if I use it without a login?", "Then your account is in this browser only. Copy the recovery code in Account, or it is gone when the browser data is cleared."],
       ["Is this real money?", "No. This is a demo on a test network. The dollars and stocks are mock tokens and have no value."],
     ],
