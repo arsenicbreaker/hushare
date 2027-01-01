@@ -497,6 +497,8 @@ textarea { min-height: 104px; resize: vertical; }
 
 /* Handle QR scanner: one compact action next to the recipient, using the existing app sheet. */
 .recipient-field { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 10px; align-items: stretch; }
+.flow main:has(> .screen .recipient-field) { display: flex; flex-direction: column; }
+.flow main > .screen:has(.recipient-field) { flex: 1; }
 .recipient-field input { min-width: 0; }
 .recipient-field .recipient-scan-trigger { width: 54px; min-height: 54px; padding: 0; border-radius: 20px; }
 .recipient-scan-sheet .sheet-body { gap: 14px; }
