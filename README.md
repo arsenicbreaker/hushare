@@ -5,7 +5,14 @@
 <h1 align="center">Hushare</h1>
 
 <p align="center">
-  <strong>Gift stocks together. Nobody sees who gave how much, or what's inside.</strong>
+  <strong>Confidential Crowdfunding &amp; Multi-Asset RWA Distribution Infrastructure on BNB Chain</strong><br />
+  Gift stocks together. Nobody sees who gave how much, or what is inside.
+</p>
+
+<p align="center">
+  <a href="https://hushare.web.id"><img src="https://img.shields.io/badge/Live%20App-hushare.web.id-4B2BD6?style=for-the-badge" alt="Live App" /></a>
+  <a href="https://www.youtube.com/watch?v=c1VW6lK0z5E"><img src="https://img.shields.io/badge/Demo%20Video-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Demo Video" /></a>
+  <a href="https://www.youtube.com/watch?v=dH1LF8l3c1A"><img src="https://img.shields.io/badge/Pitch%20Video-YouTube-17141F?style=for-the-badge&logo=youtube&logoColor=white" alt="Pitch Video" /></a>
 </p>
 
 <p align="center">
@@ -18,7 +25,9 @@
 </p>
 
 <p align="center">
-  <a href="https://hushare.web.id">Live App</a> &middot;
+  <strong><a href="https://hushare.web.id">Live App (hushare.web.id)</a></strong> &middot;
+  <strong><a href="https://www.youtube.com/watch?v=c1VW6lK0z5E">Demo Video</a></strong> &middot;
+  <strong><a href="https://www.youtube.com/watch?v=dH1LF8l3c1A">Pitch Video</a></strong> &middot;
   <a href="https://hushare.web.id/docs">Docs</a> &middot;
   <a href="https://hushare.web.id/api/health">Health</a> &middot;
   <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon">HackQuest Track Zama</a>
@@ -26,7 +35,13 @@
 
 ---
 
-Hushare lets friends pool encrypted demo dollars into a single stock gift on BNB Smart Chain Testnet using [Zama FHEVM](https://docs.zama.org). Individual contributions, the running total, and the chosen stock stay encrypted onchain until the recipient unwraps the gift.
+Hushare is **Confidential Crowdfunding & Multi-Asset RWA Distribution Infrastructure on BNB Chain**, wrapped in an intuitive consumer stock-gifting UX. Powered by [Zama FHEVM](https://docs.zama.org) and ERC-7984 confidential tokens on BNB Smart Chain Testnet, it lets groups pool encrypted funds into a confidentially selected equity asset while keeping every individual contribution, the running pool total, and the chosen asset encrypted onchain until the recipient unwraps.
+
+- **Zama ERC-7984 Confidential Pooling:** Per-giver contributions (`euint64`), pool totals (`euint64`), and shelf picks (`euint8`) stay encrypted onchain with a per-giver `$10,000` FHE cap (`a <= CAP - paid`) and exact FIFO auto-refunds.
+- **Stealth ECDH `@handles`:** Two-step commit-reveal secp256k1 identity registry (`HandleRegistry`) plus AES-GCM encrypted cards (`(chainId, giftContract, claimKey)` AAD) so neither the relayer server nor the creator can open an `@handle` distribution.
+- **Modular `IStockShelves` RWA Adapter:** Asset inventory and pricing sit behind `IStockShelves` (live on testnet with 438 shelves x 4 assets = 1,752 mock stocks in `MockShelves`), ready to swap in `OndoShelves` (Ondo Global Markets) or other RWA adapters for Zama BSC Mainnet without changing `HushareGift`.
+- **Live `/proof/<code>` Ciphertext Inspector:** Any judge or visitor can inspect raw 32-byte onchain FHE ciphertext handles side by side against what their browser key can decrypt via Zama's KMS.
+- **Consumer-Grade Gasless UX:** Embedded Google/email login or instant guest demo (`$500` demo dollars), zero-tBNB gasless relayer endpoints (`/api/claim`, `/api/refund`, `/api/handle`, `/api/faucet`), and direct frictionless gift creation at `/app/create`.
 
 > **Testnet Demo Notice:** Hushare runs on BSC Testnet (chain `97`) with **mock stock tokens at fixed demo prices** (`USDCMock` / `cUSDCMock` and 1,752 mock stocks). Nothing here is a real share, security, or financial value, and the contracts have not yet undergone a third-party FHE audit.
 
@@ -177,16 +192,16 @@ GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs 
 
 | Suite | Count | Coverage |
 | --- | --- | --- |
-| Foundry (`packages/contracts/test/`) | **49 tests** (`HushareGift.t.sol`, `HandleRegistry.t.sol`, `MockShelves.t.sol`) | FHE bounds, 1,000-sequence fuzzing, HCU metering (`10,076,544` tx / `3,338,064` depth), commit-reveal, `MockShelves` inventory & fallback, audit hardening |
+| Foundry (`packages/contracts/test/`) | **52 tests** (`HushareGift.t.sol`, `HandleRegistry.t.sol`, `MockShelves.t.sol`) | FHE bounds, 1,000-sequence fuzzing, HCU metering (`10,076,544` tx / `3,338,064` depth), commit-reveal, `MockShelves` inventory & fallback, audit hardening |
 | Vitest (`packages/shared/src/`) | **22 tests** (`keys.test.ts`, `stocks.test.ts`, `card.test.ts`) | Stealth ECDH vectors, invalid curve point rejection, AES-GCM AAD binding & padding |
-| Playwright (`apps/web/e2e/`) | **37 tests** (`app.spec.ts`: 19, `gift.spec.ts`: 14, `api.spec.ts`: 4) | Full wrap/chip-in/claim/cancel/refund flows, recovery code, password lock, API limits across Desktop & Mobile viewports |
+| Playwright (`apps/web/e2e/`) | **40 tests** (`app.spec.ts`: 20, `gift.spec.ts`: 15, `api.spec.ts`: 5) | Full wrap/chip-in/claim/cancel/refund flows, recovery code, password lock, frictionless `/app/create` onboarding, API limits across Desktop & Mobile viewports |
 
 ## Mainnet Roadmap (Q1 2027)
 
 Zama FHEVM on BSC Testnet launched on **15 December 2026**, with Zama BSC Mainnet scheduled for **Q1 2027**. Because `HushareGift` isolates asset inventory and pricing behind `IStockShelves`, moving to real tokenized equities requires swapping only the shelf adapter:
 
 1. **Modular `IStockShelves` adapters:** Replace `MockShelves` with `OndoShelves` (Ondo Global Markets, supporting `AAPLon`, `TSLAon`, `NVDAon`, `QQQon` with 24/7 mint/redeem) as the primary adapter, or `BStocksShelves` / `XStocksShelves` (Dinari, Backed, Swarm) as secondary adapters.
-2. **Contract hardening:** Add a `MIN_BATCH` escape hatch while `paused`, minimum contribution / `$0` claim griefing protection, `try/catch` around `cUSDC` blocklist checks in `refundMany`, and `ReentrancyGuardTransient`.
+2. **Contract hardening:** `HushareGift` now includes `ReentrancyGuardTransient` and zero-amount FHE acceptance guards (`FHE.gt(amount, 0)`). Before mainnet, add a `MIN_BATCH` escape hatch while `paused` and any issuer-specific blocklist handling for `ConfidentialWrapper`.
 3. **Governance & compliance:** Transfer ownership and `ConfidentialWrapper` admin roles to a multisig + timelock, complete an external FHE security audit, and finalize securities gifting and trademark licensing reviews.
 
 ## Documentation Index

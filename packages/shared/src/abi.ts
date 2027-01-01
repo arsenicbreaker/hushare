@@ -18,6 +18,7 @@ export const giftAbi = parseAbi([
   "error InvalidShelf()",
   "error InvalidClaimKey()",
   "error InvalidEphemeral()",
+  "error InvalidAmount()",
   "error CardTooLong()",
   "error InvalidDeadline()",
   "error InvalidRecipient()",
