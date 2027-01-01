@@ -19,6 +19,8 @@ const rpc = process.env.NEXT_PUBLIC_RPC_URL || (chainId === "31337" ? "http://12
 const connect = [
   "'self'",
   new URL(rpc).origin,
+  "https://explorer-api.walletconnect.com",
+  "https://cloudflareinsights.com",
   ...(chainId === "31337"
     ? []
     : [
@@ -48,8 +50,8 @@ if (privy) {
 const csp = [
   "default-src 'self'",
   `connect-src ${connect.join(" ")}`,
-  // Next.js writes small inline scripts, and Zama's encryption runs as WebAssembly in a worker.
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  // Next.js writes small inline scripts, Cloudflare Web Analytics runs its beacon, and Zama's encryption runs as WebAssembly in a worker.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",

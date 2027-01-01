@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useStepFocus } from "./screen";
 import { Toy, type ToyName } from "./toy";
 
@@ -19,6 +19,17 @@ export function Intro({ children }: { children: ReactNode }) {
   const [slide, setSlide] = useState(() => (sessionStorage.getItem(SEEN) ? SLIDES.length : 0));
   const start = useRef<number | null>(null);
   useStepFocus(slide);
+  useEffect(() => {
+    if (slide >= SLIDES.length) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        sessionStorage.setItem(SEEN, "1");
+        setSlide(SLIDES.length);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [slide]);
   if (slide >= SLIDES.length) return children;
 
   const go = (to: number) => {
@@ -42,11 +53,9 @@ export function Intro({ children }: { children: ReactNode }) {
     >
       <div className="intro-top">
         <img src="/logo.svg" alt="Hushare" width="156" height="37" />
-        {!isLast && (
-          <button type="button" className="skip" onClick={() => go(SLIDES.length)}>
-            Skip
-          </button>
-        )}
+        <button type="button" className="skip" onClick={() => go(SLIDES.length)}>
+          Skip
+        </button>
       </div>
       <div className="intro-stage" key={toy}>
         <Toy name={toy} />

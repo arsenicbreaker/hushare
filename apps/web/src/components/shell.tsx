@@ -33,13 +33,13 @@ function Inside({ session, children }: { session: Session | null; children: Reac
     );
   }
   if (session === "out") {
-    return (
-      <Intro>
-        <Frame isFlow>
-          <Welcome />
-        </Frame>
-      </Intro>
+    if (path === "/app/create") return <Frame isFlow>{children}</Frame>;
+    const welcome = (
+      <Frame isFlow>
+        <Welcome />
+      </Frame>
     );
+    return path === "/app" ? <Intro>{welcome}</Intro> : welcome;
   }
   return (
     <Frame isFlow={!hasMenu(path)} tabs={<Tabs path={path} />} help banner={hasMenu(path) && <InstallBanner />}>

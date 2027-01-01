@@ -154,14 +154,23 @@ test("pictures move in once and then stand still", async ({ page }) => {
   await isStill();
 });
 
-test("every page of the app asks for an account first, then shows itself", async ({ page }) => {
+test("every page of the app asks for an account first, while gift creation opens directly", async ({ page }) => {
   for (const path of ["", "/gifts", "/wallet", "/account", "/account/recovery", "/account/logout", "/handle", "/gift/1", "/help"]) {
     await page.goto(`/app${path}`);
     if (!path) await page.getByRole("button", { name: "Skip" }).click();
     await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
   }
   await page.goto("/app/create");
-  await page.getByRole("button", { name: "Try it without logging in" }).click();
+  await expect(page.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
+  expect(await stored(page)).toEqual([]);
+});
+
+test("pressing Escape dismisses the app tour without blocking", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Welcome to Hushare" })).toBeVisible();
+  await page.getByRole("link", { name: "Wrap a gift right away" }).click();
   await expect(page.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
 });
 

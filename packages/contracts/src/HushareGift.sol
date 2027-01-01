@@ -5,6 +5,7 @@ import {FHE, ebool, euint8, euint64, euint128, externalEuint8} from "@fhevm/soli
 import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
@@ -25,7 +26,7 @@ import {IStockShelves} from "./IStockShelves.sol";
 ///
 ///      The dollar token and the shelves, with their stock tokens and prices, are trusted and cannot be
 ///      changed later. The shelves can grow.
-contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pausable {
+contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pausable, ReentrancyGuardTransient {
     enum Status {
         None,
         Open,
@@ -106,6 +107,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     error InvalidShelf();
     error InvalidClaimKey();
     error InvalidEphemeral();
+    error InvalidAmount();
     error CardTooLong();
     error InvalidDeadline();
     error InvalidRecipient();
@@ -148,8 +150,8 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         uint16 shelf,
         externalEuint8 pick,
         bytes calldata inputProof
-    ) external whenNotPaused returns (uint256 id) {
-        require(claimKey != address(0), InvalidClaimKey());
+    ) external whenNotPaused nonReentrant returns (uint256 id) {
+        require(claimKey != address(0) && claimKey != address(this), InvalidClaimKey());
         require(
             deadline >= block.timestamp + MIN_DURATION && deadline <= block.timestamp + MAX_DURATION,
             InvalidDeadline()
@@ -198,16 +200,23 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
         address from,
         euint64 amount,
         bytes calldata data
-    ) external whenNotPaused returns (ebool accepted) {
+    ) external whenNotPaused nonReentrant returns (ebool accepted) {
         require(msg.sender == address(usd), OnlyUsd());
+        require(from != address(0) && from != address(this), InvalidRecipient());
+        require(data.length == 32, GiftNotOpen());
+        require(FHE.isInitialized(amount), InvalidAmount());
         uint256 id = abi.decode(data, (uint256));
         Gift storage gift = _gifts[id];
         require(_isLive(gift), GiftNotOpen());
 
         // Compared with the room left, never with a sum that could wrap around.
+        // Zero-amount transfers (including silent 0 transfers when balance is short) return accepted = false.
+        // Because accepted is encrypted (ebool), FHEVM cannot branch on it in plaintext without leaking
+        // contribution status, so each distinct address is recorded at most once in _givers[id] when isNew.
         euint64 paid = _paid[id][from];
         bool isNew = !FHE.isInitialized(paid);
-        accepted = isNew ? FHE.le(amount, CAP) : FHE.le(amount, FHE.sub(CAP, paid));
+        ebool withinCap = isNew ? FHE.le(amount, CAP) : FHE.le(amount, FHE.sub(CAP, paid));
+        accepted = FHE.and(FHE.gt(amount, 0), withinCap);
         euint64 credit = FHE.select(accepted, amount, FHE.asEuint64(0));
         if (isNew) {
             paid = credit;
@@ -232,7 +241,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     ///      transfers look alike from outside. For the same reason every price has to be fresh, not
     ///      just the one of the picked stock. While a price is missing the gift stays closed. If a
     ///      feed has shut down for good, every gift pays out its dollars, whatever stock was picked.
-    function claim(uint256 id, address to, bytes calldata signature) external {
+    function claim(uint256 id, address to, bytes calldata signature) external nonReentrant {
         Gift storage gift = _gifts[id];
         require(_isLive(gift), GiftNotOpen());
         require(gift.givers > 0, GiftEmpty());
@@ -284,7 +293,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
 
     /// @notice Return a giver's exact dollars after the deadline or a cancel.
     /// @dev Anyone can call it, but the money only ever goes back to the giver.
-    function refund(uint256 id, address giver) external {
+    function refund(uint256 id, address giver) external nonReentrant {
         require(_isRefundable(_gifts[id]), NotRefundable());
         require(FHE.isInitialized(_paid[id][giver]), NothingToRefund());
         _refund(id, giver);
@@ -293,8 +302,9 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     /// @notice Go through the next `max` givers and refund them. Call again until `refundsLeft` is zero.
     /// @dev Keep `max` around five, because every transfer adds to Zama's compute limit. Whoever gave
     ///      first is paid first, so a stranger who adds many empty contributions ends up last.
-    function refundMany(uint256 id, uint256 max) external {
+    function refundMany(uint256 id, uint256 max) external nonReentrant {
         require(_isRefundable(_gifts[id]), NotRefundable());
+        require(max > 0, NothingToRefund());
         uint256 left = refundsLeft(id);
         require(left > 0, NothingToRefund());
         uint256 next = _refundsPassed[id];
@@ -317,12 +327,13 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     }
 
     /// @notice Collect the dollars of opened gifts, for example to buy new inventory.
-    function collectProceeds(address to) external onlyOwner {
+    function collectProceeds(address to) external onlyOwner nonReentrant {
         require(to != address(0) && to != address(this), InvalidRecipient());
         require(claimCount - _claimsAtCollect >= MIN_BATCH, TooFewClaims());
         _claimsAtCollect = claimCount;
         euint64 amount = _proceeds;
         _proceeds = euint64.wrap(0);
+        if (!FHE.isInitialized(amount)) return;
         FHE.allowTransient(amount, address(usd));
         usd.confidentialTransfer(to, amount);
         emit ProceedsCollected(to);
@@ -331,7 +342,7 @@ contract HushareGift is ZamaMultiChainConfig, IERC7984Receiver, Ownable2Step, Pa
     /// @notice Take back all unsold inventory of one stock. Gifts that are opened later pay out dollars.
     /// @param stock Its number over all shelves: four times the shelf, plus its place on it.
     /// @dev Only while paused, so nobody puts money in a gift that can no longer become stock.
-    function withdrawStock(uint256 stock, address to) external onlyOwner whenPaused {
+    function withdrawStock(uint256 stock, address to) external onlyOwner whenPaused nonReentrant {
         require(to != address(0) && to != address(this), InvalidRecipient());
         // With no claim in between there is nothing new to learn from the balance.
         uint256 total = _claimsFrom[stock / SHELF_SIZE];

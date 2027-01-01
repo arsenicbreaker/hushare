@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { enterAsGuest } from "@/lib/account";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { useDetour } from "./login";
@@ -21,6 +22,9 @@ export function Welcome() {
           <button type="button" className={PRIVY_APP_ID ? "button quiet" : "button"} onClick={enterAsGuest}>
             Try it without logging in
           </button>
+          <Link href="/app/create" className="button plain">
+            Wrap a gift right away
+          </Link>
           <button type="button" className="button plain" onClick={() => detour("/app/restore")}>
             I have a recovery code
           </button>
