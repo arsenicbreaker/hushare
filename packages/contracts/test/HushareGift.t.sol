@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.27;
 
-import {euint8, euint64, FHE} from "@fhevm/solidity/lib/FHE.sol";
+import {ebool, euint8, euint64, FHE} from "@fhevm/solidity/lib/FHE.sol";
 import {externalEuint8, externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {FhevmHCUMeter} from "@fhevm/forge/IFhevm.sol";
@@ -559,6 +559,66 @@ contract HushareGiftTest is TestFhevm {
         vm.prank(eve);
         vm.expectRevert(HushareGift.OnlyUsd.selector);
         gift.onConfidentialTransferReceived(eve, eve, euint64.wrap(0), abi.encode(id));
+    }
+
+    function test_onConfidentialTransferReceived_rejectsInvalidInputs() public {
+        uint256 id = _create(1, 1 days);
+        (externalEuint64 encZero, bytes memory proof) = encryptUint64(0, address(usd), ani);
+        vm.prank(ani);
+        usd.confidentialTransferAndCall(address(gift), encZero, proof, abi.encode(id));
+        assertEq(_paid(ani, id), 0);
+        assertEq(_balance(usd, ani), START);
+
+        // Subsequent valid contribution from the same giver still credits properly without duplicating givers.
+        _give(ani, id, 25e6);
+        assertEq(_paid(ani, id), 25e6);
+        assertEq(gift.gifts(id).givers, 1);
+
+        vm.startPrank(address(usd));
+        vm.expectRevert(HushareGift.InvalidRecipient.selector);
+        gift.onConfidentialTransferReceived(address(0), address(0), euint64.wrap(bytes32(uint256(1))), abi.encode(id));
+        vm.expectRevert(HushareGift.InvalidRecipient.selector);
+        gift.onConfidentialTransferReceived(address(gift), address(gift), euint64.wrap(bytes32(uint256(1))), abi.encode(id));
+        vm.expectRevert(HushareGift.GiftNotOpen.selector);
+        gift.onConfidentialTransferReceived(ani, ani, euint64.wrap(bytes32(uint256(1))), hex"01");
+        vm.expectRevert(HushareGift.InvalidAmount.selector);
+        gift.onConfidentialTransferReceived(ani, ani, euint64.wrap(0), abi.encode(id));
+        vm.stopPrank();
+    }
+
+    function test_create_rejectsGiftContractAsClaimKey() public {
+        (externalEuint8 pick, bytes memory proof) = encryptUint8(1, address(gift), ani);
+        vm.prank(ani);
+        vm.expectRevert(HushareGift.InvalidClaimKey.selector);
+        gift.create(address(gift), uint64(block.timestamp + 1 days), 2, EPHEMERAL, CARD, SHELF, pick, proof);
+    }
+
+    function test_refundMany_rejectsZeroBatch_andPropagatesTransferRevert() public {
+        uint256 id = _create(1, 1 days);
+        _give(ani, id, 50e6);
+        _give(budi, id, 30e6);
+        vm.prank(ani);
+        gift.cancel(id);
+
+        vm.expectRevert(HushareGift.NothingToRefund.selector);
+        gift.refundMany(id, 0);
+
+        // If a transfer fails (or runs out of gas during estimation), refundMany must revert so
+        // eth_estimateGas cannot under-fund the batch and silently skip refunds.
+        euint64 aniPaid = gift.paidBy(id, ani);
+        vm.mockCallRevert(
+            address(usd),
+            abi.encodeWithSignature("confidentialTransfer(address,bytes32)", ani, euint64.unwrap(aniPaid)),
+            bytes("blocked")
+        );
+        vm.expectRevert(bytes("blocked"));
+        gift.refundMany(id, 2);
+        vm.clearMockedCalls();
+
+        gift.refundMany(id, 2);
+        assertEq(gift.refundsLeft(id), 0);
+        assertEq(_balance(usd, ani), START);
+        assertEq(_balance(usd, budi), START);
     }
 
     function testFuzz_shareMath(uint64 dollars, uint8 pick) public {

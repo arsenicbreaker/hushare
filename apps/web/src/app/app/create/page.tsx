@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CardArt, CardView } from "@/components/card";
-import { useAction, useFragment, useSpendable } from "@/components/hooks";
+import { useAction, useFragment, useSession, useSpendable } from "@/components/hooks";
 import { Icon } from "@/components/icons";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
 import { Select } from "@/components/select";
@@ -11,7 +11,9 @@ import { StockPicker } from "@/components/stock-picker";
 import { Door } from "@/components/toy";
 import { TxSteps } from "@/components/tx-steps";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
+import { enterAsGuest, rememberPage } from "@/lib/account";
 import { contribute, createGift, lookupHandle, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
+import { PRIVY_APP_ID } from "@/lib/config";
 import { parseDollars } from "@/lib/money";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
 import { STOCKS } from "@hushare/shared/stocks";
@@ -46,6 +48,7 @@ export default function Create() {
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState(7);
   const [created, setCreated] = useState<{ gift: CreatedGift; part: "in" | "failed" | "none" } | null>(null);
+  const session = useSession();
   const spendable = useSpendable(); // Read from the first step on, so it is known by the fourth.
   const { step: progress, error, run, isBusy, clear } = useAction();
 
@@ -108,6 +111,22 @@ export default function Create() {
               : "Handles have 3 to 20 letters, numbers or underscores."
             : "With a name, you hold the link that opens the gift, so friends have to trust you. With an @handle, only they can open it."}
         </p>
+        {session === "out" && (
+          <p className="small soft">
+            No login needed, $500 demo dollars ready.{" "}
+            {PRIVY_APP_ID && (
+              <>
+                <Link href="/app/login" onClick={rememberPage}>
+                  Log in
+                </Link>{" "}
+                or{" "}
+              </>
+            )}
+            <Link href="/app/restore" onClick={rememberPage}>
+              Restore an account
+            </Link>
+          </p>
+        )}
         <Progress step={progress} error={error} />
         <Door name="hush-wrap" />
       </Screen>
@@ -187,6 +206,7 @@ export default function Create() {
   const card = { design, note: note.trim() };
   const wrap = () =>
     run(async (onStep) => {
+      if (session === "out") enterAsGuest();
       if (part) await requireDollars(part, onStep);
       const deadline = new Date(Date.now() + days * 86_400_000);
       const gift = await createGift({ stock: stock!, card: packCard(card), deadline, recipient: recipient! }, onStep);

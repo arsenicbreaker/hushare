@@ -1,7 +1,7 @@
 import { encodeAbiParameters, isAddress, isAddressEqual, parseEventLogs, zeroHash, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { confidentialAbi, giftAbi, GiftStatus, registryAbi, shelvesAbi } from "@hushare/shared/abi";
-import { loadProfile, rememberGift, updateProfile, walletAccount } from "./account";
+import { loadProfile, rememberGift, session, updateProfile, walletAccount } from "./account";
 import { loadActivity, recordActivity } from "./activity";
 import { unpackCard, type Card } from "@hushare/shared/card";
 import { giftCode, giftIdIn } from "@hushare/shared/links";
@@ -328,6 +328,7 @@ const decryptContribution = async (handle: Hex): Promise<bigint> =>
 
 /** What this account can put in a gift. A new account gets its demo dollars when it first needs them. */
 export async function readSpendable(): Promise<bigint> {
+  if (session() === "out") return BigInt(DEMO_DOLLARS) * UNIT;
   const [dollars, gas] = await Promise.all([readDollars(), readGas()]);
   return gas === 0n ? dollars + BigInt(DEMO_DOLLARS) * UNIT : dollars;
 }
