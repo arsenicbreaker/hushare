@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CardArt, CardView } from "@/components/card";
 import { useAction, useFragment, useSession, useSpendable } from "@/components/hooks";
 import { Icon } from "@/components/icons";
+import { RecipientScanner } from "@/components/recipient-scanner";
 import { AmountField, isPayable, Screen, Tick, useStepFocus } from "@/components/screen";
 import { Select } from "@/components/select";
 import { StockPicker } from "@/components/stock-picker";
@@ -94,16 +95,19 @@ export default function Create() {
       });
     return (
       <Screen {...frame} title="Who is it for?" onSubmit={check} action={next(recipient !== null)}>
-        <input
-          aria-label="Their name or @handle"
-          maxLength={40}
-          placeholder="Maya or @maya"
-          autoCapitalize="none"
-          autoComplete="off"
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-          disabled={isBusy}
-        />
+        <div className="recipient-field">
+          <input
+            aria-label="Their name or @handle"
+            maxLength={40}
+            placeholder="Maya or @maya"
+            autoCapitalize="none"
+            autoComplete="off"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            disabled={isBusy}
+          />
+          <RecipientScanner disabled={isBusy} onRecipient={(handle) => { clear(); setTo(handle); }} />
+        </div>
         <p className="soft">
           {to.trim().startsWith("@")
             ? recipient

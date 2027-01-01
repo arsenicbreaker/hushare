@@ -495,6 +495,19 @@ textarea { min-height: 104px; resize: vertical; }
 .qr-label { font-weight: 600; font-size: var(--text-base); }
 .qr-url { width: 100%; font-size: var(--text-xs); }
 
+/* Handle QR scanner: one compact action next to the recipient, using the existing app sheet. */
+.recipient-field { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 10px; align-items: stretch; }
+.recipient-field input { min-width: 0; }
+.recipient-field .recipient-scan-trigger { width: 54px; min-height: 54px; padding: 0; border-radius: 20px; }
+.recipient-scan-sheet .sheet-body { gap: 14px; }
+.recipient-scan-preview { position: relative; width: 100%; max-width: 360px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 22px; background: var(--surface-muted); color: var(--violet); }
+.recipient-scan-preview.is-scanning { background: #161321; }
+.recipient-scan-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.recipient-scan-preview.is-scanning video { opacity: 1; }
+.recipient-scan-placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; font-weight: 600; }
+.recipient-scan-guide { position: absolute; inset: 13% 21%; border: 2px solid #fff; border-radius: 20px; box-shadow: 0 0 0 120px rgb(16 12 27 / 0.28); pointer-events: none; }
+.recipient-scan-sheet .error { margin: 0; }
+
 .tx-steps { list-style: none; margin: 0; padding: 10px 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-radius: 18px; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--border-subtle); box-shadow: var(--lift); }
 .tx-step { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: var(--text-xs); line-height: 1.2; color: var(--soft); }
 .tx-step-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-muted); color: var(--soft); }

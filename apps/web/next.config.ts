@@ -88,7 +88,9 @@ const config: NextConfig = {
         { key: "Strict-Transport-Security", value: "max-age=31536000" },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+        // Camera access is only requested by the QR scanner after a click. Allow the same origin
+        // on the initial document too: client-side navigation keeps that document's policy.
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
       ],
     },
     ...["/app/:path*", "/g/:path*", "/open/:path*", "/proof/:path*", "/api/:path*"].map((source) => ({

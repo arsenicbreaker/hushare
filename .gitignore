@@ -1,9 +1,23 @@
+# Dependencies and generated local files
 node_modules/
+*.tsbuildinfo
+*.log
+coverage/
+.DS_Store
+
+# Local environment and credentials (keep only the public examples)
 .env
 .env.*
+*.env
+*.env.*
+.envrc
 !.env.example
-*.tsbuildinfo
-.DS_Store
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
 
 # apps/web
 .next/
