@@ -38,7 +38,7 @@ export default function Contribute({ params }: { params: Promise<{ code: string 
       const value = parseDollars(amount);
       if (!value) throw new Error("Type an amount like 25 or 12.50.");
       const result = await contribute(gift.id, value, forName, onStep);
-      await reload();
+      void reload();
       if (result.credited === 0n) {
         throw new Error("Nothing was added, and your money is still yours. One person can put at most $10,000 in a gift.");
       }

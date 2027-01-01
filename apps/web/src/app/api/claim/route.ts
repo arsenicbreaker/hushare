@@ -19,12 +19,10 @@ export const POST = (request: Request) =>
     const { gift } = deployment();
     const recipient = to.toLowerCase();
 
-    const { claimKey } = await publicClient.readContract({
-      address: gift,
-      abi: giftAbi,
-      functionName: "gifts",
-      args: [id],
-    });
+    const [{ claimKey }, [earlier]] = await Promise.all([
+      publicClient.readContract({ address: gift, abi: giftAbi, functionName: "gifts", args: [id] }),
+      query("SELECT tx_hash FROM claims WHERE gift_contract = $1 AND gift_id = $2 AND recipient = $3", [gift, String(id), recipient]),
+    ]);
     if (isAddressEqual(claimKey, zeroAddress)) throw new HttpError(404, "Gift not found.");
     const digest = keccak256(
       encodeAbiParameters(
@@ -35,10 +33,7 @@ export const POST = (request: Request) =>
     const signer = await recoverMessageAddress({ message: { raw: digest }, signature }).catch(() => null);
     if (!signer || !isAddressEqual(signer, claimKey)) throw new HttpError(403, "That key does not match.");
 
-    const [earlier] = await query(
-      "SELECT tx_hash FROM claims WHERE gift_contract = $1 AND gift_id = $2 AND recipient = $3",
-      [gift, String(id), recipient],
-    );
+
     if (earlier) {
       const hash = earlier.tx_hash as Hex;
       const receipt = await publicClient.getTransactionReceipt({ hash }).catch(() => null);

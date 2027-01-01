@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { STOCKS, worth } from "@hushare/shared/stocks";
-import { ensureFunded, readDollars, readShares, type Holding } from "@/lib/actions";
+import { ensureFunded, readBalances, type Holding } from "@/lib/actions";
 import { formatUnits6 } from "@/lib/money";
 import { useAction } from "./hooks";
 import { Icon } from "./icons";
@@ -21,8 +21,7 @@ function useReveal() {
       onStep("Getting your account ready");
       await ensureFunded();
       onStep("Decrypting your balances");
-      const [dollars, shares] = await Promise.all([readDollars(), readShares()]);
-      setValues({ dollars, shares });
+      setValues(await readBalances());
     });
   return { values, reveal, hide: () => setValues(null), ...action };
 }

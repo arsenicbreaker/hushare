@@ -64,7 +64,7 @@ export default function Open({ params }: { params: Promise<{ code: string }> }) 
   const unwrap = () =>
     run(async (onStep) => {
       setOpened(await openGift(gift, key, profile.handle ? `@${profile.handle}` : "you", onStep));
-      await reload();
+      void reload();
     });
 
   if (opened) {

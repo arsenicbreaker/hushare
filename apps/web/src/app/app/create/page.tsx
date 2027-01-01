@@ -12,7 +12,7 @@ import { Door } from "@/components/toy";
 import { TxSteps } from "@/components/tx-steps";
 import { CopyLink, Progress, StockMark } from "@/components/ui";
 import { enterAsGuest, rememberPage } from "@/lib/account";
-import { contribute, createGift, lookupHandle, requireDollars, type CreatedGift, type Recipient } from "@/lib/actions";
+import { contribute, createGift, lookupHandle, type CreatedGift, type Recipient } from "@/lib/actions";
 import { PRIVY_APP_ID } from "@/lib/config";
 import { parseDollars } from "@/lib/money";
 import { DESIGNS, packCard, type Design } from "@hushare/shared/card";
@@ -207,9 +207,9 @@ export default function Create() {
   const wrap = () =>
     run(async (onStep) => {
       if (session === "out") enterAsGuest();
-      if (part) await requireDollars(part, onStep);
+
       const deadline = new Date(Date.now() + days * 86_400_000);
-      const gift = await createGift({ stock: stock!, card: packCard(card), deadline, recipient: recipient! }, onStep);
+      const gift = await createGift({ stock: stock!, card: packCard(card), deadline, recipient: recipient!, initialAmount: part || undefined }, onStep);
       // The gift exists from here on, so a failed first contribution must not look like a failed gift.
       const paid = part
         ? await contribute(gift.id, part, forName, onStep).then(

@@ -5,6 +5,7 @@ import { web } from "@zama-fhe/sdk/web";
 import { createPublicClient, createWalletClient, http, type Address, type Hex } from "viem";
 import { chain, CHAIN_ID, IS_LOCAL, NODES, transport } from "./config";
 import { loadProfile, walletAccount } from "./account";
+import { DecryptionCache, type Ciphertext } from "./fhe-cache";
 
 export const publicClient = createPublicClient({ chain, transport, pollingInterval: 1_000 });
 
@@ -35,12 +36,13 @@ async function workingNode(): Promise<string> {
 }
 
 async function connectZama(): Promise<ZamaSDK> {
+  const wallet = getSession().wallet;
   const fheChain: FheChain = { ...(IS_LOCAL ? localChain : bscTestnet), network: await workingNode() };
   return new ZamaSDK(
     createConfig({
       chains: [fheChain],
       publicClient,
-      walletClient: getSession().wallet,
+      walletClient: wallet,
       relayers: { [CHAIN_ID]: IS_LOCAL ? cleartext() : web() },
       // Permission to decrypt lasts until the page closes. On disk it would get around the password.
       storage: memoryStorage,
@@ -53,14 +55,29 @@ let zama: Promise<ZamaSDK> | null = null;
 export function resetSession(): void {
   session = null;
   zama = null;
+  decoder.reset();
 }
 
-/** Runs `work` with Zama's library, and picks a node again after a failure. */
-async function withZama<T>(work: (sdk: ZamaSDK) => Promise<T>): Promise<T> {
+/** Reuse initialized relayer and permission state during transient decryption retries. */
+async function withZama<T>(
+  work: (sdk: ZamaSDK) => Promise<T>,
+  resetOnFailure = true,
+  isCurrent = () => true,
+): Promise<T> {
+  if (!isCurrent()) throw new Error("The account changed.");
+  const connection = zama ??= connectZama();
+  let sdk: ZamaSDK;
   try {
-    return await work(await (zama ??= connectZama()));
+    sdk = await connection;
   } catch (error) {
-    zama = null;
+    if (zama === connection) zama = null;
+    throw error;
+  }
+  if (!isCurrent()) throw new Error("The account changed.");
+  try {
+    return await work(sdk);
+  } catch (error) {
+    if (resetOnFailure && zama === connection) zama = null;
     throw error;
   }
 }
@@ -73,26 +90,26 @@ export async function encrypt(type: "euint8" | "euint64", value: bigint, contrac
   return { handle: encryptedValues[0] as Hex, inputProof };
 }
 
-/** Small batches, so a large wallet stays below the limits that Zama has on one request. */
-const MOST_AT_ONCE = 8;
-
-/**
- * Decrypts values this account may read. The network needs a few seconds to compute a fresh
- * value and see its permissions, so early refusals are retried for about a minute.
- */
-export async function decrypt(items: { handle: Hex; contract: Address }[]): Promise<bigint[]> {
-  if (items.length > MOST_AT_ONCE) {
-    const first = await decrypt(items.slice(0, MOST_AT_ONCE));
-    return [...first, ...(await decrypt(items.slice(MOST_AT_ONCE)))];
-  }
+/** FHE handles and permissions can take a few seconds to become ready after confirmation. */
+async function decryptBatch(items: Ciphertext[], isCurrent: () => boolean): Promise<bigint[]> {
   const inputs = items.map(({ handle, contract }) => ({ encryptedValue: handle, contractAddress: contract }));
   for (let attempt = 0; ; attempt++) {
+    if (!isCurrent()) throw new Error("The account changed.");
     try {
-      const values = await withZama((sdk) => sdk.decryption.decryptValues(inputs));
+      const values = await withZama((sdk) => sdk.decryption.decryptValues(inputs), attempt === 2 || attempt === 5, isCurrent);
+      if (!isCurrent()) throw new Error("The account changed.");
       return items.map(({ handle }) => BigInt(values[handle] as bigint));
     } catch (error) {
-      if (attempt >= 7) throw error;
+      if (!isCurrent() || attempt >= 7) throw error;
       await new Promise((resolve) => setTimeout(resolve, 2_000 + attempt * 1_500));
     }
   }
+}
+
+const decoder = new DecryptionCache(decryptBatch);
+
+export function decrypt(items: Ciphertext[]): Promise<bigint[]> {
+  if (items.length === 0) return Promise.resolve([]);
+  getSession();
+  return decoder.read(items);
 }

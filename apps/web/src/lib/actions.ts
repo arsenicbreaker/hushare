@@ -9,6 +9,7 @@ import { placeOf, shelfOf, stockAt, STOCKS, worth } from "@hushare/shared/stocks
 import { CHAIN_ID, DEMO_DOLLARS, deployment, withRoom } from "./config";
 import { decrypt, encrypt, getSession, publicClient } from "./fhe";
 import { formatUnits6, UNIT } from "./money";
+import { SingleFlight, readContiguousPages } from "./read-queue";
 import {
   cardContext,
   decoyEphemeral,
@@ -89,14 +90,15 @@ export interface GiftView {
 
 const OPENING_TIME = 60_000;
 
+const fetchGift = (id: string) => publicClient.readContract({
+  address: deployment().gift, abi: giftAbi, functionName: "gifts", args: [BigInt(id)],
+});
+const giftReads = new SingleFlight<string, Awaited<ReturnType<typeof fetchGift>>>();
+
 export async function readGift(id: string): Promise<GiftView | null> {
   if (!/^[1-9]\d{0,17}$/.test(id)) return null;
-  const gift = await publicClient.readContract({
-    address: deployment().gift,
-    abi: giftAbi,
-    functionName: "gifts",
-    args: [BigInt(id)],
-  });
+  // The raw gift is public; calculate time and account-specific flags after the shared read.
+  const gift = await giftReads.run(deployment().gift + ":" + id, () => fetchGift(id));
   if (gift.status === GiftStatus.None) return null;
   const deadline = new Date(Number(gift.deadline) * 1000);
   const timeLeft = deadline.getTime() - Date.now();
@@ -169,7 +171,7 @@ export async function refillDemoDollars(): Promise<void> {
     "Your top-up was sent, but the network does not show it yet. Refresh in a moment.",
   );
   recordActivity(to, { kind: "refill", label: "Topped up balance", amount: `$${DEMO_DOLLARS}` });
-  await readDollars();
+  // The wallet refresh reads and decrypts this new handle once.
 }
 
 export async function lookupHandle(handle: string): Promise<Hex | null> {
@@ -237,7 +239,7 @@ export interface CreatedGift {
 }
 
 export async function createGift(
-  input: { stock: number; card: string; deadline: Date; recipient: Recipient },
+  input: { stock: number; card: string; deadline: Date; recipient: Recipient; initialAmount?: bigint },
   onStep: (step: string) => void,
 ): Promise<CreatedGift> {
   const { gift } = deployment();
@@ -261,10 +263,14 @@ export async function createGift(
   }
 
   onStep("Getting your account ready");
-  await ensureFunded();
+  // A preflight is still required before creating a funded gift, but do not check gas twice.
+  if (input.initialAmount && input.initialAmount > 0n) await requireDollars(input.initialAmount, onStep);
+  else await ensureFunded();
   onStep("Sealing your card and stock pick in this browser");
-  const card = await encryptCard(cardSecret, cardContext(CHAIN_ID, gift, claimKey), input.card);
-  const pick = await encrypt("euint8", BigInt(placeOf(input.stock)), gift);
+  const [card, pick] = await Promise.all([
+    encryptCard(cardSecret, cardContext(CHAIN_ID, gift, claimKey), input.card),
+    encrypt("euint8", BigInt(placeOf(input.stock)), gift),
+  ]);
   onStep("Putting the gift onchain");
   const call = {
     account,
@@ -309,15 +315,18 @@ export function giftPaths(code: string, gift: { forName: string; linkSecret?: He
   };
 }
 
-export async function readDollars(): Promise<bigint> {
-  const { cusdc } = deployment();
-  const handle = await publicClient.readContract({
-    address: cusdc,
+/** Always read the current encrypted balance pointer from the chain; only the immutable value is cached. */
+const readDollarHandle = (address = getSession().account.address) =>
+  publicClient.readContract({
+    address: deployment().cusdc,
     abi: confidentialAbi,
     functionName: "confidentialBalanceOf",
-    args: [getSession().account.address],
+    args: [address],
   });
-  return handle === zeroHash ? 0n : (await decrypt([{ handle, contract: cusdc }]))[0];
+
+export async function readDollars(): Promise<bigint> {
+  const handle = await readDollarHandle();
+  return (await decrypt([{ handle, contract: deployment().cusdc }]))[0];
 }
 
 /** What this account has put in a gift so far. Nobody else can decrypt it. */
@@ -349,8 +358,10 @@ export async function contribute(
 ): Promise<{ credited: bigint; hash: Hex }> {
   const { gift, cusdc } = deployment();
   const { account, wallet } = getSession();
-  const handleBefore = await myContribution(id);
-  const [before] = await Promise.all([decryptContribution(handleBefore), requireDollars(amount, onStep)]);
+  const [{ handle: handleBefore, before }] = await Promise.all([
+    myContribution(id).then(async (handle) => ({ handle, before: await decryptContribution(handle) })),
+    requireDollars(amount, onStep),
+  ]);
 
   onStep("Encrypting your amount in this browser");
   const encrypted = await encrypt("euint64", amount, cusdc);
@@ -400,14 +411,11 @@ export interface OpenedGift {
 async function readOpened(hash: Hex, shelf: number): Promise<OpenedGift> {
   const { shelves, cusdc } = deployment();
   const me = getSession().account.address;
-  const receipt = await confirmed(hash);
+  const [receipt, tokens] = await Promise.all([
+    confirmed(hash),
+    publicClient.readContract({ address: shelves, abi: shelvesAbi, functionName: "tokensOf", args: [BigInt(shelf)] }),
+  ]);
   const transfers = parseEventLogs({ abi: confidentialAbi, eventName: "ConfidentialTransfer", logs: receipt.logs });
-  const tokens = await publicClient.readContract({
-    address: shelves,
-    abi: shelvesAbi,
-    functionName: "tokensOf",
-    args: [BigInt(shelf)],
-  });
   const findLog = (contract: Address) =>
     transfers.find((t) => isAddressEqual(t.address, contract) && isAddressEqual(t.args.to, me));
   const dollarLog = findLog(cusdc);
@@ -485,33 +493,47 @@ export function handleKeyFor(gift: Pick<GiftView, "ephemeral" | "claimKey">): Gi
 }
 
 const PAGE = 100;
+const inboxReads = new SingleFlight<string, string[]>();
+const inboxScope = () => {
+  if (session() !== "in") return null;
+  const profile = loadProfile();
+  if (!profile.handle) return null;
+  return JSON.stringify([profile.walletKey, profile.handle, profile.handleKey, profile.pastHandleKeys ?? [], profile.contract]);
+};
 
 /**
- * Finds gifts sent to this handle by trying its key on every new gift onchain. No server learns
- * which gifts belong to whom. Each gift is only tried once per browser.
+ * Finds gifts locally, without telling a server which ones are for this handle. Concurrent screens
+ * share a scan, and up to three pages are read together. Never skip a page when a public RPC lags.
  */
-export async function findMyGifts(): Promise<string[]> {
-  const address = deployment().gift;
-  if (!loadProfile().handle) return [];
-  const count = Number(await publicClient.readContract({ address, abi: giftAbi, functionName: "giftCount" }));
-  while (loadProfile().inbox.next <= count) {
-    const { next, found } = loadProfile().inbox;
-    const page = await publicClient.readContract({
-      address,
-      abi: giftAbi,
-      functionName: "giftsFrom",
-      args: [BigInt(next), BigInt(PAGE)],
-    });
-    if (page.length === 0) break; // This node has not seen the newest gifts yet.
-    const mine = page.flatMap((gift, i) => {
-      if (gift.status !== GiftStatus.Open) return [];
-      return handleKeyFor({ claimKey: gift.claimKey, ephemeral: joinEphemeral(gift.ephemeralPrefix, gift.ephemeralX) })
-        ? [String(next + i)]
-        : [];
-    });
-    updateProfile({ inbox: { next: next + page.length, found: [...new Set([...found, ...mine])] } });
-  }
-  return loadProfile().inbox.found;
+export function findMyGifts(): Promise<string[]> {
+  const scope = inboxScope();
+  if (!scope) return Promise.resolve([]);
+  return inboxReads.run(scope, async () => {
+    const address = deployment().gift;
+    const count = Number(await publicClient.readContract({ address, abi: giftAbi, functionName: "giftCount" }));
+    while (inboxScope() === scope && loadProfile().inbox.next <= count) {
+      const { next } = loadProfile().inbox;
+      const pages = await readContiguousPages(next, count, PAGE, 3, (first, size) =>
+        publicClient.readContract({ address, abi: giftAbi, functionName: "giftsFrom", args: [BigInt(first), BigInt(size)] }),
+      );
+      // A new account, key rotation or another tab can invalidate a scan while it is in flight.
+      if (inboxScope() !== scope || loadProfile().inbox.next !== next) break;
+      const mine = pages.items.flatMap((gift, i) => {
+        if (gift.status !== GiftStatus.Open) return [];
+        return handleKeyFor({ claimKey: gift.claimKey, ephemeral: joinEphemeral(gift.ephemeralPrefix, gift.ephemeralX) })
+          ? [String(next + i)]
+          : [];
+      });
+      if (pages.next > next) {
+        updateProfile({ inbox: { next: pages.next, found: [...new Set([...loadProfile().inbox.found, ...mine])] } });
+      }
+      if (pages.error) throw pages.error;
+      if (pages.incomplete) break;
+      // Yield to the UI between batches during a large first scan.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    return inboxScope() === scope ? loadProfile().inbox.found : [];
+  });
 }
 
 export async function cancelGift(id: string): Promise<void> {
@@ -596,7 +618,7 @@ export async function sendDemoDollars(
     (now) => now !== before,
     "Transfer sent, refreshing balance.",
   ).catch(() => undefined);
-  await readDollars().catch(() => undefined);
+  // The wallet refresh reads and decrypts this new handle once.
   return hash;
 }
 
@@ -605,21 +627,39 @@ export interface Holding {
   shares: bigint;
 }
 
-/** The stocks this account owns, in the order of the list. */
-export async function readShares(): Promise<Holding[]> {
-  const [stocks, tokens, balances] = await publicClient.readContract({
+const readHoldingHandles = (address = getSession().account.address) =>
+  publicClient.readContract({
     address: deployment().shelves,
     abi: shelvesAbi,
     functionName: "balancesOf",
-    args: [getSession().account.address],
+    args: [address],
   });
-  if (stocks.length === 0) return [];
-  // Three of the four stocks of an opened gift are an encrypted zero. Only this account finds out which.
-  const shares = await decrypt(balances.map((handle, i) => ({ handle, contract: tokens[i] })));
-  return stocks
-    .map((stock, i) => ({ stock: Number(stock), shares: shares[i] }))
+
+const holdingsOf = (stocks: readonly bigint[], amounts: readonly bigint[]): Holding[] =>
+  stocks
+    .map((stock, i) => ({ stock: Number(stock), shares: amounts[i] }))
     .filter((holding) => holding.shares > 0n)
     .sort((a, b) => a.stock - b.stock);
+
+/** The stocks this account owns, in the order of the list. */
+export async function readShares(): Promise<Holding[]> {
+  const [stocks, tokens, balances] = await readHoldingHandles();
+  const shares = await decrypt(balances.map((handle, i) => ({ handle, contract: tokens[i] })));
+  return holdingsOf(stocks, shares);
+}
+
+/** Read both pointers concurrently and decrypt all missing values together in bounded batches. */
+export async function readBalances(): Promise<{ dollars: bigint; shares: Holding[] }> {
+  const address = getSession().account.address;
+  const [dollarHandle, [stocks, tokens, balances]] = await Promise.all([
+    readDollarHandle(address),
+    readHoldingHandles(address),
+  ]);
+  const [dollars, ...amounts] = await decrypt([
+    { handle: dollarHandle, contract: deployment().cusdc },
+    ...balances.map((handle, i) => ({ handle, contract: tokens[i] })),
+  ]);
+  return { dollars, shares: holdingsOf(stocks, amounts) };
 }
 
 export const formatDeadline = (deadline: Date) =>

@@ -111,6 +111,7 @@ export function logOut(): void {
   sessionStorage.removeItem(RETURN);
   cached = null;
   vault = null;
+  resetSession();
   window.location.assign("/");
 }
 
@@ -203,6 +204,7 @@ export async function restoreProfile(code: string, password: string): Promise<vo
     throw error instanceof Error && error.message === WRONG_PASSWORD ? error : incomplete;
   }
   // The restored account keeps the password its code had, if any.
+  resetSession();
   vault = key;
   save({ ...profile, isBackedUp: true, isGuest: !profile.isEmail });
   startOver();
@@ -220,6 +222,7 @@ export async function openEmailAccount(keys: Pick<Profile, "walletKey" | "handle
   }
   const isOpen = !isLocked() && loadProfile().walletKey === keys.walletKey;
   if (!isOpen) {
+    resetSession();
     vault = null;
     save({ ...keys, handle: null, isEmail: true, contract: maybeDeployment?.gift ?? null, ...EMPTY });
   }
