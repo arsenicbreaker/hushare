@@ -14,13 +14,14 @@ const ROUNDS = 4;
 const PAGE = 100;
 
 /** Sends everyone in a cancelled or expired gift their money back. */
-export async function refundEveryone(id: bigint, onPaid?: () => void): Promise<void> {
+export async function refundEveryone(id: bigint, onPaid?: () => void): Promise<boolean> {
   const { gift } = deployment();
   const left = () => publicClient.readContract({ address: gift, abi: giftAbi, functionName: "refundsLeft", args: [id] });
   for (let round = 0; round < ROUNDS && (await left()) > 0n; round++) {
     await send(gift, giftAbi, "refundMany", [id, BATCH]);
     onPaid?.();
   }
+  return (await left()) === 0n;
 }
 
 /** Gifts that may still need a refund, with their deadlines. Every gift up to `seen` was looked at. */
@@ -54,8 +55,12 @@ async function sweep(): Promise<number> {
       }
       if (status !== GiftStatus.Claimed && givers > 0) {
         try {
-          await refundEveryone(BigInt(id));
+          const finished = await refundEveryone(BigInt(id));
           refunded++;
+          if (!finished) {
+            open.set(id, 0n); // Tried again next time.
+            continue;
+          }
         } catch (error) {
           console.error(`Refunding gift ${id} failed`, (error as { shortMessage?: string }).shortMessage ?? error);
           open.set(id, 0n); // Tried again next time.
